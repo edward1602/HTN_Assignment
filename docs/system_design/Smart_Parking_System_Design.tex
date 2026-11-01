@@ -1,0 +1,127 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% Kiến trúc bãi đỗ xe thông minh - bản bố cục không chồng lấn
+\documentclass[tikz,border=8mm]{standalone}
+\usepackage{fontspec}
+\setmainfont{TeXGyreTermes}
+\usetikzlibrary{arrows.meta,calc,fit,backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  flow/.style={-{Latex[length=2.4mm]},line width=.85pt},
+  duplex/.style={{Latex[length=2.4mm]}-{Latex[length=2.4mm]},line width=.85pt},
+  box/.style={draw,rounded corners=2mm,align=center,
+    text width=4.15cm,minimum height=18mm,inner sep=6pt},
+  peripheral/.style={box,text width=3.25cm,minimum height=13mm},
+  frame/.style={draw,rounded corners=2mm,line width=.85pt,inner sep=4mm},
+  groupTitle/.style={font=\small\bfseries,fill=white,inner xsep=5pt,inner ysep=2pt},
+  edgeLabel/.style={font=\scriptsize,align=center,fill=white,inner sep=2.5pt}
+]
+
+% ====== Tầng 1: Camera - Sensor - Central ======
+\node[box,text width=2.15cm,minimum height=13mm] (camera) at (0,0)
+  {\textbf{OV2640}\\Camera};
+\node[box,minimum height=40mm] (sensor) at (5.2,0)
+  {\textbf{ESP32-S3 Sensor Node}\\[3mm]
+   Chụp JPEG mỗi 10 giây\\
+   Cắt 3 ROI: P1, P2, P3\\
+   TinyML: FREE / OCCUPIED\\
+   Chủ động gửi HTTP POST};
+\node[box,text width=4.65cm,minimum height=40mm] (central) at (13.8,0)
+  {\textbf{ESP32-S3 YoloUNO}\\[3mm]
+   Nhận trạng thái ô qua ESP-NOW\\
+   Chạy webserver local\\
+   Điều khiển servo, LED và OLED\\
+   Trao đổi dữ liệu nhỏ với PC};
+
+% ====== Thiết bị, giao diện ở cổng ======
+\node[peripheral] (web) at (21.1,3.45)
+  {\textbf{Webserver local}\\Giám sát / mở đóng cổng\\Chạy trên YoloUNO};
+\node[peripheral] (oled) at (21.1,0.9)
+  {\textbf{OLED ở cổng}\\Số ô trống / ô đề xuất};
+\node[peripheral] (leds) at (21.1,-1.55)
+  {\textbf{Đèn tại từng ô P1--P3}\\3 LED báo chỗ trống};
+\node[peripheral] (servo) at (21.1,-4.0)
+  {\textbf{Servo cổng}\\Đóng / mở barrier};
+
+% ====== Tầng 2: Gateway - Cloud ======
+\node[box,text width=5.35cm,minimum height=28mm] (pc) at (5.2,-8.4)
+  {\textbf{PC IoT Gateway}\\[2mm]
+   HTTP server nhận JPEG từ Sensor\\
+   AI phát hiện biển số và OCR\\
+   Database / Web UI / CoreIOT connector};
+\node[box,text width=3.05cm,minimum height=24mm] (cloud) at (-1.8,-8.4)
+  {\textbf{CoreIOT}\\Template dashboard\\
+   Giám sát / điều khiển từ xa\\Notification vượt ngưỡng};
+\node[box,text width=3.05cm,minimum height=14mm] (notify) at (-1.8,-12.6)
+  {\textbf{Người vận hành}\\Nhận cảnh báo\\lấp đầy bãi};
+
+% ====== Vùng chức năng ======
+\begin{scope}[on background layer]
+  \node[frame,fit=(camera)(sensor)] (sensorFrame) {};
+  \node[frame,fit=(central)] (centralFrame) {};
+  \node[frame,fit=(pc)] (gatewayFrame) {};
+  \node[frame,fit=(cloud)] (cloudFrame) {};
+\end{scope}
+\node[groupTitle,anchor=center] at (sensorFrame.north)
+  {1. Thu nhận và xử lý tại Sensor};
+\node[groupTitle,anchor=center] at (centralFrame.north)
+  {2. Webserver và điều khiển};
+\node[groupTitle,anchor=center] at (gatewayFrame.south)
+  {3. IoT Gateway trên PC};
+\node[groupTitle,anchor=center] at (cloudFrame.north)
+  {4. Nền tảng CoreIOT};
+
+% ====== Snapshot định kỳ qua ESP-NOW và ACK ứng dụng; không BLE ======
+\draw[flow] (camera.east) -- node[edgeLabel,above]{DVP / SCCB} (sensor.west);
+\draw[flow] ([yshift=10mm]sensor.east)
+  -- node[edgeLabel,above]{\textbf{ESP-NOW}\\P1--P3 + frame ID\\Mỗi chu kỳ 10 giây}
+  ([yshift=10mm]central.west);
+\draw[flow] ([yshift=-10mm]central.west)
+  -- node[edgeLabel,below]{\textbf{ESP-NOW}\\APP\_ACK xác nhận snapshot}
+  ([yshift=-10mm]sensor.east);
+
+% ====== Snapshot đi thẳng từ Sensor xuống PC ======
+\draw[flow] (sensor.south)
+  -- node[edgeLabel,left]{\textbf{Wi-Fi / HTTP POST}\\JPEG + cùng frame ID\\Sensor chủ động gửi mỗi chu kỳ}
+  (pc.north);
+
+% ====== Một kết nối UART hai chiều giữa Central và PC ======
+\draw[duplex] (central.south)
+  -- (13.8,-8.4)
+  -- node[edgeLabel,above]{\textbf{UART qua USB--UART}\\Trạng thái ô / biển số / lệnh / phản hồi}
+  (pc.east);
+
+% ====== Truyền thông với CoreIOT và thông báo ======
+\draw[duplex] (cloud.east)
+  -- node[edgeLabel,above]{\textbf{MQTT}}
+     node[edgeLabel,below]{Telemetry / RPC}
+  (pc.west);
+\draw[flow] (cloud.south)
+  -- node[edgeLabel,right]{\textbf{T13: Notification}\\Tỷ lệ lấp đầy vượt ngưỡng}
+  (notify.north);
+
+% ====== 4 nhánh điều khiển ngoại vi, mỗi nhánh có làn riêng ======
+\draw[duplex] ([yshift=13mm]central.east)
+  -- (17.6,1.3) -- (17.6,3.45)
+  -- node[edgeLabel,above]{Hiển thị / lệnh local} (web.west);
+\draw[flow] ([yshift=5mm]central.east)
+  -- node[edgeLabel,above]{I2C} (18.8,.5)
+  -- (18.8,.9) -- (oled.west);
+\draw[flow] ([yshift=-5mm]central.east)
+  -- node[edgeLabel,above]{GPIO} (18.65,-.5)
+  -- (18.65,-1.55) -- (leds.west);
+\draw[flow] ([yshift=-13mm]central.east)
+  -- node[edgeLabel,above]{PWM} (17.9,-1.3)
+  -- (17.9,-4.0) -- (servo.west);
+
+% ====== Tiêu đề và ghi chú (đặt ngoài khối và ngoài đường nối) ======
+\node[font=\Large\bfseries,align=center] at (10.0,5.35)
+  {Kiến trúc tổng thể hệ thống bãi đỗ xe thông minh};
+\node[font=\scriptsize,align=center,text width=12.5cm] at (10.0,-12.2)
+  {Một hàng, ba ô P1--P3; chu kỳ chụp 10 giây cố định.\\
+   Ảnh và trạng thái chung frame ID; JPEG đi thẳng PC, không qua YoloUNO.};
+
+\end{tikzpicture}
+\end{document}
