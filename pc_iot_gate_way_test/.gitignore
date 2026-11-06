@@ -1,0 +1,4 @@
+certs/
+data/
+settings.py
+__pycache__/

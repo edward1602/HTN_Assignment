@@ -17,4 +17,4 @@
 #define CAM_PIN_SIOC     17
 
 #define CAM_PIN_PWDN     18
-#define CAM_PIN_RESET    21
+#define CAM_PIN_RESET    12

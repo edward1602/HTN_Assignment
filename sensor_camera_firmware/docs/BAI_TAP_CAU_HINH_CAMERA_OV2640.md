@@ -81,7 +81,7 @@ Vai trò của từng phần:
 | SIOD/SDA | 16 | `pin_sccb_sda` |
 | SIOC/SCL | 17 | `pin_sccb_scl` |
 | PWDN | 18 | `pin_pwdn` |
-| RESET | 21 | `pin_reset` |
+| RESET | 12 | `pin_reset` |
 | VCC | 3V3 | Nguồn |
 | GND | GND | Mass chung |
 
