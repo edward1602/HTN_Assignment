@@ -1,4 +1,6 @@
-/parking_dataset/data/
+/parking_dataset/data/latest.jpg
+/parking_dataset/data/frozen.jpg
+/parking_dataset/data/archive/
 /docs/system_design/BANG_320_MAU_XEP_XE.md
 /docs/system_design/KE_HOACH_THU_MAU_CHUNG_TINYML_OCR.md
 /.vscode/

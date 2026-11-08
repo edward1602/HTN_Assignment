@@ -1,6 +1,6 @@
 # Bộ dữ liệu bãi đỗ xe
 
-Thư mục này chứa **320 lần chụp có nhãn**, dùng chung cho hai việc: huấn luyện TinyML phân loại ô đỗ **E/F** trên ESP32-S3 và phát triển, kiểm thử nhận diện biển số bằng **YOLO + OCR** trên PC. Gateway lưu thêm ảnh xem trước và các phiên đã Reset trong `data/`. Dữ liệu ảnh được Git bỏ qua; `README.md` này có thể đưa lên Git. Muốn chuyển bộ ảnh sang máy khác, cần sao chép hoặc sao lưu riêng thư mục `data/`.
+Thư mục này chứa **320 lần chụp có nhãn**, dùng chung cho hai việc: huấn luyện TinyML phân loại ô đỗ **E/F** trên ESP32-S3 và phát triển, kiểm thử nhận diện biển số bằng **YOLO + OCR** trên PC. Bộ mẫu trong `data/samples/` được lưu trên Git cùng `README.md`. Ảnh xem trước, ảnh Pause và các phiên Reset là dữ liệu tạm nên không được đưa lên Git.
 
 ## Cấu trúc
 
