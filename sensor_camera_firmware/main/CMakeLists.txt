@@ -7,5 +7,10 @@ idf_component_register(
 
     REQUIRES
         ov2640_camera
-        camera_stream
+        esp_wifi
+        esp_event
+        esp_netif
+        esp_http_client
+        nvs_flash
+    EMBED_TXTFILES "gateway_cert.pem"
 )

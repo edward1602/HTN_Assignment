@@ -122,7 +122,7 @@ Mapping dưới đây được chốt cho board ESP32-S3 N16R8 trong pinout đã
 | SDA / SIO | 5 | GPIO16 | `pin_sccb_sda` |
 | SCL | 3 | GPIO17 | `pin_sccb_scl` |
 | PWDN | 17 | GPIO18 | `pin_pwdn` |
-| RESET | 8 | GPIO21 | `pin_reset` |
+| RESET | 8 | GPIO12 | `pin_reset` |
 | VCC | 2 | 3V3 | nguồn |
 | GND | 1 | GND | ground |
 | NC | 18 | Không nối | - |
@@ -153,7 +153,7 @@ Pin 5   SDA/SIO  ◄──────────────► GPIO16
 Pin 3   SCL      ◄─────────────── GPIO17
 
 Pin 17  PWDN     ◄─────────────── GPIO18
-Pin 8   RESET    ◄─────────────── GPIO21
+Pin 8   RESET    ◄─────────────── GPIO12
 
 Pin 18  NC       ──────────────── Không nối
 ```
@@ -168,7 +168,7 @@ Không dùng:
 XCLK -> GPIO12
 ```
 
-GPIO12 vì vậy được **giải phóng**, có thể dành cho peripheral khác.
+GPIO12 không dùng làm XCLK; trong cấu hình của project, chân này được dùng để điều khiển RESET của camera.
 
 ### Các GPIO nên tránh trên board này
 
@@ -272,7 +272,7 @@ Nội dung:
 #define CAM_PIN_SIOC     17
 
 #define CAM_PIN_PWDN     18
-#define CAM_PIN_RESET    21
+#define CAM_PIN_RESET    12
 ```
 
 > Không định nghĩa `CAM_PIN_XCLK` vì module này không đưa XCLK ra header.
@@ -1257,7 +1257,7 @@ SDA/SIO -> GPIO16
 SCL     -> GPIO17
 
 PWDN  -> GPIO18
-RESET -> GPIO21
+RESET -> GPIO12
 
 VCC -> 3V3
 GND -> GND
@@ -1278,7 +1278,7 @@ Yêu cầu:
 12. app_main() chụp 1 frame mỗi giây và in width, height, len.
 13. Chưa thêm Wi-Fi/web server.
 14. Không tự đổi GPIO D0...D7.
-15. Không thêm XCLK vào GPIO12.
+15. Không thêm XCLK vào GPIO12; GPIO12 đang được dùng cho RESET của camera.
 16. DCLK của module phải nối vào pin_pclk.
 17. Tránh GPIO19/20 vì USB D-/D+.
 18. Giữ GPIO43/44 cho UART debug.
@@ -1415,6 +1415,6 @@ D7 -> pin_d7
 DCLK -> pin_pclk
 ```
 
-Module này **không đưa XCLK ra header**, vì vậy không nối GPIO12 vào XCLK và không dùng cấu hình XCLK như ở breakout OV2640 loại khác.
+Module này **không đưa XCLK ra header**, vì vậy không dùng cấu hình XCLK như ở breakout OV2640 loại khác. GPIO12 được nối với RESET của camera trong cấu hình project này.
 
 Với ESP32-S3 N16R8 trong pinout đã cung cấp, mapping GPIO trong tài liệu này là cấu hình mục tiêu mặc định.

@@ -32,7 +32,7 @@ esp_err_t camera_init(void)
         .pixel_format = PIXFORMAT_JPEG,
         .frame_size = FRAMESIZE_UXGA,
 
-        .jpeg_quality = 10,
+        .jpeg_quality = 4,
         .jpeg_buffer_size = 4 * 1024 * 1024,
 
         .fb_count = 1,
@@ -48,7 +48,7 @@ esp_err_t camera_init(void)
         return err;
     }
 
-    ESP_LOGI(TAG, "Camera initialized: UXGA, high JPEG quality");
+    ESP_LOGI(TAG, "Camera initialized: UXGA 1600x1200, JPEG quality 4");
     return ESP_OK;
 }
 
