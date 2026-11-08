@@ -7,6 +7,6 @@
 #define GATEWAY_DEVICE_TOKEN   "CHANGE_THIS_SHARED_TOKEN"
 #define GATEWAY_DEVICE_ID      "sensor-camera-01"
 
-#define CAPTURE_INTERVAL_MS    10000
+#define CAPTURE_INTERVAL_MS    5000
 #define COMMAND_POLL_MS        2000
 #define HTTP_TIMEOUT_MS        15000

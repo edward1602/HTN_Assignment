@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thu mẫu ảnh · ESP32-S3</title>
+  <style>
+    :root { font-family: system-ui, Arial, sans-serif; color: #e9edf1; background: #101419; }
+    * { box-sizing: border-box; }
+    body { max-width: 1600px; height: 100dvh; margin: auto; padding: 14px 16px; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #35404a; padding-bottom: 10px; flex: none; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; }
+    .muted { color: #a6b3be; }
+    .pill { border: 1px solid #57715c; border-radius: 99px; padding: 6px 12px; color: #a5dfae; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; flex: 1; min-height: 0; }
+    section { min-width: 0; min-height: 0; background: #1a2229; border: 1px solid #34404b; border-radius: 10px; padding: 14px; overflow: hidden; }
+    .photo-section { display: flex; flex-direction: column; }
+    .preview { min-height: 0; flex: 1; display: grid; place-items: center; background: #0a0d10; border-radius: 7px; overflow: hidden; }
+    .photo-frame { position: relative; width: min(100%, calc((100dvh - 320px) * 4 / 3)); line-height: 0; }
+    .photo-frame img { display: block; width: 100%; height: auto; }
+    .roi-box { position: absolute; border: 2px solid #c8efcf; background: rgba(92, 192, 119, .09); pointer-events: none; }
+    .roi-box span { position: absolute; top: 0; left: 0; padding: 4px 6px; background: #c8efcf; color: #102318; line-height: 1; font-size: .75rem; font-weight: 700; }
+    .hide-roi .roi-box { display: none; }
+    dl { display: grid; grid-template-columns: 100px minmax(0,1fr) 105px minmax(0,1fr); gap: 4px 8px; margin: 8px 0 0; font-size: .82rem; }
+    dt { color: #a6b3be; } dd { margin: 0; overflow-wrap: anywhere; }
+    label { display: block; margin: 8px 0 4px; font-size: .86rem; }
+    input, select, button { font: inherit; border-radius: 6px; padding: 8px 10px; min-height: 40px; }
+    input, select { width: 100%; color: #e9edf1; background: #11171d; border: 1px solid #52606b; }
+    input[type=checkbox] { min-height: 0; }
+    button { cursor: pointer; width: 100%; background: #c8efcf; border: 1px solid #c8efcf; color: #102318; font-weight: 650; }
+    button.secondary { color: #e9edf1; background: #27343e; border-color: #52606b; }
+    button.danger { color: #ffcbc5; background: #3b2929; border-color: #8a4e49; }
+    .actions { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    .session-row { display: grid; grid-template-columns: auto minmax(80px,1fr) auto minmax(90px,1fr); align-items: center; gap: 8px; margin-top: 14px; padding: 0 10px; }
+    .session-row label { margin: 0; }
+    button:disabled { opacity: .45; cursor: wait; }
+    .slots { display: grid; gap: 6px; margin-top: 16px; }
+    .slots-head, .slot-card { display: grid; grid-template-columns: 116px 132px minmax(0,1fr); align-items: center; gap: 8px; }
+    .slots-head { padding: 0 10px; color: #a6b3be; font-size: .82rem; }
+    .slot-card { border: 1px solid #45535e; border-radius: 8px; padding: 7px 10px; background: #131b21; min-width: 0; }
+    .slot-card h3 { margin: 0; font-size: .9rem; }
+    .slot-card label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .sample-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+    .inline-check { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; color: #a6b3be; }
+    .inline-check input { width: auto; }
+    .status { min-height: 22px; color: #c8efcf; font-size: .86rem; margin: 12px 0 0; }
+    .error { color: #ffb4aa; }
+    @media (max-width: 1000px), (max-height: 650px) {
+      body { height: auto; min-height: 100dvh; }
+      .grid { grid-template-columns: 1fr; min-height: auto; }
+      .preview { min-height: 260px; }
+      .photo-frame { width: min(100%, 800px); }
+    }
+    @media (max-width: 620px) {
+      header { display: block; }
+      .pill { display: inline-block; margin-top: 8px; }
+      .actions, .sample-actions { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .session-row { grid-template-columns: 116px minmax(0,1fr); }
+      .slots-head { display: none; }
+      .slot-card { grid-template-columns: 1fr; }
+      .slot-card label { position: static; width: auto; height: auto; clip-path: none; margin: 2px 0 0; }
+      dl { grid-template-columns: 86px minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>ESP32-S3 · Thu mẫu trên PC</h1><div class="muted">Ảnh JPEG từ sensor node qua HTTPS · chu kỳ 5 giây</div></div>
+    <span class="pill" id="connection">Chưa có ảnh</span>
+  </header>
+  <main class="grid">
+    <section class="photo-section">
+      <h2>Ảnh mới nhất</h2>
+      <div class="preview" id="preview"><span class="muted">Đang chờ ảnh đầu tiên từ ESP32-S3</span></div>
+      <label class="inline-check"><input id="show-roi" type="checkbox" checked> Hiện ranh giới ROI P1–P3 trên ảnh</label>
+      <dl>
+        <dt>Thiết bị</dt><dd id="device">—</dd>
+        <dt>Frame ID</dt><dd id="frame">—</dd>
+        <dt>Frame mới</dt><dd id="liveframe">—</dd>
+        <dt>Độ phân giải</dt><dd id="resolution">—</dd>
+        <dt>Dung lượng</dt><dd id="size">—</dd>
+        <dt>Thời điểm nhận</dt><dd id="received">—</dd>
+        <dt>Tuổi ảnh</dt><dd id="age">—</dd>
+        <dt>Số mẫu đã lưu</dt><dd id="count">0</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Chụp và thu mẫu</h2>
+      <div class="actions">
+        <button class="secondary" id="pause">Pause ảnh</button>
+        <button class="secondary" id="resume" disabled>Tiếp tục</button>
+        <button class="secondary" id="capture">Chụp ảnh</button>
+        <button class="danger" id="reset">Reset</button>
+      </div>
+      <form id="sample-form">
+        <div class="session-row">
+          <label for="session">Buổi lấy mẫu</label>
+          <select id="session"><option value="S1">S1</option><option value="S2">S2</option></select>
+          <label for="number">Mẫu số</label>
+          <input id="number" type="number" min="1" max="999999" step="1" value="1" required>
+        </div>
+        <div class="slots">
+          <div class="slots-head"><span>Ô đỗ</span><span>Trạng thái</span><span>Biển số xe</span></div>
+          <div class="slot-card"><h3>P1 · ô bên trái <span id="p1-car"></span></h3><label for="p1-state">Trạng thái</label><select id="p1-state"><option value="E">E · trống</option><option value="F">F · có xe</option></select><label for="p1-plate">Biển số xe</label><select id="p1-plate" disabled><option value="NONE">NONE · không có biển</option></select></div>
+          <div class="slot-card"><h3>P2 · ô ở giữa <span id="p2-car"></span></h3><label for="p2-state">Trạng thái</label><select id="p2-state"><option value="E">E · trống</option><option value="F">F · có xe</option></select><label for="p2-plate">Biển số xe</label><select id="p2-plate" disabled><option value="NONE">NONE · không có biển</option></select></div>
+          <div class="slot-card"><h3>P3 · ô bên phải <span id="p3-car"></span></h3><label for="p3-state">Trạng thái</label><select id="p3-state"><option value="E">E · trống</option><option value="F">F · có xe</option></select><label for="p3-plate">Biển số xe</label><select id="p3-plate" disabled><option value="NONE">NONE · không có biển</option></select></div>
+        </div>
+        <div class="sample-actions">
+          <button type="submit">Chụp mới và lưu mẫu</button>
+          <button class="secondary" type="button" id="save-view">Lưu ảnh đang Pause làm mẫu</button>
+        </div>
+      </form>
+      <p class="status" id="message" role="status"></p>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    let lastKey = "";
+    let lastPending = 0;
+    let refreshBusy = false;
+    let plateCatalogLoaded = false;
+    let samplePlan = null;
+    let lastServerNext = null;
+    function applySamplePlan() {
+      if (!samplePlan) return;
+      const row = samplePlan[String(Number($("number").value))];
+      if (!row) {
+        for (const id of ["p1", "p2", "p3"]) $(id + "-car").textContent = "";
+        return;
+      }
+      $("session").value = row.session_id;
+      row.slots.forEach((slot, index) => {
+        const id = "p" + (index + 1);
+        $(id + "-state").value = slot.state;
+        $(id + "-plate").value = slot.plate;
+        $(id + "-plate").disabled = slot.state === "E";
+        $(id + "-car").textContent = slot.car ? "· " + slot.car : "";
+      });
+    }
+    async function loadPlates() {
+      try {
+        const [plateResponse, planResponse] = await Promise.all([
+          fetch("/api/plates", {cache: "no-store"}),
+          fetch("/api/sample-plan", {cache: "no-store"})
+        ]);
+        if (!plateResponse.ok || !planResponse.ok) throw new Error("Không tải được danh sách biển số hoặc kế hoạch lấy mẫu");
+        const [catalog, plan] = await Promise.all([plateResponse.json(), planResponse.json()]);
+        if (catalog.white.length !== 20 || catalog.blue.length !== 20) throw new Error("Danh sách biển số chưa đủ 40 biển");
+        if (Object.keys(plan).length !== 320) throw new Error("Kế hoạch lấy mẫu chưa đủ 320 hàng");
+        for (const id of ["p1", "p2", "p3"]) {
+          const select = $(id + "-plate");
+          for (const [style, label] of [["white", "Biển trắng · chữ đen"], ["blue", "Biển xanh · chữ trắng"]]) {
+            const group = document.createElement("optgroup");
+            group.label = label;
+            for (const plate of catalog[style]) {
+              const option = document.createElement("option");
+              option.value = option.textContent = plate;
+              group.append(option);
+            }
+            select.append(group);
+          }
+          $(id + "-state").addEventListener("change", () => {
+            const occupied = $(id + "-state").value === "F";
+            select.disabled = !occupied;
+            if (!occupied) select.value = "NONE";
+          });
+        }
+        samplePlan = plan;
+        plateCatalogLoaded = true;
+        await refresh();
+      } catch (error) {
+        $("message").textContent = error.message;
+        $("message").classList.add("error");
+      }
+    }
+    function renderPhoto(key, roiBySlot) {
+      const frame = document.createElement("div");
+      frame.className = "photo-frame";
+      const img = new Image();
+      img.alt = "Ảnh camera đang xem";
+      img.src = "/api/view.jpg?t=" + encodeURIComponent(key);
+      frame.append(img);
+      for (const slot of ["P1", "P2", "P3"]) {
+        const [x1, y1, x2, y2] = roiBySlot[slot];
+        const box = document.createElement("div");
+        box.className = "roi-box";
+        box.style.left = (x1 * 100) + "%";
+        box.style.top = (y1 * 100) + "%";
+        box.style.width = ((x2 - x1) * 100) + "%";
+        box.style.height = ((y2 - y1) * 100) + "%";
+        const title = document.createElement("span");
+        title.textContent = slot;
+        box.append(title);
+        frame.append(box);
+      }
+      $("preview").replaceChildren(frame);
+    }
+    async function refresh() {
+      if (refreshBusy) return;
+      refreshBusy = true;
+      try {
+        const response = await fetch("/api/status", {cache: "no-store"});
+        if (!response.ok) throw new Error("Không đọc được gateway");
+        const status = await response.json();
+        $("count").textContent = status.sample_count;
+        if (document.activeElement !== $("number") && (lastServerNext === null || status.next_sample_number !== lastServerNext)) {
+          $("number").value = status.next_sample_number;
+          applySamplePlan();
+        }
+        lastServerNext = status.next_sample_number;
+        const pending = status.pending;
+        const paused = status.paused;
+        $("capture").disabled = !!pending;
+        $("sample-form").querySelector("button[type=submit]").disabled = !!pending || !plateCatalogLoaded;
+        $("pause").disabled = paused || !status.latest || (pending && pending.type === "reset");
+        $("resume").disabled = !paused;
+        $("save-view").disabled = !paused || !!pending || !plateCatalogLoaded;
+        if (pending) {
+          lastPending = pending.id;
+          $("message").textContent = pending.type === "reset"
+            ? "Đang chờ ESP xác nhận reset Frame ID…"
+            : "Đang đợi ESP chụp khung hình mới (lệnh #" + pending.id + ")…";
+        } else if (lastPending) {
+          $("message").textContent = "Đã nhận ảnh cho lệnh #" + lastPending + ".";
+          lastPending = 0;
+        }
+        const x = status.display;
+        $("liveframe").textContent = status.latest ? status.latest.frame_id : "—";
+        if (!x) {
+          lastKey = "";
+          $("preview").innerHTML = '<span class="muted">Đang chờ ảnh đầu tiên từ ESP32-S3</span>';
+          for (const id of ["device", "frame", "resolution", "size", "received", "age"]) $(id).textContent = "—";
+          $("connection").textContent = "Chưa có ảnh";
+          return;
+        }
+        const age = Math.max(0, Math.floor((Date.now() - Date.parse(x.received_at)) / 1000));
+        $("age").textContent = age + " giây";
+        const liveAge = status.latest ? Math.max(0, (Date.now() - Date.parse(status.latest.received_at)) / 1000) : Infinity;
+        $("connection").textContent = paused ? "Đang Pause · Frame #" + x.frame_id
+          : liveAge <= 25 ? "Đang nhận ảnh" : "Ảnh đã cũ";
+        $("device").textContent = x.device_id;
+        $("frame").textContent = x.frame_id;
+        $("resolution").textContent = x.width + " × " + x.height + " px";
+        $("size").textContent = (x.bytes / 1024).toFixed(1) + " KiB";
+        $("received").textContent = new Date(x.received_at).toLocaleString("vi-VN");
+        const key = x.received_at + ":" + x.frame_id + ":" + paused;
+        if (key !== lastKey) {
+          lastKey = key;
+          renderPhoto(key, status.roi_by_slot);
+        }
+      } catch (error) {
+        $("connection").textContent = "Gateway lỗi";
+        $("message").textContent = error.message;
+        $("message").classList.add("error");
+      } finally {
+        refreshBusy = false;
+      }
+    }
+    async function request(path, payload) {
+      $("message").classList.remove("error");
+      try {
+        const response = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Yêu cầu thất bại");
+        $("message").textContent = result.saved
+          ? "Đã lưu mẫu số " + result.saved.sample_number + "."
+          : result.archived !== undefined
+            ? "Đã đưa phiên cũ vào lưu trữ; đang đợi ESP reset ID."
+            : result.paused === true ? "Đã giữ ảnh hiện tại."
+            : result.paused === false ? "Đã tiếp tục cập nhật."
+            : "Đã gửi lệnh #" + result.command_id + ", đang chờ ảnh mới.";
+        await refresh();
+        return result;
+      } catch (error) {
+        $("message").textContent = error.message;
+        $("message").classList.add("error");
+      }
+    }
+    $("capture").onclick = () => request("/api/capture", {});
+    $("pause").onclick = () => request("/api/pause", {});
+    $("resume").onclick = () => request("/api/resume", {});
+    $("reset").onclick = async () => {
+      if (!confirm("Reset ảnh, Frame ID và số mẫu? Mẫu cũ sẽ được chuyển vào parking_dataset/data/archive/ để có thể khôi phục.")) return;
+      const result = await request("/api/reset", {});
+      if (result) {
+        $("session").value = "S1";
+        $("number").value = 1;
+        applySamplePlan();
+      }
+    };
+    $("number").addEventListener("input", applySamplePlan);
+    $("number").addEventListener("change", applySamplePlan);
+    const samplePayload = () => ({
+      sample_number: Number($("number").value),
+      session_id: $("session").value,
+      slots: ["p1", "p2", "p3"].map((id, index) => ({
+        slot: "P" + (index + 1),
+        state: $(id + "-state").value,
+        plate: $(id + "-plate").value
+      }))
+    });
+    $("save-view").onclick = async () => {
+      if (!$("sample-form").reportValidity()) return;
+      await request("/api/samples/save", samplePayload());
+    };
+    $("sample-form").onsubmit = event => {
+      event.preventDefault();
+      request("/api/samples/request", samplePayload());
+    };
+    $("show-roi").onchange = () => document.body.classList.toggle("hide-roi", !$("show-roi").checked);
+    loadPlates();
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

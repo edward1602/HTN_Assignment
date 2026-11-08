@@ -84,12 +84,17 @@ static esp_http_client_handle_t make_client(const char *path, esp_http_client_me
     return client;
 }
 
-// Gateway tra mot so thap phan. Lenh chi duoc xoa khi da nhan dung anh.
-static uint32_t poll_command(void)
+typedef struct {
+    uint32_t id;
+    bool reset;
+} gateway_command_t;
+
+// Gateway tra so thap phan cho chup anh, "R<id>" cho reset Frame ID.
+static gateway_command_t poll_command(void)
 {
     esp_http_client_handle_t client = make_client("/api/device/command", HTTP_METHOD_GET);
-    if (!client) return 0;
-    uint32_t command_id = 0;
+    gateway_command_t command = { 0 };
+    if (!client) return command;
     esp_err_t err = esp_http_client_open(client, 0);
     if (err == ESP_OK) {
         esp_http_client_fetch_headers(client);
@@ -97,13 +102,36 @@ static uint32_t poll_command(void)
             char body[96] = { 0 };
             int n = esp_http_client_read(client, body, sizeof(body) - 1);
             if (n > 0) {
-                unsigned long value = strtoul(body, NULL, 10);
-                if (value <= UINT32_MAX) command_id = (uint32_t)value;
+                command.reset = body[0] == 'R';
+                const char *digits = body + (command.reset ? 1 : 0);
+                char *end = NULL;
+                unsigned long value = strtoul(digits, &end, 10);
+                if (end != digits && *end == '\0' && value <= UINT32_MAX) {
+                    command.id = (uint32_t)value;
+                }
             }
         }
     }
     esp_http_client_cleanup(client);
-    return command_id;
+    return command;
+}
+
+static bool acknowledge_reset(uint32_t command_id)
+{
+    esp_http_client_handle_t client = make_client("/api/device/reset_ack", HTTP_METHOD_POST);
+    if (!client) return false;
+    char command_text[16];
+    snprintf(command_text, sizeof(command_text), "%" PRIu32, command_id);
+    esp_http_client_set_header(client, "X-Command-Id", command_text);
+    esp_err_t err = esp_http_client_open(client, 0);
+    int status = -1;
+    if (err == ESP_OK) {
+        esp_http_client_fetch_headers(client);
+        status = esp_http_client_get_status_code(client);
+    }
+    esp_http_client_cleanup(client);
+    ESP_LOGI(TAG, "Reset Frame ID: HTTP %d", status);
+    return err == ESP_OK && status == 200;
 }
 
 static bool send_frame(uint32_t frame_id, uint32_t command_id)
@@ -172,10 +200,17 @@ void app_main(void)
         }
         TickType_t now = xTaskGetTickCount();
         if ((int32_t)(now - next_poll) >= 0) {
-            uint32_t pending = poll_command();
+            gateway_command_t pending = poll_command();
             next_poll = xTaskGetTickCount() + pdMS_TO_TICKS(COMMAND_POLL_MS);
-            if (pending) {
-                send_frame(++frame_id, pending);
+            if (pending.id && pending.reset) {
+                frame_id = 0;
+                if (acknowledge_reset(pending.id)) {
+                    next_capture = xTaskGetTickCount();
+                }
+                continue;
+            }
+            if (pending.id) {
+                send_frame(++frame_id, pending.id);
                 continue;
             }
         }

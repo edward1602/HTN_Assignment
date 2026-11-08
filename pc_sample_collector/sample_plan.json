@@ -1,0 +1,7042 @@
+{
+  "1": {
+    "sample_id": "S1-001",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "2": {
+    "sample_id": "S1-002",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "3": {
+    "sample_id": "S1-003",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "4": {
+    "sample_id": "S1-004",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "5": {
+    "sample_id": "S1-005",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "6": {
+    "sample_id": "S1-006",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "7": {
+    "sample_id": "S1-007",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "8": {
+    "sample_id": "S1-008",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "9": {
+    "sample_id": "S1-009",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "10": {
+    "sample_id": "S1-010",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "11": {
+    "sample_id": "S1-011",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "12": {
+    "sample_id": "S1-012",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "13": {
+    "sample_id": "S1-013",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "14": {
+    "sample_id": "S1-014",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "15": {
+    "sample_id": "S1-015",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "16": {
+    "sample_id": "S1-016",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "17": {
+    "sample_id": "S1-017",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "18": {
+    "sample_id": "S1-018",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "19": {
+    "sample_id": "S1-019",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "20": {
+    "sample_id": "S1-020",
+    "session_id": "S1",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "21": {
+    "sample_id": "S1-021",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "22": {
+    "sample_id": "S1-022",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "23": {
+    "sample_id": "S1-023",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "24": {
+    "sample_id": "S1-024",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "25": {
+    "sample_id": "S1-025",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "26": {
+    "sample_id": "S1-026",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "27": {
+    "sample_id": "S1-027",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "28": {
+    "sample_id": "S1-028",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "29": {
+    "sample_id": "S1-029",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "30": {
+    "sample_id": "S1-030",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "31": {
+    "sample_id": "S1-031",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "32": {
+    "sample_id": "S1-032",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "33": {
+    "sample_id": "S1-033",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "34": {
+    "sample_id": "S1-034",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "35": {
+    "sample_id": "S1-035",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "36": {
+    "sample_id": "S1-036",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "37": {
+    "sample_id": "S1-037",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "38": {
+    "sample_id": "S1-038",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "39": {
+    "sample_id": "S1-039",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "40": {
+    "sample_id": "S1-040",
+    "session_id": "S1",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "41": {
+    "sample_id": "S1-041",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "42": {
+    "sample_id": "S1-042",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "43": {
+    "sample_id": "S1-043",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "44": {
+    "sample_id": "S1-044",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "45": {
+    "sample_id": "S1-045",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "46": {
+    "sample_id": "S1-046",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "47": {
+    "sample_id": "S1-047",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "48": {
+    "sample_id": "S1-048",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "49": {
+    "sample_id": "S1-049",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "50": {
+    "sample_id": "S1-050",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "51": {
+    "sample_id": "S1-051",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "52": {
+    "sample_id": "S1-052",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "53": {
+    "sample_id": "S1-053",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "54": {
+    "sample_id": "S1-054",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "55": {
+    "sample_id": "S1-055",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "56": {
+    "sample_id": "S1-056",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "57": {
+    "sample_id": "S1-057",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "58": {
+    "sample_id": "S1-058",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "59": {
+    "sample_id": "S1-059",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "60": {
+    "sample_id": "S1-060",
+    "session_id": "S1",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "61": {
+    "sample_id": "S1-061",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe C"
+      }
+    ]
+  },
+  "62": {
+    "sample_id": "S1-062",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe A"
+      }
+    ]
+  },
+  "63": {
+    "sample_id": "S1-063",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe B"
+      }
+    ]
+  },
+  "64": {
+    "sample_id": "S1-064",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe C"
+      }
+    ]
+  },
+  "65": {
+    "sample_id": "S1-065",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe A"
+      }
+    ]
+  },
+  "66": {
+    "sample_id": "S1-066",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe B"
+      }
+    ]
+  },
+  "67": {
+    "sample_id": "S1-067",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe C"
+      }
+    ]
+  },
+  "68": {
+    "sample_id": "S1-068",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      }
+    ]
+  },
+  "69": {
+    "sample_id": "S1-069",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      }
+    ]
+  },
+  "70": {
+    "sample_id": "S1-070",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      }
+    ]
+  },
+  "71": {
+    "sample_id": "S1-071",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      }
+    ]
+  },
+  "72": {
+    "sample_id": "S1-072",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      }
+    ]
+  },
+  "73": {
+    "sample_id": "S1-073",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      }
+    ]
+  },
+  "74": {
+    "sample_id": "S1-074",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      }
+    ]
+  },
+  "75": {
+    "sample_id": "S1-075",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      }
+    ]
+  },
+  "76": {
+    "sample_id": "S1-076",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      }
+    ]
+  },
+  "77": {
+    "sample_id": "S1-077",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      }
+    ]
+  },
+  "78": {
+    "sample_id": "S1-078",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      }
+    ]
+  },
+  "79": {
+    "sample_id": "S1-079",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      }
+    ]
+  },
+  "80": {
+    "sample_id": "S1-080",
+    "session_id": "S1",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      }
+    ]
+  },
+  "81": {
+    "sample_id": "S1-081",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "82": {
+    "sample_id": "S1-082",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "83": {
+    "sample_id": "S1-083",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "84": {
+    "sample_id": "S1-084",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "85": {
+    "sample_id": "S1-085",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "86": {
+    "sample_id": "S1-086",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "87": {
+    "sample_id": "S1-087",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "88": {
+    "sample_id": "S1-088",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "89": {
+    "sample_id": "S1-089",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "90": {
+    "sample_id": "S1-090",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "91": {
+    "sample_id": "S1-091",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "92": {
+    "sample_id": "S1-092",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "93": {
+    "sample_id": "S1-093",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "94": {
+    "sample_id": "S1-094",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "95": {
+    "sample_id": "S1-095",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "96": {
+    "sample_id": "S1-096",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "97": {
+    "sample_id": "S1-097",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "98": {
+    "sample_id": "S1-098",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "99": {
+    "sample_id": "S1-099",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "100": {
+    "sample_id": "S1-100",
+    "session_id": "S1",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "101": {
+    "sample_id": "S1-101",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe C"
+      }
+    ]
+  },
+  "102": {
+    "sample_id": "S1-102",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe A"
+      }
+    ]
+  },
+  "103": {
+    "sample_id": "S1-103",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe B"
+      }
+    ]
+  },
+  "104": {
+    "sample_id": "S1-104",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe C"
+      }
+    ]
+  },
+  "105": {
+    "sample_id": "S1-105",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe A"
+      }
+    ]
+  },
+  "106": {
+    "sample_id": "S1-106",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe B"
+      }
+    ]
+  },
+  "107": {
+    "sample_id": "S1-107",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe C"
+      }
+    ]
+  },
+  "108": {
+    "sample_id": "S1-108",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      }
+    ]
+  },
+  "109": {
+    "sample_id": "S1-109",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      }
+    ]
+  },
+  "110": {
+    "sample_id": "S1-110",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      }
+    ]
+  },
+  "111": {
+    "sample_id": "S1-111",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      }
+    ]
+  },
+  "112": {
+    "sample_id": "S1-112",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      }
+    ]
+  },
+  "113": {
+    "sample_id": "S1-113",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      }
+    ]
+  },
+  "114": {
+    "sample_id": "S1-114",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      }
+    ]
+  },
+  "115": {
+    "sample_id": "S1-115",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      }
+    ]
+  },
+  "116": {
+    "sample_id": "S1-116",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      }
+    ]
+  },
+  "117": {
+    "sample_id": "S1-117",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      }
+    ]
+  },
+  "118": {
+    "sample_id": "S1-118",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      }
+    ]
+  },
+  "119": {
+    "sample_id": "S1-119",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      }
+    ]
+  },
+  "120": {
+    "sample_id": "S1-120",
+    "session_id": "S1",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      }
+    ]
+  },
+  "121": {
+    "sample_id": "S1-121",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe C"
+      }
+    ]
+  },
+  "122": {
+    "sample_id": "S1-122",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe A"
+      }
+    ]
+  },
+  "123": {
+    "sample_id": "S1-123",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe B"
+      }
+    ]
+  },
+  "124": {
+    "sample_id": "S1-124",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe C"
+      }
+    ]
+  },
+  "125": {
+    "sample_id": "S1-125",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe A"
+      }
+    ]
+  },
+  "126": {
+    "sample_id": "S1-126",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe B"
+      }
+    ]
+  },
+  "127": {
+    "sample_id": "S1-127",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe C"
+      }
+    ]
+  },
+  "128": {
+    "sample_id": "S1-128",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      }
+    ]
+  },
+  "129": {
+    "sample_id": "S1-129",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      }
+    ]
+  },
+  "130": {
+    "sample_id": "S1-130",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      }
+    ]
+  },
+  "131": {
+    "sample_id": "S1-131",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      }
+    ]
+  },
+  "132": {
+    "sample_id": "S1-132",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      }
+    ]
+  },
+  "133": {
+    "sample_id": "S1-133",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      }
+    ]
+  },
+  "134": {
+    "sample_id": "S1-134",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      }
+    ]
+  },
+  "135": {
+    "sample_id": "S1-135",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      }
+    ]
+  },
+  "136": {
+    "sample_id": "S1-136",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      }
+    ]
+  },
+  "137": {
+    "sample_id": "S1-137",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      }
+    ]
+  },
+  "138": {
+    "sample_id": "S1-138",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      }
+    ]
+  },
+  "139": {
+    "sample_id": "S1-139",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      }
+    ]
+  },
+  "140": {
+    "sample_id": "S1-140",
+    "session_id": "S1",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      }
+    ]
+  },
+  "141": {
+    "sample_id": "S1-141",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe C"
+      }
+    ]
+  },
+  "142": {
+    "sample_id": "S1-142",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe A"
+      }
+    ]
+  },
+  "143": {
+    "sample_id": "S1-143",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe B"
+      }
+    ]
+  },
+  "144": {
+    "sample_id": "S1-144",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe C"
+      }
+    ]
+  },
+  "145": {
+    "sample_id": "S1-145",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe A"
+      }
+    ]
+  },
+  "146": {
+    "sample_id": "S1-146",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe B"
+      }
+    ]
+  },
+  "147": {
+    "sample_id": "S1-147",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe C"
+      }
+    ]
+  },
+  "148": {
+    "sample_id": "S1-148",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe A"
+      }
+    ]
+  },
+  "149": {
+    "sample_id": "S1-149",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe B"
+      }
+    ]
+  },
+  "150": {
+    "sample_id": "S1-150",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe C"
+      }
+    ]
+  },
+  "151": {
+    "sample_id": "S1-151",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe A"
+      }
+    ]
+  },
+  "152": {
+    "sample_id": "S1-152",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe B"
+      }
+    ]
+  },
+  "153": {
+    "sample_id": "S1-153",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe C"
+      }
+    ]
+  },
+  "154": {
+    "sample_id": "S1-154",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "74A-10395",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "49A-16289",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe A"
+      }
+    ]
+  },
+  "155": {
+    "sample_id": "S1-155",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "75B-32691",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "80A-13724",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "31A-21485",
+        "car": "xe B"
+      }
+    ]
+  },
+  "156": {
+    "sample_id": "S1-156",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "86A-62541",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "51F-23864",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "59C-17382",
+        "car": "xe C"
+      }
+    ]
+  },
+  "157": {
+    "sample_id": "S1-157",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "79A-20854",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "29A-54863",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "43B-73016",
+        "car": "xe A"
+      }
+    ]
+  },
+  "158": {
+    "sample_id": "S1-158",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "89A-37402",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "30H-57421",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "61A-48295",
+        "car": "xe B"
+      }
+    ]
+  },
+  "159": {
+    "sample_id": "S1-159",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "60A-93176",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "50A-90672",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "65A-48237",
+        "car": "xe C"
+      }
+    ]
+  },
+  "160": {
+    "sample_id": "S1-160",
+    "session_id": "S1",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "45A-91863",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "43A-90635",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "92A-61843",
+        "car": "xe A"
+      }
+    ]
+  },
+  "161": {
+    "sample_id": "S2-161",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "162": {
+    "sample_id": "S2-162",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "163": {
+    "sample_id": "S2-163",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "164": {
+    "sample_id": "S2-164",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "165": {
+    "sample_id": "S2-165",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "166": {
+    "sample_id": "S2-166",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "167": {
+    "sample_id": "S2-167",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "168": {
+    "sample_id": "S2-168",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "169": {
+    "sample_id": "S2-169",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "170": {
+    "sample_id": "S2-170",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "171": {
+    "sample_id": "S2-171",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "172": {
+    "sample_id": "S2-172",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "173": {
+    "sample_id": "S2-173",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "174": {
+    "sample_id": "S2-174",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "175": {
+    "sample_id": "S2-175",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "176": {
+    "sample_id": "S2-176",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "177": {
+    "sample_id": "S2-177",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "178": {
+    "sample_id": "S2-178",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "179": {
+    "sample_id": "S2-179",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "180": {
+    "sample_id": "S2-180",
+    "session_id": "S2",
+    "combination": "EEE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "181": {
+    "sample_id": "S2-181",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "182": {
+    "sample_id": "S2-182",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "183": {
+    "sample_id": "S2-183",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "184": {
+    "sample_id": "S2-184",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "185": {
+    "sample_id": "S2-185",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "186": {
+    "sample_id": "S2-186",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "187": {
+    "sample_id": "S2-187",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "188": {
+    "sample_id": "S2-188",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "189": {
+    "sample_id": "S2-189",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "190": {
+    "sample_id": "S2-190",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "191": {
+    "sample_id": "S2-191",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "192": {
+    "sample_id": "S2-192",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "193": {
+    "sample_id": "S2-193",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "194": {
+    "sample_id": "S2-194",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "195": {
+    "sample_id": "S2-195",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "196": {
+    "sample_id": "S2-196",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "197": {
+    "sample_id": "S2-197",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "198": {
+    "sample_id": "S2-198",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "199": {
+    "sample_id": "S2-199",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "200": {
+    "sample_id": "S2-200",
+    "session_id": "S2",
+    "combination": "FEE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "201": {
+    "sample_id": "S2-201",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "202": {
+    "sample_id": "S2-202",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "203": {
+    "sample_id": "S2-203",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "204": {
+    "sample_id": "S2-204",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "205": {
+    "sample_id": "S2-205",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "206": {
+    "sample_id": "S2-206",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "207": {
+    "sample_id": "S2-207",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "208": {
+    "sample_id": "S2-208",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "209": {
+    "sample_id": "S2-209",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "210": {
+    "sample_id": "S2-210",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "211": {
+    "sample_id": "S2-211",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "212": {
+    "sample_id": "S2-212",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "213": {
+    "sample_id": "S2-213",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "214": {
+    "sample_id": "S2-214",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "215": {
+    "sample_id": "S2-215",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "216": {
+    "sample_id": "S2-216",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "217": {
+    "sample_id": "S2-217",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "218": {
+    "sample_id": "S2-218",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "219": {
+    "sample_id": "S2-219",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "220": {
+    "sample_id": "S2-220",
+    "session_id": "S2",
+    "combination": "EFE",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "221": {
+    "sample_id": "S2-221",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe C"
+      }
+    ]
+  },
+  "222": {
+    "sample_id": "S2-222",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe A"
+      }
+    ]
+  },
+  "223": {
+    "sample_id": "S2-223",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe B"
+      }
+    ]
+  },
+  "224": {
+    "sample_id": "S2-224",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe C"
+      }
+    ]
+  },
+  "225": {
+    "sample_id": "S2-225",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe A"
+      }
+    ]
+  },
+  "226": {
+    "sample_id": "S2-226",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe B"
+      }
+    ]
+  },
+  "227": {
+    "sample_id": "S2-227",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe C"
+      }
+    ]
+  },
+  "228": {
+    "sample_id": "S2-228",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      }
+    ]
+  },
+  "229": {
+    "sample_id": "S2-229",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      }
+    ]
+  },
+  "230": {
+    "sample_id": "S2-230",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      }
+    ]
+  },
+  "231": {
+    "sample_id": "S2-231",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      }
+    ]
+  },
+  "232": {
+    "sample_id": "S2-232",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      }
+    ]
+  },
+  "233": {
+    "sample_id": "S2-233",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      }
+    ]
+  },
+  "234": {
+    "sample_id": "S2-234",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      }
+    ]
+  },
+  "235": {
+    "sample_id": "S2-235",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      }
+    ]
+  },
+  "236": {
+    "sample_id": "S2-236",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      }
+    ]
+  },
+  "237": {
+    "sample_id": "S2-237",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      }
+    ]
+  },
+  "238": {
+    "sample_id": "S2-238",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      }
+    ]
+  },
+  "239": {
+    "sample_id": "S2-239",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      }
+    ]
+  },
+  "240": {
+    "sample_id": "S2-240",
+    "session_id": "S2",
+    "combination": "EEF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      }
+    ]
+  },
+  "241": {
+    "sample_id": "S2-241",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "242": {
+    "sample_id": "S2-242",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "243": {
+    "sample_id": "S2-243",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "244": {
+    "sample_id": "S2-244",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "245": {
+    "sample_id": "S2-245",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "246": {
+    "sample_id": "S2-246",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "247": {
+    "sample_id": "S2-247",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "248": {
+    "sample_id": "S2-248",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "249": {
+    "sample_id": "S2-249",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "250": {
+    "sample_id": "S2-250",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "251": {
+    "sample_id": "S2-251",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "252": {
+    "sample_id": "S2-252",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "253": {
+    "sample_id": "S2-253",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "254": {
+    "sample_id": "S2-254",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "255": {
+    "sample_id": "S2-255",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "256": {
+    "sample_id": "S2-256",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "257": {
+    "sample_id": "S2-257",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "258": {
+    "sample_id": "S2-258",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "259": {
+    "sample_id": "S2-259",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "260": {
+    "sample_id": "S2-260",
+    "session_id": "S2",
+    "combination": "FFE",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      }
+    ]
+  },
+  "261": {
+    "sample_id": "S2-261",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe C"
+      }
+    ]
+  },
+  "262": {
+    "sample_id": "S2-262",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe A"
+      }
+    ]
+  },
+  "263": {
+    "sample_id": "S2-263",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe B"
+      }
+    ]
+  },
+  "264": {
+    "sample_id": "S2-264",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe C"
+      }
+    ]
+  },
+  "265": {
+    "sample_id": "S2-265",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe A"
+      }
+    ]
+  },
+  "266": {
+    "sample_id": "S2-266",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe B"
+      }
+    ]
+  },
+  "267": {
+    "sample_id": "S2-267",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe C"
+      }
+    ]
+  },
+  "268": {
+    "sample_id": "S2-268",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      }
+    ]
+  },
+  "269": {
+    "sample_id": "S2-269",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      }
+    ]
+  },
+  "270": {
+    "sample_id": "S2-270",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      }
+    ]
+  },
+  "271": {
+    "sample_id": "S2-271",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      }
+    ]
+  },
+  "272": {
+    "sample_id": "S2-272",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      }
+    ]
+  },
+  "273": {
+    "sample_id": "S2-273",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      }
+    ]
+  },
+  "274": {
+    "sample_id": "S2-274",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      }
+    ]
+  },
+  "275": {
+    "sample_id": "S2-275",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      }
+    ]
+  },
+  "276": {
+    "sample_id": "S2-276",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      }
+    ]
+  },
+  "277": {
+    "sample_id": "S2-277",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      }
+    ]
+  },
+  "278": {
+    "sample_id": "S2-278",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      }
+    ]
+  },
+  "279": {
+    "sample_id": "S2-279",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      }
+    ]
+  },
+  "280": {
+    "sample_id": "S2-280",
+    "session_id": "S2",
+    "combination": "FEF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      }
+    ]
+  },
+  "281": {
+    "sample_id": "S2-281",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe C"
+      }
+    ]
+  },
+  "282": {
+    "sample_id": "S2-282",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe A"
+      }
+    ]
+  },
+  "283": {
+    "sample_id": "S2-283",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe B"
+      }
+    ]
+  },
+  "284": {
+    "sample_id": "S2-284",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe C"
+      }
+    ]
+  },
+  "285": {
+    "sample_id": "S2-285",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe A"
+      }
+    ]
+  },
+  "286": {
+    "sample_id": "S2-286",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe B"
+      }
+    ]
+  },
+  "287": {
+    "sample_id": "S2-287",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe C"
+      }
+    ]
+  },
+  "288": {
+    "sample_id": "S2-288",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      }
+    ]
+  },
+  "289": {
+    "sample_id": "S2-289",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      }
+    ]
+  },
+  "290": {
+    "sample_id": "S2-290",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      }
+    ]
+  },
+  "291": {
+    "sample_id": "S2-291",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      }
+    ]
+  },
+  "292": {
+    "sample_id": "S2-292",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      }
+    ]
+  },
+  "293": {
+    "sample_id": "S2-293",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      }
+    ]
+  },
+  "294": {
+    "sample_id": "S2-294",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      }
+    ]
+  },
+  "295": {
+    "sample_id": "S2-295",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      }
+    ]
+  },
+  "296": {
+    "sample_id": "S2-296",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      }
+    ]
+  },
+  "297": {
+    "sample_id": "S2-297",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      }
+    ]
+  },
+  "298": {
+    "sample_id": "S2-298",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      }
+    ]
+  },
+  "299": {
+    "sample_id": "S2-299",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      }
+    ]
+  },
+  "300": {
+    "sample_id": "S2-300",
+    "session_id": "S2",
+    "combination": "EFF",
+    "slots": [
+      {
+        "state": "E",
+        "plate": "NONE",
+        "car": null
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      }
+    ]
+  },
+  "301": {
+    "sample_id": "S2-301",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe C"
+      }
+    ]
+  },
+  "302": {
+    "sample_id": "S2-302",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe A"
+      }
+    ]
+  },
+  "303": {
+    "sample_id": "S2-303",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe B"
+      }
+    ]
+  },
+  "304": {
+    "sample_id": "S2-304",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe C"
+      }
+    ]
+  },
+  "305": {
+    "sample_id": "S2-305",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe A"
+      }
+    ]
+  },
+  "306": {
+    "sample_id": "S2-306",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe B"
+      }
+    ]
+  },
+  "307": {
+    "sample_id": "S2-307",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe C"
+      }
+    ]
+  },
+  "308": {
+    "sample_id": "S2-308",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe A"
+      }
+    ]
+  },
+  "309": {
+    "sample_id": "S2-309",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe B"
+      }
+    ]
+  },
+  "310": {
+    "sample_id": "S2-310",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe C"
+      }
+    ]
+  },
+  "311": {
+    "sample_id": "S2-311",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe A"
+      }
+    ]
+  },
+  "312": {
+    "sample_id": "S2-312",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe B"
+      }
+    ]
+  },
+  "313": {
+    "sample_id": "S2-313",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe C"
+      }
+    ]
+  },
+  "314": {
+    "sample_id": "S2-314",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "12A-59067",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "36A-50428",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe A"
+      }
+    ]
+  },
+  "315": {
+    "sample_id": "S2-315",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "38A-74512",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "26A-50731",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "17A-82450",
+        "car": "xe B"
+      }
+    ]
+  },
+  "316": {
+    "sample_id": "S2-316",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "21A-46518",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "47A-71539",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "34A-45702",
+        "car": "xe C"
+      }
+    ]
+  },
+  "317": {
+    "sample_id": "S2-317",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "77A-50693",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "25A-64829",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "14A-67039",
+        "car": "xe A"
+      }
+    ]
+  },
+  "318": {
+    "sample_id": "S2-318",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "27A-73905",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "37C-29460",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "15A-63918",
+        "car": "xe B"
+      }
+    ]
+  },
+  "319": {
+    "sample_id": "S2-319",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "88A-29147",
+        "car": "xe A"
+      },
+      {
+        "state": "F",
+        "plate": "22A-19376",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "11A-38254",
+        "car": "xe C"
+      }
+    ]
+  },
+  "320": {
+    "sample_id": "S2-320",
+    "session_id": "S2",
+    "combination": "FFF",
+    "slots": [
+      {
+        "state": "F",
+        "plate": "28A-25194",
+        "car": "xe B"
+      },
+      {
+        "state": "F",
+        "plate": "20A-86431",
+        "car": "xe C"
+      },
+      {
+        "state": "F",
+        "plate": "18A-20376",
+        "car": "xe A"
+      }
+    ]
+  }
+}
