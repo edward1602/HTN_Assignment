@@ -159,7 +159,7 @@ YoloUNO trả ACK sau khi chấp nhận snapshot hợp lệ; bản gửi lại �
 
 ### 5.3. HTTP: Sensor Node → PC
 
-PC cung cấp endpoint nhận ảnh `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân mỗi chu kỳ 5 giây với metadata gồm `frame_id`, tuổi ảnh và chu kỳ chụp. Danh sách trạng thái ô được chuyển đến PC qua UART; header HTTPS `X-Occupancy` cũng mang kết quả E/F cùng ảnh.
+PC cung cấp endpoint nhận ảnh `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân mỗi chu kỳ 5 giây. Thân request là JPEG; metadata nằm trong các HTTP header: `X-Device-Id`, `X-Boot-Id`, `X-Frame-Id`, `X-Command-Id`, `X-Image-Age-Ms`, `X-Capture-Period-Ms` và `X-Occupancy` (khi suy luận E/F thành công). `X-Image-Age-Ms` là khoảng thời gian từ lúc camera lấy frame đến khi Sensor bắt đầu upload, không phải thời gian lịch. PC lưu thời điểm nhận theo đồng hồ của PC.
 
 PC kiểm tra metadata, kích thước và tính đầy đủ của ảnh trước khi tiếp nhận. Phản hồi HTTP thành công xác nhận ảnh đã được nhận để xử lý; kết quả OCR được tạo sau đó. Khung hình trùng mã không tạo bản ghi xử lý trùng.
 

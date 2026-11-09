@@ -95,8 +95,11 @@ static void capture_once(pipeline_t *pipeline, uint32_t frame_id, uint32_t comma
         if (frame->jpeg) {
             memcpy(frame->jpeg, fb->buf, fb->len);
             frame->length = fb->len;
+            frame->boot_id = pipeline->boot_id;
             frame->frame_id = frame_id;
             frame->command_id = command_id;
+            frame->captured_ms = captured_ms;
+            frame->period_ms = CAPTURE_INTERVAL_MS;
             if (classified) memcpy(frame->occupancy, result.state, sizeof(frame->occupancy));
         }
     }

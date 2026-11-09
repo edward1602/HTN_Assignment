@@ -15,7 +15,7 @@ Firmware chụp ảnh JPEG UXGA 1600×1200 (quality 4) theo chu kỳ mục tiêu
 
 `capture` (priority 6, stack 8192 byte) giữ mốc chụp 5 giây và bỏ qua mốc đã trễ. Sau suy luận, task sao chép JPEG vào PSRAM rồi trả framebuffer camera. `gateway` (priority 5, stack 12288 byte) chỉ giữ tối đa một JPEG chờ gửi; ảnh định kỳ cũ được thay bằng ảnh mới, còn ảnh chụp theo lệnh được ưu tiên để giữ `command_id`. `status` (priority 5, stack 4096 byte) gửi snapshot ESP-NOW độc lập với HTTPS khi đã cấu hình peer. Khi PC mất kết nối, chụp và suy luận trên bo cùng luồng trạng thái đến YoloUNO vẫn hoạt động nếu hai bo còn cùng kênh Wi-Fi. Ảnh gửi thất bại không được lưu lại để gửi dồn.
 
-Snapshot E/F qua ESP-NOW đến YoloUNO và APP_ACK được mô tả trong [thiết kế hệ thống](../docs/system_design/Smart_Parking_ESP32S3_System_Design.md). Source Sensor đã có; source nhận ESP-NOW của YoloUNO chưa có trong workspace. Kết quả E/F cũng được ghi lên Serial Monitor và header HTTPS `X-Occupancy`; PC collector chưa dùng header này để gán nhãn tự động. `X-Frame-Id` hiện là số nguyên theo API của PC collector.
+Snapshot E/F qua ESP-NOW đến YoloUNO và APP_ACK được mô tả trong [thiết kế hệ thống](../docs/system_design/Smart_Parking_ESP32S3_System_Design.md). Source Sensor đã có; source nhận ESP-NOW của YoloUNO chưa có trong workspace. Mỗi POST JPEG mang `X-Device-Id`, `X-Boot-Id`, `X-Frame-Id`, `X-Command-Id`, `X-Image-Age-Ms`, `X-Capture-Period-Ms` và, khi suy luận thành công, `X-Occupancy`. PC collector lưu các metadata này cùng ảnh; nhãn thật của bộ train vẫn do người dùng xác nhận.
 
 ## Chuẩn bị và cấu hình
 

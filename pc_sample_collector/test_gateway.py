@@ -86,6 +86,7 @@ class GatewayTest(unittest.TestCase):
         headers = {
             "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
             "X-Device-Id": "sensor-camera-01", "X-Frame-Id": "3", "X-Command-Id": str(command),
+            "X-Boot-Id": "12345", "X-Image-Age-Ms": "37", "X-Capture-Period-Ms": "5000",
             "X-Occupancy": "EFE",
         }
         status, _ = self.call("/api/frames", JPEG, headers)
@@ -98,6 +99,9 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual([item["plate"] for item in record["slots"]], ["NONE", "51F-23864", "NONE"])
         self.assertEqual(record["sample_number"], 7)
         self.assertEqual(record["occupancy"], "EFE")
+        self.assertEqual(record["boot_id"], 12345)
+        self.assertEqual(record["image_age_ms"], 37)
+        self.assertEqual(record["capture_period_ms"], 5000)
         _, body = self.call("/api/status")
         self.assertEqual(json.loads(body)["next_sample_number"], 8)
         self.assertEqual(Path(record["full_file"]).parts[0], "sample_000007")
@@ -120,6 +124,7 @@ class GatewayTest(unittest.TestCase):
         headers = {
             "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
             "X-Device-Id": "sensor-camera-01", "X-Frame-Id": "9", "X-Command-Id": "0",
+            "X-Boot-Id": "12345", "X-Image-Age-Ms": "42", "X-Capture-Period-Ms": "5000",
             "X-Occupancy": "EFE",
         }
         with self.assertRaises(HTTPError) as caught:
@@ -130,8 +135,12 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(server.MANIFEST.exists())
         _, body = self.call("/api/status")
-        self.assertEqual(json.loads(body)["latest"]["occupancy"], "EFE")
-        self.assertEqual(json.loads(body)["latest"]["frame_id"], 9)
+        latest = json.loads(body)["latest"]
+        self.assertEqual(latest["occupancy"], "EFE")
+        self.assertEqual(latest["frame_id"], 9)
+        self.assertEqual(latest["boot_id"], 12345)
+        self.assertEqual(latest["image_age_ms"], 42)
+        self.assertEqual(latest["capture_period_ms"], 5000)
         with self.assertRaises(HTTPError) as caught:
             self.call("/api/frames", JPEG, {**headers, "X-Occupancy": "EFFX"})
         self.assertEqual(caught.exception.code, 400)
@@ -169,6 +178,7 @@ class GatewayTest(unittest.TestCase):
             headers = {
                 "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
                 "X-Device-Id": "sensor-camera-01", "X-Frame-Id": str(frame_id), "X-Command-Id": "0",
+                "X-Boot-Id": "12345", "X-Image-Age-Ms": "25", "X-Capture-Period-Ms": "5000",
             }
             if occupancy is not None:
                 headers["X-Occupancy"] = occupancy

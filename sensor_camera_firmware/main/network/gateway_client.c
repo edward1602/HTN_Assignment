@@ -78,13 +78,21 @@ bool gateway_send_frame(const frame_packet_t *frame)
 {
     esp_http_client_handle_t client = make_client("/api/frames", HTTP_METHOD_POST);
     if (!client) return false;
-    char frame_text[16], command_text[16];
+    char boot_text[16], frame_text[16], command_text[16], age_text[16], period_text[16];
+    const uint32_t now_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+    const uint32_t image_age_ms = now_ms - frame->captured_ms;
+    snprintf(boot_text, sizeof(boot_text), "%" PRIu32, frame->boot_id);
     snprintf(frame_text, sizeof(frame_text), "%" PRIu32, frame->frame_id);
     snprintf(command_text, sizeof(command_text), "%" PRIu32, frame->command_id);
+    snprintf(age_text, sizeof(age_text), "%" PRIu32, image_age_ms);
+    snprintf(period_text, sizeof(period_text), "%" PRIu32, frame->period_ms);
     esp_http_client_set_header(client, "Content-Type", "image/jpeg");
     esp_http_client_set_header(client, "X-Device-Id", GATEWAY_DEVICE_ID);
+    esp_http_client_set_header(client, "X-Boot-Id", boot_text);
     esp_http_client_set_header(client, "X-Frame-Id", frame_text);
     esp_http_client_set_header(client, "X-Command-Id", command_text);
+    esp_http_client_set_header(client, "X-Image-Age-Ms", age_text);
+    esp_http_client_set_header(client, "X-Capture-Period-Ms", period_text);
     if (frame->occupancy[0]) {
         esp_http_client_set_header(client, "X-Occupancy", frame->occupancy);
     }

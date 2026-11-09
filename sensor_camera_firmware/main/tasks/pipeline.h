@@ -12,8 +12,11 @@
 typedef struct {
     uint8_t *jpeg;
     size_t length;
+    uint32_t boot_id;
     uint32_t frame_id;
     uint32_t command_id;
+    uint32_t captured_ms;
+    uint32_t period_ms;
     char occupancy[4];
 } frame_packet_t;
 

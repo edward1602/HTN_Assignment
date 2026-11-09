@@ -7,7 +7,7 @@
 - Ảnh định kỳ chỉ cập nhật bản xem trước. Chỉ thao tác **Chụp mới và lưu mẫu** hoặc **Lưu ảnh đang Pause làm mẫu** mới tạo mẫu có nhãn.
 - Mỗi mẫu tạo một ảnh toàn cảnh gốc cho PC, ba ảnh ROI cho TinyML và một dòng metadata trong `../parking_dataset/data/samples/labels.jsonl`.
 - `sample_plan.json` chứa lịch 320 mẫu để tự điền S1/S2, E/F, xe A/B/C và biển số khi chọn số mẫu. `plates.json` là danh sách biển cho các ô chọn.
-- Dashboard hiển thị E/F do ESP32-S3 suy luận từ header `X-Occupancy` của đúng ảnh đang xem. Pause giữ nguyên cả ảnh và kết quả; kết quả này được lưu trong metadata `occupancy` của mẫu mới, còn nhãn `slots` vẫn do người dùng xác nhận trước khi lưu.
+- Dashboard hiển thị E/F do ESP32-S3 suy luận từ header `X-Occupancy` của đúng ảnh đang xem. Pause giữ nguyên cả ảnh và kết quả; kết quả này được lưu trong metadata `occupancy` của mẫu mới, còn nhãn `slots` vẫn do người dùng xác nhận trước khi lưu. Collector cũng lưu `boot_id`, tuổi ảnh khi bắt đầu upload và chu kỳ chụp từ các header `X-Boot-Id`, `X-Image-Age-Ms`, `X-Capture-Period-Ms`.
 
 ## Điền cấu hình
 
@@ -37,7 +37,7 @@ Sau khi server chạy và ESP đã kết nối Wi-Fi, ảnh mới sẽ hiện tr
 - Một lần lưu tạo thư mục `../parking_dataset/data/samples/sample_000001/` (số mẫu 1): ba file ROI tên `P1-E-NONE.jpg`, `P2-F-49A-16289.jpg`... và ảnh JPEG gốc cho OCR trong `full/` với đủ ba nhãn, ví dụ `P1-E-NONE__P2-F-49A-16289__P3-F-80A-13724.jpg`. Dấu `__` ngăn cách ba ô. `../parking_dataset/data/samples/labels.jsonl` lưu liên kết và metadata. Tên thư mục chỉ phụ thuộc số mẫu; số trùng bị từ chối để không ghi đè.
 - Ảnh định kỳ mới nhận nằm ở `../parking_dataset/data/latest.jpg` và chưa có nhãn thật cho đến khi người dùng chọn trạng thái/biển rồi lưu mẫu trên dashboard. Công cụ không tự đoán nhãn từ ảnh.
 - Nhấn **Reset** để đưa ảnh mới nhất, ảnh đang Pause và toàn bộ mẫu của phiên hiện tại vào `../parking_dataset/data/archive/reset_*/`, đặt số mẫu về 1 và yêu cầu ESP đặt lại Frame ID. Khi ESP xác nhận, frame kế tiếp bắt đầu từ ID 1. Dữ liệu cũ không bị xóa vĩnh viễn.
-- Mỗi dòng JSONL gồm `sample_number`, `session_id`, `slots` (P1/P2/P3: E/F, biển, màu), `full_file`, `roi_files`, `frame_id`, `device_id`, kích thước, số byte và thời điểm nhận UTC. Frame ID chỉ là metadata, không dùng đặt tên thư mục.
+- Mỗi dòng JSONL gồm `sample_number`, `session_id`, `slots` (P1/P2/P3: E/F, biển, màu), `full_file`, `roi_files`, `boot_id`, `frame_id`, `device_id`, `image_age_ms`, `capture_period_ms`, kích thước, số byte và thời điểm nhận UTC. Frame ID chỉ là metadata, không dùng đặt tên thư mục.
 
 Lịch xếp xe và biển số mà dashboard sử dụng nằm trong `sample_plan.json`. Cấu trúc bộ ảnh và cách dùng cho TinyML/YOLO/OCR được mô tả trong [README bộ dữ liệu](../parking_dataset/README.md).
 
