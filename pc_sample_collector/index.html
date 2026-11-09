@@ -256,7 +256,7 @@
           $("connection").textContent = "Chưa có ảnh";
           return;
         }
-        const age = Math.max(0, Math.floor((Date.now() - Date.parse(x.received_at)) / 1000));
+        const age = Math.max(0, Math.floor((x.image_age_ms + Date.now() - Date.parse(x.received_at)) / 1000));
         $("age").textContent = age + " giây";
         const liveAge = status.latest ? Math.max(0, (Date.now() - Date.parse(status.latest.received_at)) / 1000) : Infinity;
         $("connection").textContent = paused ? "Đang Pause · Frame #" + x.frame_id

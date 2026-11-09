@@ -368,9 +368,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             frame_id = int(self.headers.get("X-Frame-Id", ""))
             command_id = int(self.headers.get("X-Command-Id", "0"))
+            boot_id = int(self.headers.get("X-Boot-Id", ""))
+            image_age_ms = int(self.headers.get("X-Image-Age-Ms", ""))
+            capture_period_ms = int(self.headers.get("X-Capture-Period-Ms", ""))
             device_id = self.headers.get("X-Device-Id", "")
             occupancy = self.headers.get("X-Occupancy")
-            if frame_id <= 0 or command_id < 0 or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", device_id):
+            if (frame_id <= 0 or command_id < 0 or not 0 <= boot_id <= 0xFFFFFFFF or
+                    not 0 <= image_age_ms <= 0xFFFFFFFF or not 1 <= capture_period_ms <= 3600000 or
+                    not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", device_id)):
                 raise ValueError("Frame/device ID khong hop le")
             if occupancy is not None and not re.fullmatch(r"[EF]{3}", occupancy):
                 raise ValueError("X-Occupancy phai gom 3 trang thai E/F")
@@ -381,7 +386,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, TypeError) as exc:
             return self.json_reply(400, {"error": str(exc)})
         now = datetime.now(timezone.utc).isoformat()
-        info = {"device_id": device_id, "frame_id": frame_id, "bytes": len(jpeg),
+        info = {"device_id": device_id, "boot_id": boot_id, "frame_id": frame_id,
+                "image_age_ms": image_age_ms, "capture_period_ms": capture_period_ms,
+                "bytes": len(jpeg),
                 "width": width, "height": height, "received_at": now, "command_id": command_id,
                 "occupancy": occupancy}
         with lock:
