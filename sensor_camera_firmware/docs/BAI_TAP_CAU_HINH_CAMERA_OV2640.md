@@ -1,5 +1,7 @@
 # Bài tập cấu hình camera OV2640 với ESP32-S3 N16R8
 
+> Tài liệu thực hành camera từ giai đoạn đầu. Cây thư mục và `main.c` ở bên dưới là ví dụ lịch sử; cấu trúc firmware đang dùng nằm trong [README](../README.md).
+
 ## 1. Mục tiêu
 
 Sau bài này, bạn có thể:

@@ -24,7 +24,7 @@
   {\textbf{OV2640}\\Camera};
 \node[box,minimum height=40mm] (sensor) at (5.2,0)
   {\textbf{ESP32-S3 Sensor Node}\\[3mm]
-   Chụp JPEG mỗi 10 giây\\
+   Chụp JPEG mỗi 5 giây\\
    Cắt 3 ROI: P1, P2, P3\\
    TinyML: FREE / OCCUPIED\\
    Chủ động gửi HTTP POST};
@@ -76,7 +76,7 @@
 % ====== Snapshot định kỳ qua ESP-NOW và ACK ứng dụng; không BLE ======
 \draw[flow] (camera.east) -- node[edgeLabel,above]{DVP / SCCB} (sensor.west);
 \draw[flow] ([yshift=10mm]sensor.east)
-  -- node[edgeLabel,above]{\textbf{ESP-NOW}\\P1--P3 + frame ID\\Mỗi chu kỳ 10 giây}
+  -- node[edgeLabel,above]{\textbf{ESP-NOW}\\P1--P3 + frame ID\\Mỗi 5 giây}
   ([yshift=10mm]central.west);
 \draw[flow] ([yshift=-10mm]central.west)
   -- node[edgeLabel,below]{\textbf{ESP-NOW}\\APP\_ACK xác nhận snapshot}
@@ -84,7 +84,7 @@
 
 % ====== Snapshot đi thẳng từ Sensor xuống PC ======
 \draw[flow] (sensor.south)
-  -- node[edgeLabel,left]{\textbf{Wi-Fi / HTTP POST}\\JPEG + cùng frame ID\\Sensor chủ động gửi mỗi chu kỳ}
+  -- node[edgeLabel,left]{\textbf{Wi-Fi / HTTP POST}\\JPEG + cùng frame ID\\Mỗi 5 giây}
   (pc.north);
 
 % ====== Một kết nối UART hai chiều giữa Central và PC ======
@@ -120,7 +120,7 @@
 \node[font=\Large\bfseries,align=center] at (10.0,5.35)
   {Kiến trúc tổng thể hệ thống bãi đỗ xe thông minh};
 \node[font=\scriptsize,align=center,text width=12.5cm] at (10.0,-12.2)
-  {Một hàng, ba ô P1--P3; chu kỳ chụp 10 giây cố định.\\
+  {Một hàng, ba ô P1--P3; chu kỳ chụp 5 giây cố định.\\
    Ảnh và trạng thái chung frame ID; JPEG đi thẳng PC, không qua YoloUNO.};
 
 \end{tikzpicture}

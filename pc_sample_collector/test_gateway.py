@@ -78,6 +78,7 @@ class GatewayTest(unittest.TestCase):
         headers = {
             "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
             "X-Device-Id": "sensor-camera-01", "X-Frame-Id": "3", "X-Command-Id": str(command),
+            "X-Occupancy": "EFE",
         }
         status, _ = self.call("/api/frames", JPEG, headers)
         self.assertEqual(status, 200)
@@ -88,6 +89,7 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual([item["state"] for item in record["slots"]], ["E", "F", "E"])
         self.assertEqual([item["plate"] for item in record["slots"]], ["NONE", "51F-23864", "NONE"])
         self.assertEqual(record["sample_number"], 7)
+        self.assertEqual(record["occupancy"], "EFE")
         _, body = self.call("/api/status")
         self.assertEqual(json.loads(body)["next_sample_number"], 8)
         self.assertEqual(Path(record["full_file"]).parts[0], "sample_000007")
@@ -110,6 +112,7 @@ class GatewayTest(unittest.TestCase):
         headers = {
             "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
             "X-Device-Id": "sensor-camera-01", "X-Frame-Id": "9", "X-Command-Id": "0",
+            "X-Occupancy": "EFE",
         }
         with self.assertRaises(HTTPError) as caught:
             self.call("/api/frames", JPEG[:-2], headers)
@@ -119,7 +122,11 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(server.MANIFEST.exists())
         _, body = self.call("/api/status")
+        self.assertEqual(json.loads(body)["latest"]["occupancy"], "EFE")
         self.assertEqual(json.loads(body)["latest"]["frame_id"], 9)
+        with self.assertRaises(HTTPError) as caught:
+            self.call("/api/frames", JPEG, {**headers, "X-Occupancy": "EFFX"})
+        self.assertEqual(caught.exception.code, 400)
 
     def test_plate_catalog_and_slot_rules(self):
         _, body = self.call("/api/plates")
@@ -150,23 +157,28 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(plan["320"]["combination"], "FFF")
 
     def test_pause_save_resume_and_reset_frame_id(self):
-        def upload(frame_id):
-            return self.call("/api/frames", JPEG, {
+        def upload(frame_id, occupancy=None):
+            headers = {
                 "Content-Type": "image/jpeg", "X-Device-Token": settings.DEVICE_TOKEN,
                 "X-Device-Id": "sensor-camera-01", "X-Frame-Id": str(frame_id), "X-Command-Id": "0",
-            })
+            }
+            if occupancy is not None:
+                headers["X-Occupancy"] = occupancy
+            return self.call("/api/frames", JPEG, headers)
 
         def post(path, payload=None):
             _, body = self.call(path, json.dumps(payload or {}).encode(), {"Content-Type": "application/json"})
             return json.loads(body)
 
-        upload(10)
+        upload(10, "EFF")
         post("/api/pause")
-        upload(99)
+        upload(99, "FEE")
         _, body = self.call("/api/status")
         status = json.loads(body)
         self.assertEqual(status["display"]["frame_id"], 10)
+        self.assertEqual(status["display"]["occupancy"], "EFF")
         self.assertEqual(status["latest"]["frame_id"], 99)
+        self.assertEqual(status["latest"]["occupancy"], "FEE")
         self.assertTrue(status["paused"])
         saved = post("/api/samples/save", {"sample_number": 1, "slots": slots("F", "E", "F")})
         self.assertEqual(saved["saved"]["frame_id"], 10)

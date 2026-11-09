@@ -44,6 +44,12 @@
     .sample-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
     .inline-check { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; color: #a6b3be; }
     .inline-check input { width: auto; }
+    .prediction-caption { margin: 8px 0 0; font-size: .78rem; color: #a6b3be; }
+    .predictions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    .prediction { display: flex; justify-content: space-between; gap: 6px; padding: 7px 9px; border: 1px solid #45535e; border-radius: 6px; background: #131b21; font-size: .82rem; }
+    .prediction strong { font-weight: 650; }
+    .prediction.empty strong { color: #a5dfae; }
+    .prediction.full strong { color: #ffcbc5; }
     .status { min-height: 22px; color: #c8efcf; font-size: .86rem; margin: 12px 0 0; }
     .error { color: #ffb4aa; }
     @media (max-width: 1000px), (max-height: 650px) {
@@ -73,6 +79,12 @@
     <section class="photo-section">
       <h2>Ảnh mới nhất</h2>
       <div class="preview" id="preview"><span class="muted">Đang chờ ảnh đầu tiên từ ESP32-S3</span></div>
+      <p class="prediction-caption">Nhận diện E/F trên ESP32-S3 · theo ảnh đang xem</p>
+      <div class="predictions" aria-label="Trạng thái do ESP32-S3 nhận diện theo ảnh đang xem">
+        <div class="prediction" id="prediction-p1"><span>P1 · trái</span><strong>—</strong></div>
+        <div class="prediction" id="prediction-p2"><span>P2 · giữa</span><strong>—</strong></div>
+        <div class="prediction" id="prediction-p3"><span>P3 · phải</span><strong>—</strong></div>
+      </div>
       <label class="inline-check"><input id="show-roi" type="checkbox" checked> Hiện ranh giới ROI P1–P3 trên ảnh</label>
       <dl>
         <dt>Thiết bị</dt><dd id="device">—</dd>
@@ -196,6 +208,15 @@
       }
       $("preview").replaceChildren(frame);
     }
+    function renderOccupancy(occupancy) {
+      ["p1", "p2", "p3"].forEach((slot, index) => {
+        const badge = $("prediction-" + slot);
+        const value = occupancy?.[index];
+        badge.className = "prediction" + (value === "E" ? " empty" : value === "F" ? " full" : "");
+        badge.querySelector("strong").textContent = value === "E" ? "E · trống"
+          : value === "F" ? "F · có xe" : "Chưa có kết quả";
+      });
+    }
     async function refresh() {
       if (refreshBusy) return;
       refreshBusy = true;
@@ -230,6 +251,7 @@
         if (!x) {
           lastKey = "";
           $("preview").innerHTML = '<span class="muted">Đang chờ ảnh đầu tiên từ ESP32-S3</span>';
+          renderOccupancy(null);
           for (const id of ["device", "frame", "resolution", "size", "received", "age"]) $(id).textContent = "—";
           $("connection").textContent = "Chưa có ảnh";
           return;
@@ -240,6 +262,7 @@
         $("connection").textContent = paused ? "Đang Pause · Frame #" + x.frame_id
           : liveAge <= 25 ? "Đang nhận ảnh" : "Ảnh đã cũ";
         $("device").textContent = x.device_id;
+        renderOccupancy(x.occupancy);
         $("frame").textContent = x.frame_id;
         $("resolution").textContent = x.width + " × " + x.height + " px";
         $("size").textContent = (x.bytes / 1024).toFixed(1) + " KiB";

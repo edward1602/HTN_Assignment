@@ -7,6 +7,7 @@
 - Ảnh định kỳ chỉ cập nhật bản xem trước. Chỉ thao tác **Chụp mới và lưu mẫu** hoặc **Lưu ảnh đang Pause làm mẫu** mới tạo mẫu có nhãn.
 - Mỗi mẫu tạo một ảnh toàn cảnh gốc cho PC, ba ảnh ROI cho TinyML và một dòng metadata trong `../parking_dataset/data/samples/labels.jsonl`.
 - `sample_plan.json` chứa lịch 320 mẫu để tự điền S1/S2, E/F, xe A/B/C và biển số khi chọn số mẫu. `plates.json` là danh sách biển cho các ô chọn.
+- Dashboard hiển thị E/F do ESP32-S3 suy luận từ header `X-Occupancy` của đúng ảnh đang xem. Pause giữ nguyên cả ảnh và kết quả; kết quả này được lưu trong metadata `occupancy` của mẫu mới, còn nhãn `slots` vẫn do người dùng xác nhận trước khi lưu.
 
 ## Điền cấu hình
 

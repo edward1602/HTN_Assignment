@@ -1,0 +1,4 @@
+artifacts/*
+!artifacts/evaluation.json
+__pycache__/
+*.pyc
