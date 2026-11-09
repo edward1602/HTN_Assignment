@@ -196,9 +196,23 @@ Ba ROI cố định được hiệu chuẩn theo vị trí camera. Quá trình �
 
 ### 6.2. AI nhận diện biển số trên PC
 
-PC thực hiện chuỗi xử lý: phát hiện vùng biển số → cắt và hiệu chỉnh ảnh → OCR → đánh giá độ tin cậy. Kết quả gồm chuỗi biển số, độ tin cậy, mã khung hình và trạng thái đọc được/không đọc được. Ảnh không đủ chất lượng được đánh dấu `UNREADABLE`.
+PC sử dụng lại thành phần đọc biển số của dự án mã nguồn mở [AI-Traffic-Analysis](https://github.com/tungedng2710/AI-Traffic-Analysis): YOLOv8n phát hiện biển số và PaddleOCR nhận dạng ký tự. Dịch vụ `scripts/parking_services.py` chạy thành tiến trình riêng trên PC, chỉ lắng nghe tại `127.0.0.1`; Gateway gọi `POST /api/plates`. Cách tách này giúp lỗi AI không làm dừng Gateway. Bộ phát hiện xe, tracking và web app của dự án nguồn không được sử dụng vì vị trí xe đã được giới hạn bởi ROI.
 
-Kết quả nhận dạng gắn với khung hình quan sát. Việc có cùng `frame_id` giúp đối chiếu dữ liệu, không tự xác định biển số thuộc ô nào. Giao diện hiển thị tuổi kết quả; OCR của ảnh cũ không ghi đè kết quả mới hơn.
+Chuỗi xử lý mỗi khung hình: nhận JPEG, dự kiến độ phân giải UXGA → cắt ba ROI theo cùng cấu hình với Sensor → phóng mỗi ROI 2 lần và gửi dạng PNG đến dịch vụ → phát hiện và cắt vùng biển số → OCR → đánh giá độ tin cậy. Dịch vụ đưa ảnh về kích thước đầu vào 640 px cho bộ phát hiện nhưng OCR chạy trên vùng biển cắt từ ảnh gửi đến, nên cắt ROI giữ được độ phân giải của biển số. Phóng 2 lần giúp PaddleOCR tách đúng hai dòng của biển nhỏ (nó coi hai hộp chữ lệch nhau dưới 10 px là cùng dòng); gửi PNG tránh nén JPEG lần hai. Khi một ROI có nhiều vùng biển số, hệ thống chọn vùng có độ tin cậy phát hiện cao nhất.
+
+| Phản hồi của dịch vụ | Trạng thái | Xử lý |
+| --- | --- | --- |
+| `plate_count = 0` | `NO_PLATE` | Lưu trạng thái, không cập nhật biển số gần nhất |
+| Có vùng biển số, `ocr_text` rỗng, `is_legit = false` hoặc sai định dạng biển Việt Nam | `UNREADABLE` | Lưu ảnh và độ tin cậy để đánh giá |
+| Có `ocr_text`, `is_legit = true` và đúng định dạng biển Việt Nam | `READ` | Lưu kết quả, cập nhật Web UI/CoreIOT và gửi `plate_result` đến YoloUNO |
+
+Định dạng biển Việt Nam do Gateway kiểm tra, vì `is_legit` của dự án nguồn chấp nhận cả chuỗi thừa ký tự như `g15A626.07`. Sau khi bỏ `-`, `.` và khoảng trắng, chuỗi phải gồm 2 chữ số mã tỉnh, sê-ri 1–2 chữ cái hoặc một chữ cái kèm một chữ số, rồi 4–5 chữ số. Ví dụ hợp lệ: `51F-123.45`, `51F-1234`, `29-B1 123.45`.
+
+Kết quả gồm chuỗi biển số, độ tin cậy, trạng thái nhận dạng, mã khung hình và ô của ROI tương ứng. Biển số được gắn với ô theo ROI; `frame_id` chỉ đối chiếu ảnh với trạng thái ô của cùng lần chụp. Kết quả biển số không làm thay đổi trạng thái ô, vốn do TinyML xác định. Giao diện hiển thị tuổi kết quả; OCR của ảnh cũ không ghi đè kết quả mới hơn của cùng ô.
+
+Biển số trên xe mô hình in dạng biển ngắn hai dòng theo định dạng Việt Nam, ví dụ `51F` trên và `123.45` dưới. Thử trên biển tổng hợp (`pc_iot_gateway/ai_service/README.md`) cho thấy biển hai dòng đọc đúng khi cao từ 24 px trong ảnh, còn biển dài một dòng cao từ 48 px bị bộ phát hiện tách thành hai nửa. Với ảnh UXGA phủ khoảng 60 cm, biển cao 12 mm đạt khoảng 32 px; cỡ biển cuối cùng được xác nhận trên ảnh OV2640 thực. Bộ phát hiện tìm thấy biển ở mọi mẫu thử nên không huấn luyện lại. Tỷ lệ phát hiện, tỷ lệ đọc đúng và thời gian xử lý trên CPU được đo riêng cho P1, P2 và P3 trên ảnh thực; chỉ khi kết quả không đạt mới cắt cố định vùng biển số trong ROI để đưa thẳng vào OCR, hoặc huấn luyện tinh chỉnh bằng ảnh của mô hình.
+
+Dịch vụ được cấu hình bằng các biến môi trường `PLATE_DEVICE`, `PLATE_IMG_SIZE`, `PLATE_CONF_THRESHOLD` và `PLATE_OCR_THRESHOLD`; ngưỡng cuối cùng được chọn từ kết quả đo trên tập validation. Model PaddleOCR được tải trước và trỏ bằng `PADDLEOCR_DET_MODEL_DIR`, `PADDLEOCR_REC_MODEL_DIR` để dịch vụ chạy không cần Internet. Khi dịch vụ lỗi hoặc quá thời gian chờ, Gateway đánh dấu khung hình chưa có kết quả OCR; luồng trạng thái và điều khiển không bị ảnh hưởng. Dự án nguồn không có giấy phép công khai nên báo cáo ghi rõ nguồn, commit sử dụng và không đăng lại weights.
 
 ### 6.3. Database và giao diện
 

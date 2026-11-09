@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+pyserial
+paho-mqtt>=2,<3
+pillow
+python-dotenv
+python-multipart
+pytest
