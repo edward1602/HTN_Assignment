@@ -1,15 +1,42 @@
-# ESP32-S3 OV2640 sensor camera
+# ESP32-S3 OV2640 Sensor Node
 
-Firmware chụp JPEG mỗi 5 giây và POST trực tiếp đến PC gateway qua Wi-Fi 2.4 GHz + HTTPS. PC có thể yêu cầu chụp thêm qua lệnh được ESP hỏi mỗi 2 giây. ESP không phát Wi-Fi AP và không tạo web server.
+Firmware chụp ảnh JPEG UXGA 1600×1200 (quality 4) mỗi 5 giây, phân loại E/F cho ba ô đỗ ngay trên ESP32-S3 và gửi ảnh qua Wi-Fi STA + HTTPS đến công cụ thu mẫu PC. Gateway có thể ra lệnh chụp ngay hoặc reset Frame ID. ESP không phát AP và không chạy webserver.
 
-## Cấu hình
+## Cấu trúc
 
-- Nếu vừa clone dự án, copy `main/app_config.example.h` thành `main/app_config.h`. Sửa `CAMERA_WIFI_SSID`, `CAMERA_WIFI_PASSWORD`, `GATEWAY_BASE_URL`, `GATEWAY_DEVICE_TOKEN` trong file local này (đã được Git bỏ qua).
-- `GATEWAY_BASE_URL` phải là `https://<IPv4_LAN_PC>:8443`. IPv4 phải trùng với `pc_sample_collector/settings.py` và chứng chỉ tạo bởi `generate_cert.py`.
-- File `main/gateway_cert.pem` là chứng chỉ public của gateway. Sau mỗi lần đổi IPv4/tạo lại chứng chỉ, build và flash lại firmware.
-- Pin map camera nằm trong `components/ov2640_camera/camera_pins.h`: RESET GPIO12. Camera UXGA 1600x1200, JPEG quality 4.
-- Nếu UXGA quality 4 hay timeout/NO-EOI, tăng `jpeg_quality` (ví dụ 8 hoặc 10) trong `components/ov2640_camera/camera.c` để giảm kích thước JPEG, rồi build lại.
+| Nơi | Trách nhiệm |
+| --- | --- |
+| `main/app_main.c` | Khởi tạo camera, Wi-Fi và các queue/task FreeRTOS |
+| `main/tasks/` | Ba task FreeRTOS: chụp/suy luận, HTTPS/lệnh, trạng thái ESP-NOW |
+| `main/network/` | Kết nối Wi-Fi STA và giao thức HTTPS với PC collector |
+| `components/espnow_link/` | Gửi snapshot E/F, chờ APP_ACK và thử lại tối đa ba lần; có header giao thức dùng chung với YoloUNO |
+| `components/ov2640_camera/` | Pin map và driver OV2640 |
+| `components/parking_inference/` | Giải mã JPEG 1/8, lấy ROI, phân loại E/F bằng bộ phân loại đường viền |
 
-Từ ESP-IDF terminal: `idf.py build flash monitor`. Khởi động gateway PC trước khi ESP gửi ảnh. Endpoint cần LAN nội bộ và token giống nhau ở hai phía.
+`capture` (priority 6, stack 8192 byte) giữ mốc chụp 5 giây và bỏ qua mốc đã trễ. Sau suy luận, task sao chép JPEG vào PSRAM rồi trả framebuffer camera. `gateway` (priority 5, stack 12288 byte) chỉ giữ tối đa một JPEG chờ gửi; ảnh định kỳ cũ được thay bằng ảnh mới, còn ảnh chụp theo lệnh được ưu tiên để giữ `command_id`. `status` (priority 5, stack 4096 byte) gửi snapshot ESP-NOW độc lập với HTTPS khi đã cấu hình peer. Khi PC mất kết nối, chụp và suy luận trên bo cùng luồng trạng thái đến YoloUNO vẫn hoạt động nếu hai bo còn cùng kênh Wi-Fi. Ảnh gửi thất bại không được lưu lại để gửi dồn.
 
-Công cụ thu mẫu trên PC và hướng dẫn chạy: [pc_sample_collector](../pc_sample_collector/README.md).
+Snapshot E/F qua ESP-NOW đến YoloUNO và APP_ACK được mô tả trong [thiết kế hệ thống](../docs/system_design/Smart_Parking_ESP32S3_System_Design.md). Source Sensor đã có; source nhận ESP-NOW của YoloUNO chưa có trong workspace. Kết quả E/F cũng được ghi lên Serial Monitor và header HTTPS `X-Occupancy`; PC collector chưa dùng header này để gán nhãn tự động. `X-Frame-Id` hiện là số nguyên theo API của PC collector.
+
+## Cấu hình và chạy
+
+1. Copy `main/app_config.example.h` thành `main/app_config.h`. Sửa Wi-Fi, `GATEWAY_BASE_URL`, `GATEWAY_DEVICE_TOKEN` trong file local này (Git bỏ qua). `GATEWAY_BASE_URL` có dạng `https://<IPv4_LAN_PC>:8443`. Đặt `YOLO_UNO_MAC` bằng địa chỉ MAC STA của YoloUNO, ví dụ `{0x24, 0x6F, 0x28, 0x12, 0x34, 0x56}`. Giá trị toàn số 0 sẽ tắt task ESP-NOW để firmware cũ vẫn chạy khi chưa có bo nhận.
+2. Đặt chứng chỉ public của gateway tại `main/gateway_cert.pem`. Khi đổi IP hoặc tạo lại chứng chỉ, build và flash lại.
+3. Từ ESP-IDF terminal trong thư mục `sensor_camera_firmware`, chạy `idf.py build` rồi `idf.py -p COM9 flash monitor` (đổi cổng nếu cần).
+
+RESET camera ở GPIO12 trong `components/ov2640_camera/camera_pins.h`. Nếu JPEG quá lớn gây timeout, tăng `jpeg_quality` trong `components/ov2640_camera/camera.c` (ví dụ 8 hoặc 10), sau đó build/flash lại. Thời gian chụp, poll và timeout HTTP nằm trong `main/app_config.h`.
+
+Công cụ PC: [pc_sample_collector](../pc_sample_collector/README.md).
+
+## Giao thức ESP-NOW với YoloUNO
+
+Hai bo phải dùng cùng kênh Wi-Fi 2,4 GHz; Sensor dùng kênh STA hiện tại (`peer.channel = 0`). File [espnow_protocol.h](components/espnow_link/include/espnow_protocol.h) định nghĩa gói little-endian dùng chung. YoloUNO cần đăng ký peer là MAC STA của Sensor và xử lý:
+
+1. Nhận `parking_snapshot_t` đúng `magic`, `version`, `type`, `boot_id`, `frame_id`; kiểm tra ba ký tự `state` là `E`/`F`.
+2. Chấp nhận snapshot mới, bỏ qua bản trùng hoặc cũ. Trả `parking_ack_t` với cùng `boot_id`, `frame_id` và `type = PARKING_NOW_ACK`; bản gửi lại vẫn phải được ACK.
+3. Nếu quá hạn không có snapshot hợp lệ, hiển thị `UNKNOWN` thay vì giữ trạng thái cũ.
+
+`logit_milli` là điểm tuyến tính nhân 1000, không phải xác suất. Sensor chờ APP_ACK 300 ms/lần và thử tối đa ba lần; queue trạng thái chỉ giữ snapshot mới nhất. Không có MAC YoloUNO thì source ESP-NOW vẫn build nhưng task `status` không khởi động.
+
+## Huấn luyện lại bộ phân loại
+
+Chạy `python tinyml_training\parking_occupancy\train.py` từ thư mục gốc dự án. Script ghi trọng số vào [edge_model_data.h](components/parking_inference/edge_model_data.h) và báo cáo vào `tinyml_training/parking_occupancy/artifacts/evaluation.json`. Build và flash lại để dùng trọng số mới. Khi đổi ROI trong `pc_sample_collector/settings.py`, cập nhật tọa độ tương ứng trong `train.py` và `components/parking_inference/edge_features.c` rồi huấn luyện/build lại.

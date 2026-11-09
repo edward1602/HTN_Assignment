@@ -7,27 +7,27 @@ Hệ thống giám sát mô hình bãi đỗ gồm ba ô P1, P2 và P3; xác đ�
 
 Các chức năng chính:
 
-- Thu nhận ảnh từ camera OV2640 theo chu kỳ cố định 10 giây.
+- Thu nhận ảnh từ camera OV2640 theo chu kỳ cố định 5 giây; gửi trạng thái ba ô đến YoloUNO và JPEG đến PC theo cùng chu kỳ.
 - Phân loại trạng thái ba ô đỗ tại Sensor Node từ ba vùng quan tâm (ROI).
 - Hiển thị chỗ trống bằng ba LED, OLED tại cổng và webserver trên YoloUNO.
 - Nhận diện biển số trên PC, lưu dữ liệu và cung cấp giao diện giám sát, điều khiển.
 - Điều khiển servo đóng/mở barrier từ web YoloUNO, giao diện PC hoặc CoreIOT.
 - Đồng bộ dữ liệu lên CoreIOT, cung cấp dashboard và gửi notification khi tỷ lệ lấp đầy vượt ngưỡng.
 
-Mô hình sử dụng một camera quan sát ba ô đỗ. Nhận diện biển số áp dụng cho biển số nhìn rõ trong ảnh, ưu tiên xe đứng tại ô đỗ. Chu kỳ 10 giây không bảo đảm ghi nhận xe chỉ đi qua vùng quan sát trong thời gian ngắn hơn chu kỳ. Cổng được vận hành bằng lệnh của người sử dụng; kết quả OCR cung cấp thông tin nhận dạng, không tự kích hoạt chuyển động barrier.
+Mô hình sử dụng một camera quan sát ba ô đỗ. Nhận diện biển số áp dụng cho biển số nhìn rõ trong ảnh, ưu tiên xe đứng tại ô đỗ. Chu kỳ 5 giây không bảo đảm ghi nhận xe chỉ đi qua vùng quan sát trong thời gian ngắn hơn chu kỳ. Cổng được vận hành bằng lệnh của người sử dụng; kết quả OCR cung cấp thông tin nhận dạng, không tự kích hoạt chuyển động barrier.
 
 ## 2. Kiến trúc tổng thể
 
 ### 2.1. Sơ đồ kiến trúc
 
-[Sơ đồ kiến trúc tổng thể bằng LaTeX](../Smart_Parking_System_Design.tex)
+[Sơ đồ kiến trúc tổng thể bằng LaTeX](Smart_Parking_System_Design.tex)
 
 ~~~mermaid
 flowchart LR
-    CAM["Camera OV2640"] -->|"DVP / SCCB"| S["ESP32-S3 Sensor Node<br/>Chụp mỗi 10 giây<br/>3 ROI + TinyML"]
-    S -->|"ESP-NOW: P1–P3 + frame_id"| Y["ESP32-S3 YoloUNO<br/>Webserver local<br/>Quản lý trạng thái và ngoại vi"]
+    CAM["Camera OV2640"] -->|"DVP / SCCB"| S["ESP32-S3 Sensor Node<br/>Chụp mỗi 5 giây<br/>3 ROI + TinyML"]
+    S -->|"ESP-NOW: P1–P3 + frame_id<br/>mỗi 5 giây"| Y["ESP32-S3 YoloUNO<br/>Webserver local<br/>Quản lý trạng thái và ngoại vi"]
     Y -->|"ESP-NOW: APP_ACK"| S
-    S -->|"Wi-Fi / HTTP POST<br/>JPEG + cùng frame_id"| P["PC IoT Gateway<br/>AI biển số + OCR<br/>Database + Web UI"]
+    S -->|"Wi-Fi / HTTP POST<br/>JPEG + cùng frame_id<br/>mỗi 5 giây"| P["PC IoT Gateway<br/>AI biển số + OCR<br/>Database + Web UI"]
     Y <-->|"UART qua USB–UART<br/>Trạng thái / biển số / lệnh / phản hồi"| P
     P <-->|"MQTT telemetry / RPC"| C["CoreIOT<br/>Dashboard và điều khiển từ xa"]
     C -->|"Notification vượt ngưỡng"| N["Người vận hành"]
@@ -94,15 +94,15 @@ Servo sử dụng đường cấp nguồn phù hợp với dòng tải, có GND 
 
 ### 4.1. Thu nhận ảnh và xác định chỗ trống
 
-1. Sensor Node chụp một ảnh JPEG mỗi 10 giây và gán `frame_id` cho lần chụp.
+1. Sensor Node chụp một ảnh JPEG mỗi 5 giây và gán `frame_id` cho lần chụp.
 2. Sensor giải mã ảnh, trích ba ROI tương ứng P1–P3 và đưa vào mô hình TinyML.
 3. Kết quả phân loại của từng ô gồm trạng thái và độ tin cậy. Kết quả không đủ tin cậy được biểu diễn là `UNKNOWN`.
-4. Sensor gửi toàn bộ trạng thái P1–P3 qua ESP-NOW đến YoloUNO và gửi JPEG cùng `frame_id` trực tiếp đến PC bằng HTTP POST.
+4. Mỗi chu kỳ 5 giây, Sensor gửi toàn bộ trạng thái P1–P3 qua ESP-NOW đến YoloUNO và gửi JPEG cùng `frame_id` trực tiếp đến PC bằng HTTP POST.
 5. YoloUNO kiểm tra gói tin, trả `APP_ACK`, cập nhật LED/OLED/web và chuyển trạng thái đến PC qua UART.
 6. PC tiếp nhận ảnh, chạy phát hiện biển số và OCR; ghép dữ liệu cùng `frame_id`, lưu kết quả và cập nhật Web UI/CoreIOT.
 7. PC gửi kết quả biển số về YoloUNO qua UART để hiển thị thông tin nhận dạng.
 
-Hai đường truyền trạng thái và ảnh hoạt động độc lập. PC xử lý được ảnh đến trước hoặc sau trạng thái; dữ liệu thiếu một phần được đánh dấu rõ, không ghép với khung hình khác. Lịch chụp giữ mốc 10 giây; khi xử lý trễ, bỏ mốc đã qua thay vì chụp dồn để bù.
+Hai đường truyền trạng thái và ảnh hoạt động độc lập. PC xử lý được ảnh đến trước hoặc sau trạng thái; dữ liệu thiếu một phần được đánh dấu rõ, không ghép với khung hình khác. Lịch chụp giữ mốc 5 giây; khi xử lý trễ, bỏ mốc đã qua thay vì chụp dồn để bù. Chu kỳ 5 giây là mục tiêu phát, không bảo đảm mọi ảnh đều đến PC nếu HTTPS chậm hoặc mất kết nối.
 
 ### 4.2. Trạng thái ô và hiển thị
 
@@ -150,7 +150,7 @@ Các module thống nhất định dạng dữ liệu, đơn vị, mã trạng t
 
 | Bản tin | Hướng | Nội dung |
 | --- | --- | --- |
-| `OCCUPANCY_SNAPSHOT` | Sensor → YoloUNO | frame_id, trạng thái và độ tin cậy P1–P3, tuổi mẫu, chu kỳ 10 giây |
+| `OCCUPANCY_SNAPSHOT` | Sensor → YoloUNO | frame_id, trạng thái và độ tin cậy P1–P3, tuổi mẫu, chu kỳ 5 giây |
 | `APP_ACK` | YoloUNO → Sensor | Mã khung hình/gói tin được xác nhận |
 
 Snapshot là bộ trạng thái đầy đủ của ba ô trong cùng một lần quan sát, được gửi mỗi chu kỳ kể cả khi không đổi. Payload được thiết kế gọn và có phiên bản định dạng. Hai bo thống nhất địa chỉ peer và kênh vô tuyến.
@@ -159,7 +159,7 @@ YoloUNO trả ACK sau khi chấp nhận snapshot hợp lệ; bản gửi lại �
 
 ### 5.3. HTTP: Sensor Node → PC
 
-PC cung cấp endpoint nhận ảnh, dự kiến `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân với metadata gồm `frame_id`, tuổi ảnh và chu kỳ chụp. Danh sách trạng thái ô được chuyển đến PC qua UART.
+PC cung cấp endpoint nhận ảnh `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân mỗi chu kỳ 5 giây với metadata gồm `frame_id`, tuổi ảnh và chu kỳ chụp. Danh sách trạng thái ô được chuyển đến PC qua UART; header HTTPS `X-Occupancy` cũng mang kết quả E/F cùng ảnh.
 
 PC kiểm tra metadata, kích thước và tính đầy đủ của ảnh trước khi tiếp nhận. Phản hồi HTTP thành công xác nhận ảnh đã được nhận để xử lý; kết quả OCR được tạo sau đó. Khung hình trùng mã không tạo bản ghi xử lý trùng.
 
@@ -234,7 +234,7 @@ Tỷ lệ lấp đầy được tính bằng `100 × số ô OCCUPIED / 3`. Mộ
 | Hai quan sát mới ở hai chu kỳ liên tiếp có tỷ lệ < 70% | Xóa trạng thái cảnh báo, sẵn sàng cho lần vượt ngưỡng tiếp theo |
 | Dữ liệu thiếu, quá hạn hoặc có ô UNKNOWN | Hủy chuỗi xác nhận đang đếm; giữ trạng thái cảnh báo hiện có và đánh dấu chất lượng dữ liệu không hợp lệ |
 
-Với ba ô, 3/3 ô có xe tương ứng 100%; tối đa 2/3 ô có xe tương ứng không quá 66,7%. Hai quan sát liên tiếp cách nhau khoảng 10 giây. Gói gửi lại, heartbeat và dữ liệu lịch sử không được tính là quan sát mới. Bỏ lỡ một chu kỳ làm khởi động lại chuỗi xác nhận.
+Với ba ô, 3/3 ô có xe tương ứng 100%; tối đa 2/3 ô có xe tương ứng không quá 66,7%. Hai quan sát liên tiếp cách nhau khoảng 5 giây. Gói gửi lại, heartbeat và dữ liệu lịch sử không được tính là quan sát mới. Bỏ lỡ một chu kỳ làm khởi động lại chuỗi xác nhận.
 
 CoreIOT cấu hình điều kiện alarm và kênh notification thực đến người nhận thử nghiệm. Nội dung thông báo gồm tên bãi, số ô có xe/trống, tỷ lệ lấp đầy và thời điểm. Kênh gửi được chọn theo tính năng và quyền của môi trường triển khai; nghiệm thu yêu cầu nhận được notification, không chỉ có thay đổi màu trên dashboard.
 
@@ -269,7 +269,7 @@ Mỗi thành viên phát triển mã nguồn, cấu hình và tài liệu chạy
 **Công việc:**
 
 1. Xác định pinout, nguồn, clock camera và bộ nhớ; xây dựng chức năng chụp JPEG ổn định.
-2. Thiết lập lịch chụp cố định 10 giây, cấp frame_id và quản lý bộ đệm ảnh.
+2. Thiết lập lịch chụp cố định 5 giây, cấp frame_id và quản lý bộ đệm ảnh.
 3. Hiệu chuẩn ba ROI, thu thập/gán nhãn dữ liệu, huấn luyện và triển khai TinyML.
 4. Xây dựng snapshot P1–P3, gửi ESP-NOW, nhận APP_ACK và xử lý timeout/gửi lại.
 5. Xây dựng HTTP client POST JPEG trực tiếp đến PC; giới hạn hàng đợi và xử lý PC offline.
@@ -347,7 +347,7 @@ Các điểm tích hợp trọng tâm:
 
 | Nhóm kiểm thử | Kịch bản và tiêu chí | Phụ trách |
 | --- | --- | --- |
-| Camera và chu kỳ | Chụp theo mốc 10 giây, không chụp dồn; lỗi camera không tạo quan sát giả | TV1 |
+| Camera và chu kỳ | Chụp theo mốc 5 giây, không chụp dồn; lỗi camera không tạo quan sát giả | TV1 |
 | TinyML | Thử từng ô và các tổ hợp trống/có xe; báo cáo độ chính xác, nhầm FREE, độ trễ và bộ nhớ trên tập kiểm thử riêng | TV1, TV2 |
 | ESP-NOW/ACK | Truyền đủ P1–P3, ACK khớp; mất ACK được xử lý; gói trùng/cũ không đổi kết quả mới | TV1, TV2 |
 | HTTP và ghép dữ liệu | JPEG gửi thẳng PC; nhận đảo thứ tự ảnh/trạng thái vẫn ghép đúng frame_id; thiếu dữ liệu không ghép nhầm | TV1, TV3 |
@@ -359,6 +359,6 @@ Các điểm tích hợp trọng tâm:
 | Notification | Hai mẫu liên tiếp 3/3 kích hoạt một thông báo; duy trì đầy không spam; hai mẫu ≤ 2/3 xóa cảnh báo; mẫu trùng/UNKNOWN không đếm | TV3, TV2 |
 | Nguồn và chạy đồng thời | Servo vận hành cùng Wi-Fi, TinyML, web và OLED không gây reset; hàng đợi và bộ nhớ có giới hạn | Cả nhóm |
 
-Độ trễ cập nhật được đo từ lúc chụp đến từng giao diện; cần phân biệt với thời gian chờ đến lần chụp tiếp theo, tối đa gần 10 giây. Chất lượng TinyML và OCR được báo cáo bằng kết quả đo trên mô hình thực.
+Độ trễ cập nhật được đo từ lúc chụp đến từng giao diện; cần phân biệt với thời gian chờ đến lần chụp tiếp theo, tối đa gần 5 giây khi lịch chụp giữ đúng mốc. Chất lượng TinyML và OCR được báo cáo bằng kết quả đo trên mô hình thực.
 
 Bộ sản phẩm nghiệm thu gồm mô hình hoạt động, mã nguồn từng module, mô hình AI và cấu hình, sơ đồ phần cứng, hướng dẫn cài đặt/vận hành, cấu hình CoreIOT, kết quả kiểm thử, báo cáo và minh chứng các chức năng công nghệ.

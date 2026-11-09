@@ -31,10 +31,10 @@ Bộ hiện tại gồm 8 tổ hợp `EEE`, `FEE`, `EFE`, `EEF`, `FFE`, `FEF`, `
 
 ## Dùng để huấn luyện TinyML trên ESP32-S3
 
-1. Đọc `labels.jsonl`; với mỗi bản ghi, lấy ba đường dẫn trong `roi_files`. Nhãn của từng ROI là `slots` tương ứng: `E` hoặc `F`. Có thể kiểm tra chéo nhãn với tên file, nhưng nên lấy JSONL làm nguồn chính.
+1. Đọc `labels.jsonl`; với mỗi bản ghi, lấy ảnh toàn cảnh `full_file`, kiểm tra ba đường dẫn `roi_files`, và lấy nhãn E/F từ ba mục `slots`. Script hiện trích ROI từ ảnh toàn cảnh để khớp phép giải mã và lấy mẫu trên ESP32-S3.
 2. Chia dữ liệu theo **mẫu hoặc buổi chụp**, không chia ngẫu nhiên từng ROI. Ba ROI của một ảnh toàn cảnh phải ở cùng một tập. Có thể dùng S1 để huấn luyện và S2 để đánh giá; vì cùng mô hình vật lý và nhiều biển số lặp lại, kết quả chỉ phản ánh điều kiện của mô hình này.
-3. Resize ROI về kích thước đầu vào của mô hình, giữ cùng cách xử lý màu/chuẩn hóa khi train và khi chạy trên ESP32-S3. Huấn luyện bộ phân loại nhị phân E/F; sau đó lượng tử hóa và kiểm tra lại trên thiết bị. TinyML **không đọc ký tự biển số**.
-4. Khi xuất mô hình, lưu lại kích thước đầu vào, thứ tự lớp (`E`, `F`), ngưỡng phân loại và tọa độ ROI trong `pc_sample_collector/settings.py`. Nếu thay đổi vị trí camera hoặc ROI, cần đánh giá lại và có thể phải thu mẫu bổ sung.
+3. Pipeline hiện giải mã JPEG còn 200×150, lấy từng ROI thành ảnh xám 32×32, tính đường viền rồi thu về 16×16 = 256 đặc trưng. Huấn luyện bộ phân loại tuyến tính E/F; xuất 256 trọng số và bias thành header C để nhúng firmware. Pipeline này không dùng CNN/TFLite và **không đọc ký tự biển số**.
+4. Giữ cùng tọa độ ROI, phép tiền xử lý và ngưỡng điểm 0 giữa script và firmware. Nếu thay đổi vị trí camera hoặc ROI, cần đánh giá lại và có thể phải thu mẫu bổ sung.
 
 ## Dùng cho YOLO và OCR trên PC
 

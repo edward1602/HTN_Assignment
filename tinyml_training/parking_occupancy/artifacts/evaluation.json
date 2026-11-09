@@ -1,0 +1,208 @@
+{
+  "preprocess": {
+    "jpeg_scale": "1/8",
+    "decoded_size": [
+      200,
+      150
+    ],
+    "roi_x": [
+      [
+        0,
+        66
+      ],
+      [
+        66,
+        134
+      ],
+      [
+        134,
+        200
+      ]
+    ],
+    "roi_y": [
+      38,
+      117
+    ],
+    "feature_size": [
+      16,
+      16
+    ],
+    "class_mapping": {
+      "FREE": 0,
+      "OCCUPIED": 1
+    }
+  },
+  "splits": {
+    "train": {
+      "count": 384,
+      "accuracy": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          192,
+          0
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        }
+      },
+      "errors": []
+    },
+    "validation_s1": {
+      "count": 96,
+      "accuracy": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        }
+      },
+      "errors": []
+    },
+    "test_s2": {
+      "count": 480,
+      "accuracy": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          240,
+          0
+        ],
+        [
+          0,
+          240
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        }
+      },
+      "errors": []
+    }
+  }
+}
