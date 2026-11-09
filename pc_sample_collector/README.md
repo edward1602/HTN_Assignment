@@ -11,12 +11,21 @@
 
 ## Điền cấu hình
 
+**Yêu cầu:** Python 3, `pip`, OpenSSL (có thể dùng bản đi kèm Git for Windows), PC và ESP32-S3 kết nối cùng mạng LAN. Các lệnh bên dưới chạy trong PowerShell hoặc CMD, bắt đầu từ thư mục gốc `IoT_Assignment`:
+
+```text
+cd pc_sample_collector
+python -m pip install -r requirements.txt
+```
+
 1. Xem IPv4 của PC trên Wi-Fi bằng `ipconfig`. ESP và PC phải cùng mạng Wi-Fi 2.4 GHz (hoặc router cho phép hai thiết bị nói chuyện với nhau).
 2. Nếu vừa clone dự án, copy `settings.example.py` thành `settings.py`. Sửa `PC_LAN_IP` thành IPv4 PC, `PORT` nếu cần, `DEVICE_TOKEN` thành chuỗi bí mật tự chọn. File này được Git bỏ qua. `HOST = "0.0.0.0"` cho phép ESP kết nối vào PC; giao diện chỉ cho phép truy cập từ localhost.
-3. Chạy `python generate_cert.py --ip <IPv4_PC>`. Lệnh tạo `certs/gateway.crt`, `certs/gateway.key` và copy cert public sang `../sensor_camera_firmware/main/gateway_cert.pem`. Giữ file key riêng trên PC. Nếu đổi IPv4, chạy lại lệnh và build/flash lại ESP.
+3. Chạy `python generate_cert.py` (lấy IP từ `settings.py`), hoặc `python generate_cert.py --ip <IPv4_PC>` nếu muốn chỉ định IP trực tiếp. Lệnh tạo `certs/gateway.crt`, `certs/gateway.key` và copy cert public sang `../sensor_camera_firmware/main/gateway_cert.pem`. Giữ file key riêng trên PC. Nếu đổi IPv4, sửa cả `PC_LAN_IP`, tạo lại chứng chỉ, sửa URL trong firmware rồi build/flash lại ESP.
 4. Sửa `../sensor_camera_firmware/main/app_config.h`: SSID và password Wi-Fi; `GATEWAY_BASE_URL = "https://<IPv4_PC>:8443"`; `GATEWAY_DEVICE_TOKEN` giống bước 2. Build và flash firmware.
-5. Chạy `python -m pip install -r requirements.txt`, rồi `python server.py`. Mở `https://localhost:8443/` trên trình duyệt PC. Chứng chỉ self-signed nên trình duyệt sẽ hiện cảnh báo lần đầu; cho phép truy cập trang local do chính bạn vừa tạo. Cho phép Python nhận kết nối cổng 8443 trong Windows Firewall nếu được hỏi.
+5. Chạy `python server.py` trong thư mục `pc_sample_collector` và giữ terminal này mở. Mở `https://localhost:8443/` trên trình duyệt **của PC** (thay cổng nếu đã sửa `PORT`). Chứng chỉ self-signed nên trình duyệt sẽ hiện cảnh báo lần đầu; cho phép truy cập trang local do chính bạn vừa tạo. Cho phép Python nhận kết nối cổng 8443 trong Windows Firewall nếu được hỏi.
 6. Kiểm tra đường viền ROI P1/P2/P3 trên ảnh. Nếu camera/mô hình đổi vị trí, sửa `ROI_BY_SLOT` trong `settings.py` và khởi động lại công cụ trước khi lấy mẫu.
+
+Sau khi server chạy và ESP đã kết nối Wi-Fi, ảnh mới sẽ hiện trên dashboard. Nếu trang mở được nhưng không có ảnh, xem Serial Monitor của ESP và kiểm tra `PC_LAN_IP`, URL `https://<IPv4_PC>:<PORT>`, token, chứng chỉ và firewall. ESP không phát Wi-Fi AP; PC truy cập giao diện qua `localhost`, còn ESP gửi ảnh vào địa chỉ LAN của PC.
 
 ## Sử dụng
 
