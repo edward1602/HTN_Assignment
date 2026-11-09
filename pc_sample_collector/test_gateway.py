@@ -1,9 +1,9 @@
 import json
+import socket
 import ssl
 import tempfile
 import threading
 import unittest
-from http.server import ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 from urllib.error import HTTPError
@@ -45,10 +45,9 @@ class GatewayTest(unittest.TestCase):
         server.state.update(latest=None, frozen=None, pending=None, next_command=42,
                             sample_count=0, next_sample_number=1)
         server.load_samples()
-        self.http = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(server.ROOT / "certs/gateway.crt", server.ROOT / "certs/gateway.key")
-        self.http.socket = context.wrap_socket(self.http.socket, server_side=True)
+        self.http = server.TLSServer(("127.0.0.1", 0), context)
         self.thread = threading.Thread(target=self.http.serve_forever, daemon=True)
         self.thread.start()
         self.url = f"https://localhost:{self.http.server_port}"
@@ -67,6 +66,15 @@ class GatewayTest(unittest.TestCase):
         req = Request(self.url + path, data=data, headers=headers or {})
         with urlopen(req, context=self.ssl, timeout=5) as response:
             return response.status, response.read()
+
+    def test_stalled_tls_handshake_does_not_block_other_clients(self):
+        stalled = socket.create_connection(("127.0.0.1", self.http.server_port), timeout=2)
+        try:
+            status, body = self.call("/api/status")
+            self.assertEqual(status, 200)
+            self.assertIn("next_sample_number", json.loads(body))
+        finally:
+            stalled.close()
 
     def test_capture_and_labeled_sample(self):
         payload = json.dumps({"sample_number": 7, "slots": slots("E", "F", "E")}).encode()

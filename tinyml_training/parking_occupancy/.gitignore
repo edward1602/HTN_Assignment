@@ -1,4 +1,6 @@
 artifacts/*
 !artifacts/evaluation.json
+!artifacts/parking_occupancy.keras
+!artifacts/parking_occupancy_int8.tflite
 __pycache__/
 *.pyc

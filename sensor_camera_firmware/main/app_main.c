@@ -6,6 +6,7 @@
 #include "esp_random.h"
 #include "espnow_link.h"
 #include "pipeline.h"
+#include "parking_tflite.h"
 #include "wifi_station.h"
 
 static const char *TAG = "camera_node";
@@ -23,6 +24,10 @@ void app_main(void)
     }
     if (camera_init() != ESP_OK) {
         ESP_LOGE(TAG, "Camera initialization failed");
+        return;
+    }
+    if (!parking_tflite_init()) {
+        ESP_LOGE(TAG, "INT8 occupancy model initialization failed");
         return;
     }
     pipeline.frames = xQueueCreate(1, sizeof(frame_packet_t *));

@@ -13,5 +13,3 @@
 bool edge_extract_features(const uint8_t *rgb, uint16_t width, uint16_t height,
                            unsigned slot_index, uint8_t features[EDGE_FEATURE_COUNT],
                            uint8_t scratch[EDGE_SCRATCH_BYTES]);
-
-float edge_predict_logit(const uint8_t features[EDGE_FEATURE_COUNT]);

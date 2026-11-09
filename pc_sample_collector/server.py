@@ -235,10 +235,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
+        self.close_connection = True
 
     def json_reply(self, status: int, value: dict) -> None:
         self.reply(status, json.dumps(value, ensure_ascii=False).encode("utf-8"))
@@ -417,6 +419,25 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class TLSServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, address: tuple[str, int], context: ssl.SSLContext):
+        self.tls_context = context
+        super().__init__(address, Handler)
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            request.settimeout(10)
+            secure_request = self.tls_context.wrap_socket(request, server_side=True)
+            secure_request.settimeout(20)
+        except (OSError, ssl.SSLError):
+            request.close()
+            return
+        super().process_request_thread(secure_request, client_address)
+
+
 def main() -> None:
     DATA.mkdir(exist_ok=True)
     load_samples()
@@ -424,10 +445,9 @@ def main() -> None:
     key = ROOT / "certs" / "gateway.key"
     if not cert.exists() or not key.exists():
         raise SystemExit("Chay 'python generate_cert.py --ip <IPv4_PC>' truoc.")
-    server = ThreadingHTTPServer((settings.HOST, settings.PORT), Handler)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(certfile=cert, keyfile=key)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
+    server = TLSServer((settings.HOST, settings.PORT), context)
     print(f"PC sample collector: https://localhost:{settings.PORT}/")
     print(f"ESP endpoint: https://{settings.PC_LAN_IP}:{settings.PORT}/api/frames")
     try:

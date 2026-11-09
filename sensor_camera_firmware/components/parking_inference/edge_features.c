@@ -2,7 +2,6 @@
 
 #include <stdlib.h>
 
-#include "edge_model_data.h"
 
 bool edge_extract_features(const uint8_t *rgb, uint16_t width, uint16_t height,
                            unsigned slot_index, uint8_t features[EDGE_FEATURE_COUNT],
@@ -48,13 +47,4 @@ bool edge_extract_features(const uint8_t *rgb, uint16_t width, uint16_t height,
         }
     }
     return true;
-}
-
-float edge_predict_logit(const uint8_t features[EDGE_FEATURE_COUNT])
-{
-    float logit = edge_model_bias;
-    for (unsigned i = 0; i < EDGE_FEATURE_COUNT; ++i) {
-        logit += edge_model_weights[i] * features[i];
-    }
-    return logit;
 }

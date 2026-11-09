@@ -8,6 +8,7 @@
 #include "jpeg_decoder.h"
 
 #include "edge_features.h"
+#include "parking_tflite.h"
 
 static const char *TAG = "edge_inference";
 
@@ -59,7 +60,11 @@ bool edge_classify_jpeg(const uint8_t *jpeg, size_t length,
             heap_caps_free(rgb);
             return false;
         }
-        computed.logit[slot] = edge_predict_logit(features);
+        if (!parking_tflite_predict(features, &computed.logit[slot])) {
+            heap_caps_free(scratch);
+            heap_caps_free(rgb);
+            return false;
+        }
         computed.state[slot] = computed.logit[slot] >= 0.0f ? 'F' : 'E';
     }
     computed.state[3] = '\0';
