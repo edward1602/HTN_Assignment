@@ -32,7 +32,15 @@
       "OCCUPIED": 1
     }
   },
-  "splits": {
+  "model": "Keras Dense(1) logistic classifier; 256 edge features",
+  "int8_model_bytes": 1480,
+  "quantization": {
+    "input_scale": 1.0,
+    "input_zero_point": -128,
+    "output_scale": 0.0429096594452858,
+    "output_zero_point": -24
+  },
+  "float": {
     "train": {
       "count": 384,
       "accuracy": 1.0,
@@ -151,6 +159,179 @@
       "count": 480,
       "accuracy": 1.0,
       "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          240,
+          0
+        ],
+        [
+          0,
+          240
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              80,
+              0
+            ],
+            [
+              0,
+              80
+            ]
+          ]
+        }
+      },
+      "errors": []
+    }
+  },
+  "int8": {
+    "train": {
+      "count": 384,
+      "accuracy": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          192,
+          0
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              64,
+              0
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        }
+      },
+      "errors": []
+    },
+    "validation_s1": {
+      "count": 96,
+      "accuracy": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "by_slot": {
+        "P1": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "P2": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        "P3": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        }
+      },
+      "errors": []
+    },
+    "test_s2": {
+      "count": 480,
+      "accuracy": 1.0,
+      "roc_auc": 0.9999999999999999,
       "confusion_matrix": [
         [
           240,

@@ -18,7 +18,7 @@ typedef struct __attribute__((packed)) {
     uint32_t captured_ms;
     uint16_t period_ms;
     char state[3];            // P1, P2, P3: 'E' or 'F'.
-    int16_t logit_milli[3];  // Raw classifier logits * 1000, not probabilities.
+    int16_t logit_milli[3];  // Dequantized TFLite logits * 1000, not probabilities.
 } parking_snapshot_t;
 
 typedef struct __attribute__((packed)) {
