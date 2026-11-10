@@ -8,6 +8,7 @@ mốc lịch nên mốc bị bỏ sẽ tạo khoảng trống.
 import argparse
 import io
 import logging
+import os
 import socket
 import threading
 import time
@@ -162,15 +163,27 @@ class UartServer:
             self.send({"type": "heartbeat"})
 
 
-def post_image(http, gateway, frame_id, states, period):
+def image_headers(frame_id, states, period, device_id="fake-sensor", token="", http_occupancy=False):
+    """Header như firmware Sensor. Khi http_occupancy bật thì giống hẳn Sensor thật:
+    gửi X-Occupancy (bỏ khi có ô UNKNOWN) và không gửi X-Boot-Id, X-Image-Age-Ms, X-Period-S."""
     headers = {
         "Content-Type": "image/jpeg",
-        "X-Node-Id": str(frame_id.node_id),
-        "X-Boot-Id": str(frame_id.boot_id),
-        "X-Frame-Seq": str(frame_id.frame_seq),
-        "X-Image-Age-Ms": "200",
-        "X-Period-S": str(period),
+        "X-Device-Id": device_id,
+        "X-Frame-Id": str(frame_id.frame_seq),
+        "X-Command-Id": "0",
     }
+    if token:
+        headers["X-Device-Token"] = token
+    if http_occupancy:
+        if "UNKNOWN" not in states:
+            headers["X-Occupancy"] = "".join("F" if state == "OCCUPIED" else "E" for state in states)
+    else:
+        headers.update({"X-Boot-Id": str(frame_id.boot_id), "X-Image-Age-Ms": "200", "X-Period-S": str(period)})
+    return headers
+
+
+def post_image(http, gateway, frame_id, states, period, **options):
+    headers = image_headers(frame_id, states, period, **options)
     try:
         response = http.post(f"{gateway}/api/frames", content=make_jpeg(states), headers=headers)
         logger.info("Ảnh %s: %s %s", frame_id.frame_seq, response.status_code, response.text)
@@ -205,8 +218,16 @@ def run_cycles(args, server, http):
         seq = args.start_seq + cycle
         states = rows[cycle % len(rows)]
         frame_id = FrameId(args.node_id, args.boot_id, seq)
-        send_status = lambda: seq in args.drop_status or server.send(build_slots_message(frame_id, states))
-        send_image = lambda: seq in args.drop_image or post_image(http, args.gateway, frame_id, states, args.period)
+        options = {"device_id": args.device_id, "token": args.token, "http_occupancy": args.http_occupancy}
+
+        def send_status():
+            if not (args.http_occupancy or seq in args.drop_status):
+                server.send(build_slots_message(frame_id, states))
+
+        def send_image():
+            if seq not in args.drop_image:
+                post_image(http, args.gateway, frame_id, states, args.period, **options)
+
         for step in (send_status, send_image) if seq % 2 == 0 else (send_image, send_status):
             step()
 
@@ -217,12 +238,23 @@ def main():
     parser.add_argument("--gateway", default="http://127.0.0.1:8000")
     parser.add_argument("--period", type=float, default=10.0)
     parser.add_argument("--pattern", default="FOF,OOO,OOO,OOF", help="F/O/U cho từng ô, phân cách bằng dấu phẩy")
-    parser.add_argument("--drop-image", type=parse_seq_set, default=set(), help="các frame_seq không gửi ảnh, ví dụ 8,12")
+    parser.add_argument(
+        "--drop-image", type=parse_seq_set, default=set(), help="các frame_seq không gửi ảnh, ví dụ 8,12"
+    )
     parser.add_argument("--drop-status", type=parse_seq_set, default=set(), help="các frame_seq không gửi trạng thái")
     parser.add_argument("--cycles", type=int, default=0, help="số chu kỳ, 0 là chạy mãi; hết chu kỳ vẫn nhận lệnh")
     parser.add_argument("--node-id", type=int, default=1)
     parser.add_argument("--boot-id", type=int, default=7)
     parser.add_argument("--start-seq", type=int, default=1)
+    parser.add_argument("--device-id", default="fake-sensor")
+    parser.add_argument(
+        "--token", default=os.environ.get("DEVICE_TOKEN", ""), help="X-Device-Token, mặc định lấy DEVICE_TOKEN"
+    )
+    parser.add_argument(
+        "--http-occupancy",
+        action="store_true",
+        help="giống Sensor thật: trạng thái ô đi trong X-Occupancy, không gửi slots qua UART, không gửi X-Boot-Id",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
