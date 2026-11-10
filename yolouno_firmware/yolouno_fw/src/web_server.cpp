@@ -12,19 +12,30 @@
 static AsyncWebServer s_server(80);
 
 void net_begin() {
-  WiFi.mode(WIFI_STA);
+  // YoloUNO luon phat AP cho web local. STA ket noi cung hotspot voi Camera
+  // de AP, STA va ESP-NOW tu dong dung chung mot kenh radio.
+  WiFi.mode(WIFI_AP_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < WIFI_CONNECT_MS) delay(100);
+
+  uint8_t apChannel = YOLO_AP_DEFAULT_CH;
   if (WiFi.status() == WL_CONNECTED) {
-    LOG("[net] STA %s kenh=%d\n", WiFi.localIP().toString().c_str(), WiFi.channel());
-  } else {                     // khong co router: tu phat AP de web local van dung duoc
-    WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(WIFI_FALLBACK_AP_SSID, WIFI_FALLBACK_AP_PASS, WIFI_FALLBACK_CH);
-    LOG("[net] AP %s IP=%s kenh=%d\n", WIFI_FALLBACK_AP_SSID, WiFi.softAPIP().toString().c_str(), WIFI_FALLBACK_CH);
+    apChannel = WiFi.channel();
+    LOG("[net] STA %s kenh=%u\n", WiFi.localIP().toString().c_str(), apChannel);
+  } else {
+    LOG("[net] canh bao: STA khong ket noi; ESP-NOW chi hoat dong neu Camera cung kenh %u\n",
+        apChannel);
   }
-  WiFi.setSleep(false);        // power-save lam rot goi ESP-NOW
+
+  if (!WiFi.softAP(YOLO_AP_SSID, YOLO_AP_PASS, apChannel)) {
+    LOG("[net] khong khoi dong duoc AP local\n");
+  } else {
+    LOG("[net] AP %s IP=%s kenh=%u\n", YOLO_AP_SSID,
+        WiFi.softAPIP().toString().c_str(), WiFi.channel());
+  }
+  WiFi.setSleep(false); // power-save lam rot goi ESP-NOW
 }
 
 static uint32_t s_webSeq = 0;

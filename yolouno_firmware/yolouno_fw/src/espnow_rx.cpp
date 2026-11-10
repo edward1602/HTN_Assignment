@@ -32,7 +32,8 @@ static void sendAck(const uint8_t* mac, const SnapshotMsg& m) {
     p.encrypt = false;
     if (esp_now_add_peer(&p) != ESP_OK) { LOG("[espnow] add peer loi\n"); return; }
   }
-  AckMsg a{MSG_VER, MSG_ACK, m.node_id, m.boot_id, m.frame_seq};
+  ParkingNowAck a{PARKING_NOW_MAGIC, PARKING_NOW_VERSION, PARKING_NOW_ACK,
+                  m.boot_id, m.frame_seq};
   esp_now_send(mac, (uint8_t*)&a, sizeof(a));
 }
 

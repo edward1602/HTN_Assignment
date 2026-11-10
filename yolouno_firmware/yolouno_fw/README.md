@@ -62,7 +62,9 @@ Servo: cap nguon 5V >= 2A qua USB-C, them tu 470-1000 uF song song nguon servo.
 1. Cai VS Code + extension PlatformIO. Mo thu muc `yolouno_fw`.
 2. Sao chep `src/secrets.h.example` thanh `src/secrets.h`, dien WiFi 2,4 GHz that.
 3. Cam USB-C, bam `Upload` (hoac `pio run -t upload`). Neu bao loi cong: giu BOOT, bam RST, tha RST roi tha BOOT, nap lai.
-4. `pio device monitor` xem log: dong `[net] STA <IP>` la dia chi web. Khong vao duoc WiFi sau 15 s thi board tu phat WiFi `YoloUNO-Parking` (mat khau `12345678`), vao `192.168.4.1`.
+4. `pio device monitor` xem log. YoloUNO luon phat WiFi `YoloUNO-Parking`
+   (mat khau `12345678`), web tai `http://192.168.4.1`. Dong STA cho biet IP tren
+   hotspot va channel dung chung voi Camera/ESP-NOW.
 5. Mo IP tren trinh duyet: thay 3 o, bam "Mo cong (ghi de het cho)" de thu servo.
 
 Dat F_OUT sat phia trong barrier, F_IN sat phia ngoai. Giu UART0/USB cho log chan doan.
@@ -88,19 +90,22 @@ Dat F_OUT sat phia trong barrier, F_IN sat phia ngoai. Giu UART0/USB cho log cha
 ```
 Ma ket qua: OK, ALREADY, REJECTED_FULL, REJECTED_NO_DATA, REJECTED_BLOCKED, EXPIRED, BAD_COMMAND.
 
-## Payload ESP-NOW (DE XUAT, chot voi TV1) - xem `types.h`
-`SnapshotMsg` 24 byte: ver, type, node_id, boot_id, frame_seq, age_ms, retry, state[3], conf[3], period_ms.
-`AckMsg`: ver, type, node_id, boot_id, frame_seq. Gui lai cung (boot_id, frame_seq) van duoc ACK nhung
-khong lam moi tuoi du lieu. `age_ms` = tu luc chup den luc gui.
+## Payload ESP-NOW - xem `types.h`
+Wire format da dong bo voi `sensor_camera_firmware/components/espnow_link/include/espnow_protocol.h`.
+`ParkingNowSnapshot` dai 27 byte: magic, version, type, boot_id, frame_id, captured_ms,
+period_ms, state[3] dang ky tu `E`/`F`, va logit_milli[3]. `ParkingNowAck` dai 12 byte:
+magic, version, type, boot_id, frame_id. YoloUNO chuan hoa wire snapshot thanh `SnapshotMsg`
+noi bo truoc khi dua vao control queue.
 
 ## Build
-1. Sua `config.h` (WiFi, GPIO, MAC Sensor neu bat `ENFORCE_SENSOR_MAC`). Chu ky Sensor: `SNAPSHOT_PERIOD_MS` = 5000.
+1. Copy `src/secrets.h.example` thanh `src/secrets.h` de cau hinh WiFi. Dat `SENSOR_MAC`
+   trong `config.h` bang MAC STA cua Camera va bat `ENFORCE_SENSOR_MAC`. Chu ky Sensor la 5000 ms.
 2. Hai env PlatformIO:
    - `yolouno`: ban chinh thuc (khong co mock).
    - `yolouno_mock`: ban TEST, web co bang "Gia lap" de bom snapshot/bien so khong can TV1/TV3.
    Nap ban test: `pio run -e yolouno_mock -t upload`.
-3. `pio device monitor`. Mo web: IP in tren Serial (hoac AP `YoloUNO-Parking`).
-4. Sensor/Router/YoloUNO phai **cung kenh WiFi**.
+3. `pio device monitor`. Ket noi AP `YoloUNO-Parking`, mo `http://192.168.4.1`.
+4. Camera va STA cua YoloUNO ket noi cung hotspot de ESP-NOW tu dong cung channel.
 
 ## Kiem thu voi mock (khong can TV1/TV3)
 Nap `yolouno_mock`, mo web, keo xuong bang **Gia lap (MOCK)**:

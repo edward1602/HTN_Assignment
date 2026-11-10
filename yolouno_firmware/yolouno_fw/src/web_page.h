@@ -70,11 +70,11 @@ button.alt{background:transparent;color:var(--ink)}button:focus-visible,select:f
 </div></section>
 </main><script>
 const $=i=>document.getElementById(i);let cur={};
+// Only 1 plate is stored on the board (not per slot): show it on the OCCUPIED slot only when exactly 1 slot is occupied.
 async function poll(){try{const r=await fetch('/api/status');const s=await r.json();cur=s;
 $('free').textContent=s.free;$('sg').textContent=s.suggested?('P'+s.suggested):'NONE';
-// Plate shows only on an OCCUPIED slot: on its own slot if the PC sent plate.slot ("P1".."P3"), else on the only OCCUPIED slot.
-const nOcc=s.slots.filter(x=>x==='OCCUPIED').length,pt=(s.plate&&s.plate.text)||'',ps=(s.plate&&s.plate.slot)||'';
-$('lot').innerHTML=s.slots.map((x,i)=>`<div class="slot ${x}"><b>P${i+1}</b><div class="dot"></div><div class="st">${x}${(x==='OCCUPIED'&&pt&&(ps?ps==='P'+(i+1):nOcc===1))?(' ('+pt+')'):''}</div></div>`).join('');
+const nOcc=s.slots.filter(x=>x==='OCCUPIED').length;const pl=(s.plate&&s.plate.text)?s.plate.text:'';
+$('lot').innerHTML=s.slots.map((x,i)=>`<div class="slot ${x}"><b>P${i+1}</b><div class="dot"></div><div class="st">${x}${(x==='OCCUPIED'&&nOcc===1&&pl)?(' ('+pl+')'):''}</div></div>`).join('');
 $('gate').textContent=s.gate+' ('+s.servo+')'+(s.denied?' - LOT FULL, CAR WAITING':'');
 $('mode').textContent=s.mode==='AUTO'?'AUTO':'MANUAL (COMMAND REQUIRED)';
 $('avail').textContent=s.available;$('pend').textContent=s.pending;

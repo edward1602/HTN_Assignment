@@ -46,8 +46,11 @@ void setup() {
 }
  
 void loop() {                                 
-  if (WiFi.status() == WL_CONNECTED) LOG("[net] Web: http://%s\n", WiFi.localIP().toString().c_str());
-  else                               LOG("[net] Web (AP): http://%s\n", WiFi.softAPIP().toString().c_str());
+  LOG("[net] Web AP: http://%s", WiFi.softAPIP().toString().c_str());
+  if (WiFi.status() == WL_CONNECTED) {
+    LOG(" | STA: http://%s | kenh=%d\n", WiFi.localIP().toString().c_str(), WiFi.channel());
+  } else {
+    LOG(" | STA mat ket noi | kenh=%d\n", WiFi.channel());
+  }
   vTaskDelay(pdMS_TO_TICKS(5000));
 }
- 

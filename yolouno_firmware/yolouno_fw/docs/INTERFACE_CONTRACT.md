@@ -8,45 +8,43 @@ Trạng thái: **ĐỀ XUẤT – cần cả 3 thành viên đồng ý**. Nguồ
 
 ### A.1. Quy ước chung
 - ESP32-S3 là little-endian. Gói là struct đóng gói (packed), không đệm.
-- Sensor và YoloUNO phải **cùng kênh Wi-Fi với router** (cả hai nối vào cùng router). Sensor dùng `channel = 0` khi thêm peer.
+- Camera và STA của YoloUNO kết nối cùng hotspot để dùng chung channel. YoloUNO đồng thời luôn phát AP `YoloUNO-Parking` cho web local; SoftAP bám channel của STA. Sensor dùng `channel = 0` khi thêm peer.
 - Sensor gửi snapshot **mỗi 5 giây, kể cả khi trạng thái không đổi**. YoloUNO dựa vào đó để biết Sensor còn sống.
 - `node_id` = 1 (đổi trong `SENSOR_NODE_ID` nếu cần).
 
-### A.2. `SnapshotMsg` (Sensor → YoloUNO), 24 byte
+### A.2. `ParkingNowSnapshot` (Sensor → YoloUNO), 27 byte
 
 | Offset | Kiểu | Trường | Ý nghĩa |
 |---|---|---|---|
-| 0 | u8 | `ver` | = 1 |
-| 1 | u8 | `type` | = 1 (SNAPSHOT) |
-| 2 | u8 | `node_id` | = 1 |
-| 3 | u32 | `boot_id` | Đổi mỗi lần Sensor khởi động (ví dụ số ngẫu nhiên) |
-| 7 | u32 | `frame_seq` | Tăng dần trong một `boot_id`, **bản gửi lại giữ nguyên số này** |
-| 11 | u32 | `age_ms` | Từ lúc **chụp ảnh** đến lúc **gửi gói này** (ms) |
-| 15 | u8 | `retry` | 0 = gửi lần đầu, 1 = gửi lại |
-| 16 | u8[3] | `state[P1..P3]` | 0 = FREE, 1 = OCCUPIED, 2 = UNKNOWN |
-| 19 | u8[3] | `conf[P1..P3]` | Độ tin cậy 0–100 |
-| 22 | u16 | `period_ms` | Chu kỳ chụp (5000) |
+| 0 | u16 | `magic` | `0x504B` |
+| 2 | u8 | `version` | `1` |
+| 3 | u8 | `type` | `1` (SNAPSHOT) |
+| 4 | u32 | `boot_id` | Đổi mỗi lần Sensor khởi động |
+| 8 | u32 | `frame_id` | Tăng dần trong một `boot_id`; bản gửi lại giữ nguyên |
+| 12 | u32 | `captured_ms` | Tick của Sensor tại thời điểm chụp |
+| 16 | u16 | `period_ms` | Chu kỳ chụp, hiện là 5000 ms |
+| 18 | char[3] | `state[P1..P3]` | Ký tự `E` hoặc `F` |
+| 21 | i16[3] | `logit_milli[P1..P3]` | Logit TFLite × 1000, không phải xác suất |
 
-Yêu cầu với TV1:
-- `age_ms` phải **tính lại ở mỗi lần gửi** (đo từ thời điểm chụp). YoloUNO dùng nó để tính thời điểm chụp `t_cap = t_nhận − age_ms`, và `t_cap` quyết định khi nào xóa `pending_entries` (xem mục C). Nếu `age_ms` sai thì cổng có thể mở nhầm hoặc từ chối quá lâu.
-- Ô TinyML không chắc chắn thì gửi `UNKNOWN`, đừng đoán `FREE`. YoloUNO không tính `UNKNOWN` là chỗ trống.
-- `state` ngoài 0–2 thì gói bị coi là lỗi và **không được ACK**.
+YoloUNO kiểm tra magic, version, type, kích thước, MAC nguồn và ba ký tự trạng thái.
+Sau đó receiver chuyển gói wire thành `SnapshotMsg` nội bộ: `E → FREE`, `F → OCCUPIED`,
+`frame_id → frame_seq`; độ tin cậy hiển thị được tính bằng `sigmoid(abs(logit))`.
 
-### A.3. `AckMsg` (YoloUNO → Sensor), 11 byte
+### A.3. `ParkingNowAck` (YoloUNO → Sensor), 12 byte
 
 | Offset | Kiểu | Trường |
 |---|---|---|
-| 0 | u8 | `ver` = 1 |
-| 1 | u8 | `type` = 2 (ACK) |
-| 2 | u8 | `node_id` |
-| 3 | u32 | `boot_id` (chép từ gói nhận) |
-| 7 | u32 | `frame_seq` (chép từ gói nhận) |
+| 0 | u16 | `magic` = `0x504B` |
+| 2 | u8 | `version` = 1 |
+| 3 | u8 | `type` = 2 (ACK) |
+| 4 | u32 | `boot_id` (chép từ snapshot) |
+| 8 | u32 | `frame_id` (chép từ snapshot) |
 
 ### A.4. Quy tắc ACK và gửi lại
-- YoloUNO chỉ ACK khi gói **hợp lệ** (đúng kích thước, `ver`, `type`, `node_id`, `state` hợp lệ).
+- YoloUNO chỉ ACK khi gói **hợp lệ** và đã đưa được vào control queue.
 - **Gói trùng** (cùng `boot_id`, `frame_seq`) và **gói cũ** (`frame_seq` nhỏ hơn) vẫn được ACK, nhưng **không làm mới** tuổi dữ liệu và không đè gói mới.
 - `boot_id` khác với lần trước nghĩa là Sensor khởi động lại, YoloUNO nhận bình thường.
-- Khuyến nghị cho TV1: chờ ACK khoảng 100–200 ms, gửi lại tối đa 3 lần với **cùng** `frame_seq`, `retry = 1`, `age_ms` cập nhật. Hết số lần thì bỏ qua và gửi khung kế tiếp đúng giờ, không để việc chờ ACK làm trễ chu kỳ 5 giây.
+- Sensor chờ ACK tối đa 300 ms và gửi lại tối đa 3 lần với cùng `(boot_id, frame_id)`. Hết số lần thì bỏ qua và tiếp tục chu kỳ mới.
 - Quá 30 giây YoloUNO không nhận snapshot hợp lệ mới thì cả 3 ô chuyển `UNKNOWN`.
 
 ### A.5. Việc TV1 và TV2 cần trao đổi
