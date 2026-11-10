@@ -1,0 +1,10 @@
+line-length = 120
+target-version = "py312"
+src = ["gateway"]
+
+[lint]
+extend-select = ["I"]
+
+[lint.per-file-ignores]
+# Các script phải thêm gateway/ vào sys.path trước khi import parking_gateway
+"ai_service/*.py" = ["E402"]

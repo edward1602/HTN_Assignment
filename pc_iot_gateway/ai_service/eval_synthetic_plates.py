@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT.parent / "gateway"))
 
 import httpx
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
 from parking_gateway.plates import PlateStatus, interpret_response, load_rois
 
 HEIGHTS = (12, 16, 20, 24, 32, 40, 48, 64)
@@ -113,8 +114,9 @@ def encode(image, variant):
 
 def crop(image, roi):
     x0, y0, x1, y1 = roi
-    return image.crop((round(x0 * image.width), round(y0 * image.height),
-                       round(x1 * image.width), round(y1 * image.height)))
+    return image.crop(
+        (round(x0 * image.width), round(y0 * image.height), round(x1 * image.width), round(y1 * image.height))
+    )
 
 
 def read(client, data, truth):

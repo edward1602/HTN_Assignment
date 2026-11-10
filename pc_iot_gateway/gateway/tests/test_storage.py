@@ -70,7 +70,10 @@ def test_plate_row_keeps_slot_and_status(storage):
     storage.save_plate(FID, "P2", PlateReading(PlateStatus.READ, "51F-123.45", 0.9, 0.8), "a.jpg", created_at=5.0)
     storage.save_plate(FID, "P1", PlateReading(PlateStatus.NO_PLATE), "a.jpg", created_at=5.0)
     rows = storage.history(10)["plates"]
-    assert {(r["slot"], r["status"], r["plate"]) for r in rows} == {("P2", "READ", "51F-123.45"), ("P1", "NO_PLATE", None)}
+    assert {(r["slot"], r["status"], r["plate"]) for r in rows} == {
+        ("P2", "READ", "51F-123.45"),
+        ("P1", "NO_PLATE", None),
+    }
     assert rows[0]["frame_id"] == FID.to_dict()
 
 
