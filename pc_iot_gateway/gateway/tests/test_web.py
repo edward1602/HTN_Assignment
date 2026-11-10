@@ -333,3 +333,47 @@ def test_html_page_has_slots_and_buttons(rig):
     assert "text/html" in response.headers["content-type"]
     for marker in ("P1", "P2", "P3", "/api/status", "/api/gate", "/api/sensor/capture", "Chụp ngay"):
         assert marker in response.text
+
+
+def test_config_exposes_rois_and_thresholds_without_secrets(make_rig):
+    rig = make_rig(coreiot_token="mqtt-secret")
+    response = rig.client.get("/api/config")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["slots"] == ["P1", "P2", "P3"]
+    assert set(body["rois"]) == {"P1", "P2", "P3"}
+    assert set(body["rois"]["P1"]) == {"x0", "y0", "x1", "y1"}
+    assert body["alarm"] == {"high_pct": 80.0, "low_pct": 70.0, "required_observations": 2}
+    assert body["device_token_set"] is True
+    assert TOKEN not in response.text and "mqtt-secret" not in response.text
+
+
+def test_config_and_frame_images_are_local_only(make_rig):
+    rig = make_rig(client=REMOTE)
+    assert rig.client.get("/api/config").status_code == 403
+    assert rig.client.get("/api/frames/1/1/1.jpg").status_code == 403
+
+
+def test_frame_image_by_frame_id(rig):
+    assert rig.client.get("/api/frames/1/7/42.jpg").status_code == 404
+    data = jpeg()
+    assert post(rig, data=data, **{"X-Boot-Id": "7"}).status_code == 200
+    response = rig.client.get("/api/frames/1/7/42.jpg")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    assert response.content == data
+    assert rig.client.get("/api/frames/1/7/4294967296.jpg").status_code == 400
+
+
+def test_status_reports_uptime_and_capture_period(rig):
+    post(rig, **{"X-Capture-Period-Ms": "2000"})
+    body = status(rig)
+    assert body["uptime_s"] >= 0
+    assert body["period_s"] == 2.0
+
+
+def test_dashboard_page_is_not_cached(rig):
+    response = rig.client.get("/")
+    assert response.headers["cache-control"] == "no-store"
+    for marker in ("/api/config", "/api/history", "/api/sensor/reset", "/api/frames/latest", "Mở cổng", "Đóng cổng"):
+        assert marker in response.text
