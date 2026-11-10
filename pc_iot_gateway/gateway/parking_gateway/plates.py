@@ -15,9 +15,6 @@ from PIL import Image
 from .protocol import SLOT_NAMES
 
 MAX_PIXELS = 16_000_000
-# Phóng ROI 2 lần trước OCR: PaddleX coi hai hộp chữ lệch nhau dưới 10 px là cùng dòng, nên biển hai dòng
-# nhỏ bị đảo dòng; ký tự nhỏ cũng đọc kém. Số đo trong ai_service/README.md, mục "Kiểm tra theo cỡ biển".
-ROI_SCALE = 2
 VN_PLATE = re.compile(r"\d{2}(?:[A-Z]{1,2}|[A-Z]\d)\d{4,5}")
 
 
@@ -53,8 +50,13 @@ def load_rois(path):
     return rois
 
 
-def crop_rois(jpeg, rois):
-    """Cắt từng ROI, phóng ROI_SCALE lần, trả PNG để không nén JPEG lần hai; ảnh hỏng báo ValueError."""
+def crop_rois(jpeg, rois, scale=1):
+    """Cắt từng ROI, phóng scale lần, trả PNG để không nén JPEG lần hai; ảnh hỏng báo ValueError.
+
+    Camera thật cho biển cao khoảng 110 px nên scale 1 đọc đúng như scale 2 mà nhanh hơn 2,4 lần. Scale 2 chỉ
+    cần cho biển nhỏ như demo.jpg: PaddleX coi hai hộp chữ lệch nhau dưới 10 px là cùng dòng nên biển hai dòng
+    nhỏ bị đảo dòng. Số đo trong ai_service/README.md.
+    """
     crops = {}
     try:
         with Image.open(io.BytesIO(jpeg)) as image:
@@ -65,7 +67,8 @@ def crop_rois(jpeg, rois):
             for slot, (x0, y0, x1, y1) in rois.items():
                 box = (round(x0 * width), round(y0 * height), round(x1 * width), round(y1 * height))
                 roi = image.crop(box).convert("RGB")
-                roi = roi.resize((roi.width * ROI_SCALE, roi.height * ROI_SCALE), Image.LANCZOS)
+                if scale != 1:
+                    roi = roi.resize((roi.width * scale, roi.height * scale), Image.LANCZOS)
                 out = io.BytesIO()
                 roi.save(out, "PNG")
                 crops[slot] = out.getvalue()

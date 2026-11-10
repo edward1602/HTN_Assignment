@@ -1,0 +1,54 @@
+# CD: gan tag vX.Y.Z -> build -> tao GitHub Release kem firmware.bin -> (tuy chon) tu nap OTA len board.
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - run: bash test/host/run.sh          # khong phat hanh neu test logic hong
+      - run: pio run -e yolouno
+      - name: Dat ten file theo phien ban + checksum
+        run: |
+          cp .pio/build/yolouno/firmware.bin "yolouno-${GITHUB_REF_NAME}.bin"
+          sha256sum "yolouno-${GITHUB_REF_NAME}.bin" > "yolouno-${GITHUB_REF_NAME}.bin.sha256"
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            yolouno-${{ github.ref_name }}.bin
+            yolouno-${{ github.ref_name }}.bin.sha256
+
+  # Tu nap len board that. Chay tren may "self-hosted" cung mang LAN voi YoloUNO
+  # (vi du chinh PC Gateway cua TV3). Can environment "bench" co bat Required reviewers
+  # de MOT NGUOI bam duyet truoc khi nap.
+  deploy-ota:
+    needs: release
+    runs-on: [self-hosted, parking-bench]
+    environment: bench
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nap OTA
+        env:
+          UPLOAD_IP: ${{ vars.YOLOUNO_IP }}            # Settings > Variables
+          OTA_PASSWORD: ${{ secrets.OTA_PASSWORD }}    # Settings > Secrets
+        run: |
+          pip install platformio
+          pio run -e yolouno_ota -t upload

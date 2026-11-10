@@ -1,8 +1,13 @@
 """Chạy thật Gateway cùng hai bộ giả lập với chu kỳ 1 giây và in bằng chứng.
 
-Kịch bản: FOF, OOO ×3, OOF, FOF ×5; seq 8 mất ảnh, seq 9 mất trạng thái. Cảnh báo
-phải bật đúng ở seq 3 và xóa ở seq 6. Ảnh đi qua HTTP còn trạng thái đi qua UART,
-nên việc biển số đọc từ ảnh khớp trạng thái của cùng frame_id chứng minh ghép đúng.
+Kịch bản: FOF, OOO ×3, OOF, FOF ×5; seq 8 mất ảnh. Cảnh báo phải bật đúng ở seq 3
+và xóa ở seq 6. Mọi ảnh đều kèm X-Device-Token.
+
+--status-via uart (mặc định): ảnh đi qua HTTP còn trạng thái đi qua UART, seq 9 mất
+trạng thái; biển số đọc từ ảnh khớp trạng thái của cùng frame_id chứng minh ghép đúng.
+
+--status-via http: giống Sensor thật hiện nay. Trạng thái ô đi trong X-Occupancy cùng
+X-Boot-Id, X-Image-Age-Ms, X-Capture-Period-Ms; UART chỉ còn dùng cho lệnh cổng.
 """
 
 import argparse
@@ -24,6 +29,7 @@ URL = f"http://127.0.0.1:{HTTP_PORT}"
 PATTERN = ["FOF", "OOO", "OOO", "OOO", "OOF", "FOF", "FOF", "FOF", "FOF", "FOF"]
 DROP_IMAGE, DROP_STATUS = 8, 9
 BOOT_ID = 7
+TOKEN = "e2e-token"
 LETTERS = {"F": "FREE", "O": "OCCUPIED", "U": "UNKNOWN"}
 
 
@@ -77,7 +83,7 @@ def check(results, label, passed, detail=""):
     print(f"[{'ĐẠT' if passed else 'LỖI'}] {label} {detail}".rstrip())
 
 
-def verify(status, db, gate_rows):
+def verify(status, db, gate_rows, via):
     results = []
     print("\n--- /api/status ---")
     alarm = status["alarm"]
@@ -99,10 +105,17 @@ def verify(status, db, gate_rows):
     frames = query(db, "SELECT frame_seq, quality, image_path IS NOT NULL AS has_image FROM frames ORDER BY frame_seq")
     print([tuple(row.values()) for row in frames])
     expected = {seq: "COMPLETE" for seq in range(1, len(PATTERN) + 1)}
-    expected[DROP_IMAGE], expected[DROP_STATUS] = "MISSING_IMAGE", "MISSING_STATUS"
-    check(results, "chất lượng khung đúng kể cả khung thiếu", {r["frame_seq"]: r["quality"] for r in frames} == expected)
+    if via == "uart":
+        expected[DROP_IMAGE], expected[DROP_STATUS] = "MISSING_IMAGE", "MISSING_STATUS"
+    else:
+        del expected[DROP_IMAGE]  # trạng thái đi cùng ảnh nên mất ảnh là mất cả khung
+        boot = status["frame_id"]["boot_id"]
+        check(results, "boot_id lấy từ X-Boot-Id của Sensor", boot == BOOT_ID, f"(boot_id {boot})")
+    check(
+        results, "chất lượng khung đúng kể cả khung thiếu", {r["frame_seq"]: r["quality"] for r in frames} == expected
+    )
 
-    print("\n--- SQLite: ghép trạng thái (UART) với biển số đọc từ ảnh (HTTP) ---")
+    print(f"\n--- SQLite: ghép trạng thái ({via.upper()}) với biển số đọc từ ảnh (HTTP) ---")
     rows = query(
         db,
         "SELECT s.frame_seq, s.slot, s.state, p.status, p.plate FROM slot_states s"
@@ -111,12 +124,17 @@ def verify(status, db, gate_rows):
     )
     print(*[f"seq {r['frame_seq']} {r['slot']}: {r['state']:8} {r['status']} {r['plate']}" for r in rows[:9]], sep="\n")
     print(f"... tổng {len(rows)} dòng")
+
     def row_ok(row):
         state = LETTERS[PATTERN[row["frame_seq"] - 1][int(row["slot"][1]) - 1]]
         if state == "OCCUPIED":
             return row["state"] == state and row["status"] == "READ" and row["plate"] == PLATES[row["slot"]]
         return row["state"] == state and row["status"] == "NO_PLATE"
-    check(results, "mọi ô ở khung COMPLETE khớp đúng frame_id", len(rows) == 24 and all(row_ok(r) for r in rows))
+
+    complete = sum(quality == "COMPLETE" for quality in expected.values())
+    check(
+        results, "mọi ô ở khung COMPLETE khớp đúng frame_id", len(rows) == 3 * complete and all(row_ok(r) for r in rows)
+    )
     read_count = sum(r["status"] == "READ" for r in rows)
     check(results, "biển số đạt READ", read_count > 0, f"({read_count} ô)")
 
@@ -133,9 +151,29 @@ def verify(status, db, gate_rows):
     return all(results)
 
 
+def check_device_api(http):
+    """Lệnh chụp ngay đi tới Sensor qua GET /api/device/command, chỉ khi có token đúng."""
+    results = []
+    print("\n--- Lệnh cho Sensor ---")
+    created = http.post("/api/sensor/capture")
+    command_id = created.json().get("command_id")
+    polled = http.get("/api/device/command", headers={"X-Device-Token": TOKEN})
+    no_token = http.get("/api/device/command")
+    print(
+        f"tạo lệnh {created.status_code} {created.json()}, Sensor hỏi: {polled.text!r}, thiếu token: {no_token.status_code}"
+    )
+    check(
+        results,
+        "lệnh chụp ngay trả về cho Sensor có token, thiếu token bị 401",
+        created.status_code == 202 and polled.text == str(command_id) and no_token.status_code == 401,
+    )
+    return all(results)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", help="mặc định tạo thư mục tạm mới")
+    parser.add_argument("--status-via", choices=("uart", "http"), default="uart", help="đường đi của trạng thái ô")
     args = parser.parse_args()
     data_dir = Path(args.data_dir or tempfile.mkdtemp(prefix="parking_e2e_"))
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -149,6 +187,10 @@ def main():
         "PLATE_SERVICE_URL": f"http://127.0.0.1:{PLATE_PORT}",
         "DATA_DIR": str(data_dir),
         "COREIOT_TOKEN": "",
+        "DEVICE_TOKEN": TOKEN,
+        "OCCUPANCY_FROM_HTTP": "1" if args.status_via == "http" else "0",
+        "TLS_CERT": "",
+        "TLS_KEY": "",
     }
     hardware = [
         "simulators.fake_hardware",
@@ -157,10 +199,11 @@ def main():
         "--period=1",
         f"--pattern={','.join(PATTERN)}",
         f"--drop-image={DROP_IMAGE}",
-        f"--drop-status={DROP_STATUS}",
         f"--cycles={len(PATTERN)}",
         f"--boot-id={BOOT_ID}",
+        f"--token={TOKEN}",
     ]
+    hardware.append("--http-occupancy" if args.status_via == "http" else f"--drop-status={DROP_STATUS}")
     processes = [
         spawn("plate", ["simulators.fake_plate_service", f"--port={PLATE_PORT}"], env, data_dir),
         spawn("hardware", hardware, env, data_dir),
@@ -173,8 +216,9 @@ def main():
             status = wait_finished(http)
             db = sqlite3.connect(f"file:{data_dir / 'gateway.db'}?mode=ro", uri=True)
             db.row_factory = sqlite3.Row
-            passed = verify(status, db, gate_rows)
+            passed = verify(status, db, gate_rows, args.status_via)
             db.close()
+            passed = check_device_api(http) and passed
     finally:
         for process in processes:
             process.terminate()

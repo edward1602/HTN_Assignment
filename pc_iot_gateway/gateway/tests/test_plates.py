@@ -50,10 +50,17 @@ def test_load_rois_rejects_invalid(tmp_path, bad):
         load_rois(path)
 
 
-def test_crop_rois_uses_ratios_and_doubles_size():
-    crops = crop_rois(jpeg(), ROIS)
+@pytest.mark.parametrize("scale", [1, 2])
+def test_crop_rois_uses_ratios_and_scale(scale):
+    crops = crop_rois(jpeg(), ROIS, scale)
     sizes = {slot: Image.open(io.BytesIO(data)).size for slot, data in crops.items()}
-    assert sizes == {"P1": (200, 400), "P2": (200, 200), "P3": (400, 200)}
+    base = {"P1": (100, 200), "P2": (100, 100), "P3": (200, 100)}
+    assert sizes == {slot: (w * scale, h * scale) for slot, (w, h) in base.items()}
+
+
+def test_crop_rois_does_not_scale_by_default():
+    sizes = {slot: Image.open(io.BytesIO(data)).size for slot, data in crop_rois(jpeg(), ROIS).items()}
+    assert sizes["P1"] == (100, 200)
 
 
 def test_crop_rois_returns_png_to_avoid_second_jpeg_compression():
@@ -112,7 +119,15 @@ def test_highest_detection_decides_even_if_unreadable():
 
 @pytest.mark.parametrize(
     "payload",
-    [None, [], {}, {"plates": []}, {"plate_count": 2, "plates": []}, {"plate_count": 1, "plates": [{"ocr_text": "x"}]}, {"plate_count": "1", "plates": [plate()]}],
+    [
+        None,
+        [],
+        {},
+        {"plates": []},
+        {"plate_count": 2, "plates": []},
+        {"plate_count": 1, "plates": [{"ocr_text": "x"}]},
+        {"plate_count": "1", "plates": [plate()]},
+    ],
 )
 def test_malformed_payload_is_unavailable(payload):
     assert interpret_response(payload).status is PlateStatus.OCR_UNAVAILABLE

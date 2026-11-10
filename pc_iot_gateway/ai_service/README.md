@@ -102,7 +102,7 @@ Môi trường đo:
 | Cả ảnh 1639×925 | median 545 ms, p95 606 ms | median 693 ms, p95 702 ms |
 | **Một khung, P1–P3 tuần tự** | **median 887 ms**, p95 976 ms | **median 1088 ms**, p95 1171 ms |
 
-- Phóng ROI làm một khung chậm thêm khoảng 0,2 giây. Vẫn dư nhiều so với chu kỳ chụp 10 giây và `OCR_TIMEOUT_S` 10 giây của Gateway.
+- Phóng ROI làm một khung chậm thêm khoảng 0,2 giây. Vẫn dư nhiều so với chu kỳ chụp 5 giây và `OCR_TIMEOUT_S` 10 giây của Gateway. Thời gian với ảnh camera thật ở mục "Kiểm tra trên ảnh thật của mô hình".
 - Yêu cầu đầu tiên sau khi khởi động chậm hơn, khoảng 4,9 giây.
 - Trong một lượt đo 10 lần trước đó có một lần P1 mất 4,2 giây; lượt 20 lần không lặp lại.
 
@@ -118,7 +118,7 @@ Lần đo này P1 đọc đúng `15A626.07` vì ảnh chỉ nén JPEG một lầ
 
 ## Kiểm tra theo cỡ biển và quyết định không train lại
 
-`eval_synthetic_plates.py` (09/11/2026) vẽ biển ô tô Việt Nam theo tỷ lệ thật, thu về chiều cao h px, dán lên nền mặt đường của `demo.jpg`, làm mờ nhẹ và nén JPEG q80 như ảnh camera. Mỗi ô của bảng gồm 6 biển ngẫu nhiên; một mẫu tính là đúng khi Gateway ghi `READ` và chuỗi khớp biển gốc. Cột `jpeg90` là cách gửi cũ, `png_x2` là cách Gateway dùng hiện tại.
+`eval_synthetic_plates.py` (09/11/2026) vẽ biển ô tô Việt Nam theo tỷ lệ thật, thu về chiều cao h px, dán lên nền mặt đường của `demo.jpg`, làm mờ nhẹ và nén JPEG q80 như ảnh camera. Mỗi ô của bảng gồm 6 biển ngẫu nhiên; một mẫu tính là đúng khi Gateway ghi `READ` và chuỗi khớp biển gốc. Cột `jpeg90` là cách gửi cũ, `png_x2` là cách Gateway gửi khi `ROI_SCALE=2`.
 
 ```powershell
 ..\gateway\.venv\Scripts\python.exe eval_synthetic_plates.py 6
@@ -134,10 +134,29 @@ Lần đo này P1 đọc đúng `15A626.07` vì ảnh chỉ nén JPEG một lầ
 | 64 | 0/6 | 0/6 | 6/6 | 6/6 |
 
 - **Bộ phát hiện tìm thấy biển ở 384/384 mẫu**, cả hai biển thật của `demo.jpg` cũng được phát hiện. Không có lý do huấn luyện lại YOLO.
-- **Lỗi đọc nằm ở OCR và cách gửi ảnh.** Phóng ROI 2 lần, gửi PNG làm cả hai biển thật đọc đúng (bảng ở mục trên). Phóng 3 lần thì P1 lại trả `ocr_text` rỗng nên chọn 2 lần.
-- **Biển dài một dòng cao từ 48 px bị tách đôi.** YOLO trả hai hộp đều rộng 150 px trên ROI 400 px, mỗi hộp chỉ đọc được nửa biển, ví dụ `18Y-556` và `-556.42`. Biển hai dòng không gặp lỗi này đến 64 px.
-- **Đề xuất cho mô hình:** in biển ngắn hai dòng (`51F` / `123.45`, tỷ lệ 330×165) sao cho biển cao 24–64 px trong ảnh, nên từ 32 px. Với ảnh UXGA rộng 1600 px phủ khoảng 60 cm, biển cao 12 mm đạt khoảng 32 px.
-- Biển tổng hợp không thay được ảnh thật. Tỷ lệ đọc cho §10 phải đo lại trên ảnh OV2640 của mô hình; chỉ huấn luyện tinh chỉnh nếu ảnh thật vẫn đọc kém khi biển đã đủ cỡ.
+- **Lỗi đọc nằm ở OCR và cách gửi ảnh.** Phóng ROI 2 lần, gửi PNG làm cả hai biển thật của `demo.jpg` đọc đúng (bảng ở mục trên). Phóng 3 lần thì P1 lại trả `ocr_text` rỗng nên chọn 2 lần cho ảnh này.
+- **Biển dài một dòng tổng hợp cao từ 48 px bị tách đôi.** YOLO trả hai hộp đều rộng 150 px trên ROI 400 px, mỗi hộp chỉ đọc được nửa biển, ví dụ `18Y-556` và `-556.42`. Lỗi này không xuất hiện trên ảnh thật của mô hình ở mục sau, nơi biển một dòng cao khoảng 110 px.
+- Biển tổng hợp không thay được ảnh thật. Kết quả trên ảnh OV2640 của mô hình ở mục sau là số liệu dùng cho §10.
+
+## Kiểm tra trên ảnh thật của mô hình
+
+`eval_real_dataset.py` (09/11/2026) chạy 320 ảnh toàn cảnh 1600×1200 của `parking_dataset` (8 tổ hợp E/F, mỗi tổ hợp 40 ảnh, 40 biển một dòng dạng `49A-16289`, 20 biển nền trắng và 20 biển nền xanh). Mỗi ảnh được cắt ba ROI bằng `crop_rois` của Gateway và ánh xạ bằng `interpret_response`. Ô `F` đúng khi Gateway ghi `READ` và chuỗi khớp nhãn sau khi bỏ `-`, `.`; ô `E` đúng khi `NO_PLATE`.
+
+```powershell
+..\gateway\.venv\Scripts\python.exe eval_real_dataset.py --scales 1 2 --csv ket_qua.csv
+```
+
+| Cấu hình | Ô có xe (480) | Ô trống (480) | Một ROI: median, p95 | Một khung P1–P3: median, p95, lớn nhất |
+| --- | --- | --- | --- | --- |
+| ROI cũ (P1 từ x 0,02, P3 đến x 0,98), phóng 2 lần | 478 (99,6%) | 480 | 504 ms, 1375 ms | 1788 ms, 3610 ms, 4315 ms |
+| ROI cũ, không phóng | 478 (99,6%) | 480 | 275 ms, 412 ms | 743 ms, 1131 ms, 1730 ms |
+| **ROI tới mép ảnh, không phóng (mặc định hiện tại)** | **479 (99,8%)** | **480** | 340 ms, 540 ms | 1035 ms, 1562 ms, 1802 ms |
+
+- **Ca sai duy nhất còn lại là lỗi nhãn.** Mẫu 127, ô P3 có biển `49A-16289` trong ảnh và OCR đọc đúng như vậy, nhưng `labels.jsonl` và tên file ghi `45A-91863`. Tính theo biển thật, cấu hình mặc định đọc đúng 480/480.
+- **ROI phải chạm mép ảnh.** Ở mẫu 125, xe P3 đỗ sát mép phải nên ROI cũ cắt mất chữ số cuối và Gateway ghi `READ` `89A-3740`. Chuỗi 4 số vẫn hợp lệ với định dạng biển Việt Nam nên không bị loại. ROI mới trong `../gateway/rois.example.json` bắt đầu P1 từ x 0 và kéo P3 đến x 1.
+- **Không phóng ROI cho camera thật.** Phóng 2 lần không đọc đúng thêm mẫu nào mà làm một khung chậm 2,4 lần; p95 3,6 giây chiếm hơn 70% chu kỳ 5 giây. Gateway mặc định `ROI_SCALE=1`; chỉ đặt 2 khi thử `demo.jpg`.
+- **Không có ô trống nào bị báo có biển** và không biển nền xanh nào bị đọc sai sau khi sửa ROI. Không cần huấn luyện lại YOLO hay OCR cho mô hình này.
+- Thời gian hai lượt chạy cùng cấu hình chênh nhau khoảng 0,3 giây do tải máy. Lượt đầu sau khi khởi động dịch vụ chậm hơn và không tính.
 
 ## Sự cố đã gặp
 
@@ -150,7 +169,8 @@ Lần đo này P1 đọc đúng `15A626.07` vì ảnh chỉ nén JPEG một lầ
 
 ## Giới hạn
 
-- **Chưa có ảnh thật của mô hình.** Mới thử hai biển thật của `demo.jpg` và biển tổng hợp. Tỷ lệ phát hiện và đọc đúng cần đo trên ảnh OV2640 thực (§6.2, §10).
-- **Biển hai dòng cỡ nhỏ.** PaddleX sắp hộp chữ theo dòng bằng ngưỡng 10 px (`paddlex/inference/pipelines/components/common/sort_boxes.py`). Biển P2 chỉ 32×18 px, hai dòng cách nhau 7 px, nên trước đây bị xếp thành `250.6215K`. Phóng ROI 2 lần đưa khoảng cách lên 14 px nên đọc đúng; biển hai dòng thấp hơn 24 px vẫn đọc kém.
+- **Ảnh thật chỉ có một cảnh.** 320 ảnh cùng vị trí camera, cùng ánh sáng phòng và 40 biển lặp lại. Đổi vị trí camera, ánh sáng hoặc cỡ biển thì phải chạy lại `eval_real_dataset.py` và chỉnh ROI.
+- **Biển bị cắt vẫn có thể được ghi `READ`.** Biển Việt Nam hợp lệ với 4 hoặc 5 chữ số cuối, nên biển 5 số mất một số vẫn qua kiểm tra định dạng. ROI phải chứa trọn biển.
+- **Biển hai dòng cỡ nhỏ.** PaddleX sắp hộp chữ theo dòng bằng ngưỡng 10 px (`paddlex/inference/pipelines/components/common/sort_boxes.py`). Biển P2 của `demo.jpg` chỉ 32×18 px, hai dòng cách nhau 7 px, nên với `ROI_SCALE=1` bị xếp thành `250.6215K`. Đặt `ROI_SCALE=2` đưa khoảng cách lên 14 px nên đọc đúng; biển hai dòng thấp hơn 24 px vẫn đọc kém. Mô hình hiện tại dùng biển một dòng cỡ lớn nên không gặp lỗi này.
 - **`is_legit` lỏng.** Regex `check_legit_plate` trong `utils/utils.py` chấp nhận `g15A626.07`. Gateway kiểm tra thêm định dạng biển Việt Nam (§6.2) nên ghi `UNREADABLE` thay vì `READ` với chuỗi sai.
 - **GPU chưa thử.** Cần cài torch bản CUDA. Code nguồn ép PaddleOCR chạy CPU khi YOLO dùng CUDA.

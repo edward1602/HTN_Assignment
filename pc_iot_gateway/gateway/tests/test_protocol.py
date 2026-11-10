@@ -14,7 +14,9 @@ from parking_gateway.protocol import (
 )
 
 FID = '"frame_id":{"node_id":1,"boot_id":7,"frame_seq":42}'
-SLOTS_BODY = '"P1":{"state":"FREE","conf":0.97},"P2":{"state":"OCCUPIED","conf":0.9},"P3":{"state":"UNKNOWN","conf":0.4}'
+SLOTS_BODY = (
+    '"P1":{"state":"FREE","conf":0.97},"P2":{"state":"OCCUPIED","conf":0.9},"P3":{"state":"UNKNOWN","conf":0.4}'
+)
 SLOTS_LINE = f'{{"type":"slots",{FID},"age_ms":350,"slots":{{{SLOTS_BODY}}}}}'.encode()
 
 

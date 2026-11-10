@@ -1,17 +1,25 @@
-"""API HTTP và trang giám sát tối giản của Gateway."""
+"""API HTTP và trang giám sát tối giản của Gateway.
 
+Sensor chỉ dùng POST /api/frames và /api/device/* (kèm X-Device-Token khi đặt DEVICE_TOKEN).
+Mọi đường dẫn khác là Web UI, chỉ nhận yêu cầu từ chính máy chạy Gateway.
+"""
+
+import hmac
 from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from .commands import CommandStatus
-from .protocol import FrameId
+from .device import CAPTURE, DEVICE_ID, OCCUPANCY, RESET
+from .protocol import MAX_U32
 
-MAX_PERIOD_S = 3600
+MAX_PERIOD_MS = 3_600_000
+LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "::ffff:127.0.0.1"})
+_REQUIRED = object()
 
 PAGE = """<!doctype html>
 <html lang="vi">
@@ -28,8 +36,10 @@ img{max-width:100%;margin-top:8px}
 <div class="cells" id="cells"></div>
 <p id="summary"></p>
 <p id="links"></p>
+<p id="sensor"></p>
 <p><button onclick="gate('OPEN')">Mở cổng</button>
 <button onclick="gate('CLOSE')">Đóng cổng</button> <span id="result"></span></p>
+<p><button onclick="capture()">Chụp ngay</button> <span id="capture"></span></p>
 <img id="image" alt="Ảnh gần nhất">
 <script>
 const SLOTS = ["P1", "P2", "P3"];
@@ -56,7 +66,17 @@ async function refresh() {
   document.getElementById("links").textContent =
     `UART: ${c.uart ? "nối" : "mất"}, CoreIOT: ${c.coreiot_enabled ? (c.coreiot ? "nối" : "mất") : "tắt"}, ` +
     `dịch vụ biển số: ${c.plate_service === null ? "chưa gọi" : (c.plate_service ? "tốt" : "lỗi")}`;
+  const last = s.sensor.last, cmd = s.sensor.command;
+  document.getElementById("sensor").textContent =
+    "Sensor: " + (last ? `${last.device_id} khung ${last.frame_id.frame_seq} (${last.age_s} s trước)` : "chưa gửi ảnh") +
+    (cmd ? `, lệnh ${cmd.kind} ${cmd.command_id} đang chờ` : "");
   document.getElementById("image").src = "/api/frames/latest?t=" + Date.now();
+}
+async function capture() {
+  const r = await fetch("/api/sensor/capture", {method: "POST"});
+  const body = await r.json();
+  document.getElementById("capture").textContent =
+    r.ok ? `lệnh ${body.command_id} chờ Sensor lấy` : `không tạo được: ${body.detail}`;
 }
 async function gate(action) {
   const r = await fetch("/api/gate", {method: "POST", headers: {"Content-Type": "application/json"},
@@ -82,22 +102,48 @@ class GateRequest(BaseModel):
     ttl_ms: int | None = Field(default=None, gt=0, le=60000)
 
 
-def _parse_frame_headers(headers):
-    try:
-        frame_id = FrameId.from_dict(
-            {
-                "node_id": int(headers["x-node-id"]),
-                "boot_id": int(headers["x-boot-id"]),
-                "frame_seq": int(headers["x-frame-seq"]),
-            }
-        )
-        age_ms = int(headers["x-image-age-ms"])
-        period_s = float(headers["x-period-s"])
-    except (KeyError, ValueError) as exc:
-        raise HTTPException(400, f"header không hợp lệ: {exc}") from exc
-    if age_ms < 0 or not 0 < period_s <= MAX_PERIOD_S:
-        raise HTTPException(400, "X-Image-Age-Ms hoặc X-Period-S ngoài miền")
-    return frame_id, age_ms, period_s
+def _uint_header(headers, name, default=_REQUIRED):
+    raw = headers.get(name, "").strip()
+    if not raw:
+        if default is _REQUIRED:
+            raise HTTPException(400, f"thiếu {name}")
+        return default
+    if not (raw.isascii() and raw.isdigit()) or int(raw) > MAX_U32:
+        raise HTTPException(400, f"{name} phải là số nguyên 32 bit không âm")
+    return int(raw)
+
+
+def _parse_frame_headers(headers, default_period_s):
+    """Đọc header ảnh của firmware Sensor thành tham số cho GatewayCore.ingest_sensor_frame."""
+    device_id = headers.get("x-device-id", "")
+    if not DEVICE_ID.fullmatch(device_id):
+        raise HTTPException(400, "X-Device-Id phải gồm 1–48 ký tự A-Z, a-z, 0-9, _ hoặc -")
+    frame_no = _uint_header(headers, "X-Frame-Id")
+    if frame_no == 0:
+        raise HTTPException(400, "X-Frame-Id phải lớn hơn 0")
+    occupancy = headers.get("x-occupancy", "").strip() or None
+    if occupancy is not None and not OCCUPANCY.fullmatch(occupancy):
+        raise HTTPException(400, "X-Occupancy phải gồm 3 ký tự E/F theo P1, P2, P3")
+    period_ms = _uint_header(headers, "X-Capture-Period-Ms", None)
+    if period_ms is not None and not 0 < period_ms <= MAX_PERIOD_MS:
+        raise HTTPException(400, f"X-Capture-Period-Ms phải từ 1 đến {MAX_PERIOD_MS}")
+    return {
+        "device_id": device_id,
+        "frame_no": frame_no,
+        "boot_id": _uint_header(headers, "X-Boot-Id", None),
+        "command_id": _uint_header(headers, "X-Command-Id", 0),
+        "occupancy": occupancy,
+        "age_ms": _uint_header(headers, "X-Image-Age-Ms", 0),
+        "period_s": default_period_s if period_ms is None else period_ms / 1000,
+    }
+
+
+def _is_device_path(path):
+    return path == "/api/frames" or path.startswith("/api/device/")
+
+
+def _token_ok(given, expected):
+    return hmac.compare_digest(given.encode("utf-8"), expected.encode("utf-8"))
 
 
 def _is_jpeg(data):
@@ -125,21 +171,50 @@ def create_app(core, config):
 
     app = FastAPI(title="Smart Parking Gateway", lifespan=lifespan)
 
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        if _is_device_path(request.url.path):
+            token = request.headers.get("x-device-token", "")
+            if config.device_token and not _token_ok(token, config.device_token):
+                return JSONResponse({"detail": "X-Device-Token sai hoặc thiếu"}, status_code=401)
+        elif request.client is None or request.client.host not in LOCAL_HOSTS:
+            return JSONResponse({"detail": "Web UI chỉ mở cho máy chạy Gateway"}, status_code=403)
+        return await call_next(request)
+
     @app.get("/", response_class=HTMLResponse)
     def index():
         return PAGE
 
-    @app.post("/api/frames", status_code=202)
+    @app.post("/api/frames")
     async def post_frame(request: Request):
         content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if content_type != "image/jpeg":
             raise HTTPException(415, "Content-Type phải là image/jpeg")
-        frame_id, age_ms, period_s = _parse_frame_headers(request.headers)
+        fields = _parse_frame_headers(request.headers, config.period_s)
         body = await _read_body(request, config.max_image_bytes)
         if not _is_jpeg(body):
             raise HTTPException(400, "không phải JPEG đầy đủ")
-        result = await run_in_threadpool(core.ingest_frame, frame_id, body, age_ms, period_s)
+        device_id, frame_no = fields.pop("device_id"), fields.pop("frame_no")
+        result = await run_in_threadpool(lambda: core.ingest_sensor_frame(device_id, frame_no, body, **fields))
         return {"result": result}
+
+    @app.get("/api/device/command", response_class=PlainTextResponse)
+    def device_command():
+        return core.device_commands.poll_text()
+
+    @app.post("/api/device/reset_ack")
+    def device_reset_ack(request: Request):
+        command_id = _uint_header(request.headers, "X-Command-Id")
+        if not core.ack_sensor_reset(command_id):
+            raise HTTPException(409, "không có lệnh reset này đang chờ")
+        return {"ok": True}
+
+    @app.post("/api/sensor/{kind}", status_code=202)
+    def sensor_command(kind: Literal["capture", "reset"]):
+        cmd = core.device_commands.create(CAPTURE if kind == "capture" else RESET)
+        if cmd is None:
+            raise HTTPException(409, "đang có lệnh khác chờ Sensor")
+        return {"command_id": cmd.command_id, "kind": cmd.kind}
 
     @app.get("/api/frames/latest")
     def latest_frame():

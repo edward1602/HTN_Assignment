@@ -183,9 +183,7 @@ class Storage:
                 for row in frames
             ]
             plates = self._db.execute("SELECT * FROM plates ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-            commands = self._db.execute(
-                "SELECT * FROM commands ORDER BY created_at DESC LIMIT ?", (limit,)
-            ).fetchall()
+            commands = self._db.execute("SELECT * FROM commands ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return {
             "frames": frame_rows,
             "plates": [_with_frame_id(row) for row in plates],

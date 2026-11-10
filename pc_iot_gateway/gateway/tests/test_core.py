@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
+from parking_gateway.commands import CommandStatus
 from parking_gateway.config import Config
 from parking_gateway.core import GatewayCore
-from parking_gateway.commands import CommandStatus
 from parking_gateway.plates import PlateReading, PlateStatus
 from parking_gateway.protocol import FrameId, SlotReading, SlotState
 from parking_gateway.storage import Storage
@@ -90,7 +90,7 @@ def rig(tmp_path, clock):
     uart = FakeUart()
     coreiot = FakeCoreIot()
     plates = FakePlates(PlateReading(PlateStatus.READ, "51F-123.45", 0.9, 0.8))
-    config = Config(data_dir=tmp_path, ocr_queue_size=2)
+    config = Config(data_dir=tmp_path, ocr_queue_size=2, period_s=10.0)  # feed_status cách nhau 10 s
     core = GatewayCore(config, storage, uart, coreiot, plates, ROIS, clock=clock, wall=clock)
     yield SimpleNamespace(core=core, storage=storage, uart=uart, coreiot=coreiot, plates=plates, clock=clock)
     storage.close()
@@ -244,7 +244,9 @@ def test_gate_command_round_trip(rig):
     cmd = rig.core.request_gate("OPEN", source="web")
     assert rig.uart.of_type("command")[0]["command_id"] == cmd.command_id
     assert rig.storage.get_command(cmd.command_id)["status"] == "PENDING"
-    rig.core.on_uart_message({"type": "command_result", "command_id": cmd.command_id, "result": "APPLIED", "gate": "OPEN"})
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd.command_id, "result": "APPLIED", "gate": "OPEN"}
+    )
     assert cmd.status is CommandStatus.APPLIED
     assert rig.storage.get_command(cmd.command_id)["status"] == "APPLIED"
     assert rig.core.status()["gate"] == "OPEN"
@@ -300,3 +302,14 @@ def test_config_reads_env_and_hides_token(monkeypatch):
     config = Config.from_env(env_file=None)
     assert (config.coreiot_token, config.uart_port, config.period_s) == ("tok-secret", "COM5", 2.5)
     assert "tok-secret" not in repr(config)
+
+
+def test_config_roi_scale_defaults_to_one_and_is_bounded(monkeypatch):
+    monkeypatch.delenv("ROI_SCALE", raising=False)
+    assert Config.from_env(env_file=None).roi_scale == 1
+    monkeypatch.setenv("ROI_SCALE", "2")
+    assert Config.from_env(env_file=None).roi_scale == 2
+    for bad in ("0", "5"):
+        monkeypatch.setenv("ROI_SCALE", bad)
+        with pytest.raises(ValueError):
+            Config.from_env(env_file=None)

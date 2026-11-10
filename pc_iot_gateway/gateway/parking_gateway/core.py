@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .alarm import AlarmEngine, occupancy_percent
 from .commands import CommandManager
+from .device import BootSessions, DeviceCommands, occupancy_slots
 from .matcher import Arrival, FrameMatcher
 from .plates import OcrQueue, PlateReading, PlateStatus, PlateTracker, crop_rois
 from .protocol import SLOT_NAMES, SlotReading, SlotState
@@ -66,6 +67,9 @@ class GatewayCore:
             clock=clock,
             wall=wall,
         )
+        self._sessions = BootSessions(config.node_id, wall=wall)
+        self.device_commands = DeviceCommands(config.device_command_ttl_s, clock=clock, wall=wall)
+        self._last_sensor = None
         self._ocr = OcrQueue(config.ocr_queue_size)
         self._tracker = PlateTracker()
         self._plate_meta = {}
@@ -142,6 +146,37 @@ class GatewayCore:
             self._save_finished(result.finished)
             return result.arrival.value
 
+    def ingest_sensor_frame(
+        self, device_id, frame_no, jpeg, *, boot_id=None, command_id=0, occupancy=None, age_ms=0, period_s=None
+    ):
+        """Nhận ảnh theo header của firmware Sensor.
+
+        Khi OCCUPANCY_FROM_HTTP bật, X-Occupancy đi vào cùng luồng với bản tin slots từ UART
+        (ghép khung, cảnh báo, Web UI, CoreIOT) dưới đúng frame_id của ảnh.
+        """
+        with self._lock:
+            frame_id = self._sessions.resolve(device_id, frame_no, boot_id)
+            result = self.ingest_frame(frame_id, jpeg, age_ms, period_s or self._config.period_s)
+            if result == Arrival.ACCEPTED.value and self._config.occupancy_from_http:
+                self._on_slots({"frame_id": frame_id, "slots": occupancy_slots(occupancy), "age_ms": age_ms})
+            self._last_sensor = {
+                "device_id": device_id,
+                "frame_id": frame_id.to_dict(),
+                "occupancy": occupancy,
+                "result": result,
+                "at": self._wall(),
+            }
+        self.device_commands.frame_received(command_id)
+        return result
+
+    def ack_sensor_reset(self, command_id):
+        """Sensor đã đặt lại số khung theo lệnh reset; ảnh kế tiếp mở phiên mới."""
+        if not self.device_commands.ack_reset(command_id):
+            return False
+        with self._lock:
+            self._sessions.restart()
+        return True
+
     def on_uart_message(self, msg):
         with self._lock:
             kind = msg["type"]
@@ -186,7 +221,7 @@ class GatewayCore:
         if job is None:
             return False
         try:
-            crops = crop_rois(job.jpeg, self._rois)
+            crops = crop_rois(job.jpeg, self._rois, self._config.roi_scale)
         except ValueError as exc:
             logger.warning("Không cắt được ROI của %s: %s", job.frame_id, exc)
             readings = {slot: PlateReading(PlateStatus.OCR_UNAVAILABLE) for slot in SLOT_NAMES}
@@ -353,6 +388,12 @@ class GatewayCore:
                 "plates": {slot: self._plate_view(slot, now) for slot in SLOT_NAMES},
                 "alarm": {**self._alarm.snapshot(), "events": list(self._alarm_events)},
                 "gate": self._gate,
+                "sensor": {
+                    "last": None
+                    if self._last_sensor is None
+                    else {**self._last_sensor, "age_s": round(now - self._last_sensor["at"], 1)},
+                    "command": self.device_commands.snapshot(),
+                },
                 "connections": {
                     "uart": self._uart.connected,
                     "coreiot": self._coreiot.connected,
