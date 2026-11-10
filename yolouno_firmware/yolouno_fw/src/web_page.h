@@ -1,17 +1,17 @@
 #pragma once
 #include <pgmspace.h>
-// Trang web local (nhung trong firmware). Khong phu thuoc mang ngoai/CDN.
+// Local web page (embedded in firmware). No external network/CDN. UI text is English, uppercase.
 // Bang "Gia lap" chi hien khi firmware duoc build voi ENABLE_MOCK (status.mock = true).
 static const char INDEX_HTML[] PROGMEM = R"HTML(<!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bai do xe - YoloUNO</title>
+<title>SMART PARKING - YOLOUNO</title>
 <style>
 :root{--bg:#eef1ec;--ink:#1d2a24;--mut:#5d6b63;--line:#c9d1c8;--panel:#fafbf8;
 --free:#1f8a4c;--occ:#b3382c;--unk:#b9851a;--bar:#2b3a33}
 @media(prefers-color-scheme:dark){:root{--bg:#161c18;--ink:#e6ece7;--mut:#93a39a;--line:#2f3b34;--panel:#1d2520;
 --free:#4cc07a;--occ:#e0685b;--unk:#e0ae43;--bar:#e6ece7}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{text-transform:uppercase;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
 main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:1.15rem;margin:0 0 2px;font-weight:650}
 .sub{color:var(--mut);font-size:.9rem;margin:0 0 18px}
@@ -37,59 +37,60 @@ button.alt{background:transparent;color:var(--ink)}button:focus-visible,select:f
 #mock{display:none;margin-top:22px;padding:12px 14px;border:1.5px dashed var(--unk);border-radius:6px}
 #mock h2{font-size:1rem;margin:0 0 4px}#mock p{margin:0 0 8px;color:var(--mut);font-size:.88rem}
 </style></head><body><main>
-<h1>Bai do xe thong minh</h1><p class="sub">Webserver local tren YoloUNO - chay doc lap voi PC</p>
+<h1>SMART PARKING LOT</h1><p class="sub">LOCAL WEB SERVER ON YOLOUNO - RUNS WITHOUT THE PC</p>
 <div class="warn" id="w1"></div>
-<div class="big"><span class="n" id="free">-</span><span class="t">o trong tren 3 &middot; De xuat: <b id="sg">-</b></span></div>
+<div class="big"><span class="n" id="free">-</span><span class="t">FREE OF 3 &middot; SUGGESTED: <b id="sg">-</b></span></div>
 <div class="lot" id="lot"></div>
 <dl>
-<dt>Cong</dt><dd id="gate">-</dd>
-<dt>Che do</dt><dd id="mode">-</dd>
-<dt>Con nhan duoc</dt><dd id="avail">-</dd>
-<dt>Xe da vao, cho snapshot</dt><dd id="pend">-</dd>
-<dt>Cam bien F_IN / F_OUT</dt><dd id="fio">-</dd>
-<dt>Bien so gan nhat</dt><dd id="plate">-</dd>
-<dt>Du lieu Sensor</dt><dd id="age">-</dd>
+<dt>GATE</dt><dd id="gate">-</dd>
+<dt>MODE</dt><dd id="mode">-</dd>
+<dt>AVAILABLE</dt><dd id="avail">-</dd>
+<dt>PENDING (ENTERED, WAITING FOR SNAPSHOT)</dt><dd id="pend">-</dd>
+<dt>SENSORS F_IN / F_OUT</dt><dd id="fio">-</dd>
+<dt>LAST PLATE</dt><dd id="plate">-</dd>
+<dt>SENSOR DATA</dt><dd id="age">-</dd>
 </dl>
 <div class="row">
-<button id="bo">Mo cong</button><button id="bc" class="alt">Dong cong</button>
-<button id="bf" class="alt">Mo cong (ghi de het cho)</button><button id="bm" class="alt">Doi che do</button>
+<button id="bo">OPEN GATE</button><button id="bc" class="alt">CLOSE GATE</button>
+<button id="bf" class="alt">FORCE OPEN (OVERRIDE FULL)</button><button id="bm" class="alt">SWITCH MODE</button>
 </div><div id="msg" role="status" aria-live="polite"></div>
 
-<section id="mock" aria-label="Gia lap du lieu">
-<h2>Gia lap (MOCK) - chi co o ban test</h2>
-<p>Bom snapshot/bien so gia vao cung duong xu ly voi du lieu that.</p>
+<section id="mock" aria-label="Simulation">
+<h2>SIMULATION (MOCK) - TEST BUILD ONLY</h2>
+<p>FAKE SNAPSHOTS AND PLATES GO THROUGH THE SAME PATH AS REAL DATA.</p>
 <div class="row">
-<label>P1 <select id="m1"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label>
-<label>P2 <select id="m2"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label>
-<label>P3 <select id="m3"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label>
+<label>P1 <select id="m1"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
+<label>P2 <select id="m2"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
+<label>P3 <select id="m3"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
 </div>
 <div class="row">
-<button id="ms">Gui snapshot ngay</button>
-<label><input type="checkbox" id="ma" checked> Tu dong gui moi 5 s</label>
-<button id="mp" class="alt">Gui bien so mau</button>
+<button id="ms">SEND SNAPSHOT NOW</button>
+<label><input type="checkbox" id="ma" checked> AUTO SEND EVERY 5 S</label>
+<button id="mp" class="alt">SEND SAMPLE PLATE</button>
 </div></section>
 </main><script>
 const $=i=>document.getElementById(i);let cur={};
-const VN={FREE:'Trong',OCCUPIED:'Co xe',UNKNOWN:'Chua ro'};
+// Only 1 plate is stored on the board (not per slot): show it on the OCCUPIED slot only when exactly 1 slot is occupied.
 async function poll(){try{const r=await fetch('/api/status');const s=await r.json();cur=s;
-$('free').textContent=s.free;$('sg').textContent=s.suggested?('P'+s.suggested):'khong co';
-$('lot').innerHTML=s.slots.map((x,i)=>`<div class="slot ${x}"><b>P${i+1}</b><div class="dot"></div><div class="st">${VN[x]} ${s.conf[i]?('('+s.conf[i]+'%)'):''}</div></div>`).join('');
-$('gate').textContent=s.gate+' ('+s.servo+')'+(s.denied?' - het cho, xe dang cho':'');
-$('mode').textContent=s.mode==='AUTO'?'Tu dong':'Thu cong (can lenh)';
+$('free').textContent=s.free;$('sg').textContent=s.suggested?('P'+s.suggested):'NONE';
+const nOcc=s.slots.filter(x=>x==='OCCUPIED').length;const pl=(s.plate&&s.plate.text)?s.plate.text:'';
+$('lot').innerHTML=s.slots.map((x,i)=>`<div class="slot ${x}"><b>P${i+1}</b><div class="dot"></div><div class="st">${x}${(x==='OCCUPIED'&&nOcc===1&&pl)?(' ('+pl+')'):''}</div></div>`).join('');
+$('gate').textContent=s.gate+' ('+s.servo+')'+(s.denied?' - LOT FULL, CAR WAITING':'');
+$('mode').textContent=s.mode==='AUTO'?'AUTO':'MANUAL (COMMAND REQUIRED)';
 $('avail').textContent=s.available;$('pend').textContent=s.pending;
-$('fio').textContent=(s.f_in?'co xe':'trong')+' / '+(s.f_out?'co xe':'trong')+((s.f_in_fault||s.f_out_fault)?' - LOI cam bien':'');
-$('plate').textContent=s.plate?`${s.plate.text||'khong doc duoc'} (${s.plate.age_s}s truoc)`:'chua co (PC offline hoac chua nhan dang)';
-$('age').textContent=s.data_age_s!==undefined?(s.data_age_s+' giay truoc'):'chua nhan';
+$('fio').textContent=(s.f_in?'BLOCKED':'CLEAR')+' / '+(s.f_out?'BLOCKED':'CLEAR')+((s.f_in_fault||s.f_out_fault)?' - SENSOR FAULT':'');
+$('plate').textContent=s.plate?`${s.plate.text||'UNREADABLE'} (${s.plate.age_s}S AGO)`:'NONE (PC OFFLINE OR NOT RECOGNIZED YET)';
+$('age').textContent=s.data_age_s!==undefined?(s.data_age_s+' S AGO'):'NOT RECEIVED';
 $('mock').style.display=s.mock?'block':'none';
-const w=[];if(!s.sensor_online)w.push('Mat ket noi Sensor - cac o co the dang hien thi "Chua ro".');
-if(!s.pc_online)w.push('PC offline - khong co nhan dien bien so / CoreIOT.');
+const w=[];if(!s.sensor_online)w.push('SENSOR OFFLINE - SLOTS MAY SHOW UNKNOWN.');
+if(!s.pc_online)w.push('PC OFFLINE - NO PLATE RECOGNITION / COREIOT.');
 $('w1').style.display=w.length?'block':'none';$('w1').textContent=w.join(' ');
-}catch(e){$('w1').style.display='block';$('w1').textContent='Khong ket noi duoc YoloUNO.'}}
+}catch(e){$('w1').style.display='block';$('w1').textContent='CANNOT CONNECT TO YOLOUNO.'}}
 async function act(url){try{const r=await fetch(url,{method:'POST'});const j=await r.json();
-$('msg').textContent='Ket qua: '+j.result+(j.gate?' - cong: '+j.gate:'');poll()}catch(e){$('msg').textContent='Gui lenh that bai.'}}
+$('msg').textContent='RESULT: '+j.result+(j.gate?' - GATE: '+j.gate:'');poll()}catch(e){$('msg').textContent='COMMAND FAILED.'}}
 $('bo').onclick=()=>act('/api/gate?cmd=open');
 $('bc').onclick=()=>act('/api/gate?cmd=close');
-$('bf').onclick=()=>{if(confirm('Mo cong du khong con cho trong?'))act('/api/gate?cmd=open&force=1')};
+$('bf').onclick=()=>{if(confirm('OPEN THE GATE EVEN THOUGH THE LOT IS FULL?'))act('/api/gate?cmd=open&force=1')};
 $('bm').onclick=()=>act('/api/mode?m='+(cur.mode==='AUTO'?'manual':'auto'));
 $('ms').onclick=()=>act('/api/mock/slots?s='+[$('m1').value,$('m2').value,$('m3').value].join(','));
 $('ma').onchange=()=>act('/api/mock/auto?on='+($('ma').checked?1:0));
