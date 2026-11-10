@@ -7,7 +7,7 @@ static SemaphoreHandle_t s_mx = nullptr;
 struct Lock { Lock(){ xSemaphoreTake(s_mx, portMAX_DELAY);} ~Lock(){ xSemaphoreGive(s_mx);} };
 
 #define RING 16
-static struct { char id[32]; CmdResult r; } s_ring[RING];
+static struct { char id[CMD_ID_LEN]; CmdResult r; } s_ring[RING];
 static uint8_t s_head = 0, s_count = 0;
 
 void cmd_init() { s_mx = xSemaphoreCreateMutex(); }

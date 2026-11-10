@@ -42,6 +42,8 @@ void status_fill(JsonObject o, bool withSlots) {
   PlateInfo p;
   if (uart_getPlate(&p)) {
     JsonObject pl = o.createNestedObject("plate");
+    static const char* kSlot[] = {nullptr, "P1", "P2", "P3"};
     pl["text"] = p.text; pl["conf"] = p.conf; pl["age_s"] = (millis() - p.rxMs) / 1000;
+    pl["slot"] = kSlot[p.slot <= 3 ? p.slot : 0];
   }
 }

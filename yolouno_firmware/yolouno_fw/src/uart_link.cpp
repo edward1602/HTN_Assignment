@@ -1,7 +1,13 @@
-// UART JSON 115200 8N1, moi ban tin 1 dong ket thuc '\n'. KHONG truyen JPEG.
+// UART JSON 115200 8N1, moi ban tin 1 dong ket thuc '\n' (toi da 511 ky tu + '\n'). KHONG truyen JPEG.
+// Schema theo protocol.py cua TV3 (Gateway).
 //   Luong nhan: UART ISR (driver ESP-IDF) -> event queue -> uart task -> tien xu ly -> control queue
 //   TV2 -> PC: hello, heartbeat, slots, io_state, command_result
 //   PC -> TV2: hello, heartbeat, plate_result, command
+//
+// Hai che do duong truyen toi PC (chon bang PC_LINK_USB trong config.h):
+//   PC_LINK_USB = 1 : di qua CAP USB cua board (Serial / USB CDC). Khong can module USB-UART.
+//                     LOG (log chan doan) bi TAT de khong lan vao dong JSON.
+//   PC_LINK_USB = 0 : UART1 (driver ESP-IDF) qua module USB-UART o GPIO17/18. LOG van ra USB.
 #include "uart_link.h"
 #include "config.h"
 #include "slot_manager.h"
@@ -11,11 +17,12 @@
 #include "preprocess.h"
 #include "status.h"
 #include <ArduinoJson.h>
+#if !PC_LINK_USB
 #include <driver/uart.h>
-
 #define UART_PORT UART_NUM_1
-
 static QueueHandle_t s_evq = nullptr;
+#endif
+
 static SemaphoreHandle_t s_tx = nullptr, s_pl = nullptr;
 static volatile uint32_t s_lastPcRx = 0;
 static volatile bool s_pcSeen = false;
@@ -23,33 +30,58 @@ static PlateInfo s_plate{};
 
 // ---------------- Gui ----------------
 static void sendDoc(const JsonDocument& d) {
+  if (d.overflowed()) { LOG("[uart] ban tin tran bo nho, bo\n"); return; }
+  if (measureJson(d) >= UART_LINE_MAX) { LOG("[uart] ban tin dai >= %d ky tu (TV3 se tu choi), bo\n", UART_LINE_MAX); return; }
   char out[UART_LINE_MAX + 2];
   size_t n = serializeJson(d, out, UART_LINE_MAX);
   out[n++] = '\n';
   xSemaphoreTake(s_tx, portMAX_DELAY);                     // moi dong 1 lan, khong xen ke giua cac task
+#if PC_LINK_USB
+  // Chua co PC mo cong (DTR chua len) hoac bo dem day -> bo qua, KHONG cho (tranh treo control task).
+  if (Serial && Serial.availableForWrite() >= (int)n) Serial.write((const uint8_t*)out, n);
+#else
   uart_write_bytes(UART_PORT, out, n);
+#endif
   xSemaphoreGive(s_tx);
 }
-static void sendType(const char* t) { StaticJsonDocument<96> d; d["type"] = t; d["uptime_ms"] = millis(); sendDoc(d); }
-
-void uart_sendSlots() {
-  StaticJsonDocument<512> d;
-  d["type"] = "slots";
-  FrameId f; uint32_t age;
-  if (slots_lastFrame(&f, &age)) {
-    JsonObject o = d.createNestedObject("frame_id");
-    o["node"] = f.node; o["boot"] = f.boot; o["seq"] = f.seq;
-    d["age_ms"] = age;
-  }
-  JsonArray s = d.createNestedArray("slots"), c = d.createNestedArray("conf");
-  for (int i = 0; i < SLOT_COUNT; i++) { s.add(slots_stateName(slots_state(i))); c.add(slots_conf(i)); }
-  d["free"] = slots_countFree();
+static void sendHello() {
+  StaticJsonDocument<128> d;
+  d["type"] = "hello"; d["role"] = "yolouno"; d["uptime_ms"] = millis();
   sendDoc(d);
 }
+static void sendHeartbeat() {
+  StaticJsonDocument<96> d;
+  d["type"] = "heartbeat"; d["uptime_ms"] = millis();
+  sendDoc(d);
+}
+
+// slots: {"type","frame_id":{node_id,boot_id,frame_seq},"age_ms","slots":{"P1":{"state","conf"},...}}
+// conf theo thang 0..1. Chua co snapshot nao -> KHONG gui (TV3 bat buoc frame_id + age_ms).
+void uart_sendSlots() {
+  FrameId f; uint32_t age;
+  if (!slots_lastFrame(&f, &age)) return;
+  StaticJsonDocument<768> d;
+  d["type"] = "slots";
+  JsonObject fo = d.createNestedObject("frame_id");
+  fo["node_id"] = f.node; fo["boot_id"] = f.boot; fo["frame_seq"] = f.seq;
+  d["age_ms"] = age;
+  JsonObject so = d.createNestedObject("slots");
+  static const char* kName[SLOT_COUNT] = {"P1", "P2", "P3"};
+  for (int i = 0; i < SLOT_COUNT; i++) {
+    JsonObject e = so.createNestedObject(kName[i]);
+    e["state"] = slots_stateName(slots_state(i));
+    e["conf"] = slots_conf(i) / 100.0;
+  }
+  d["free"] = slots_countFree();                           // truong them, TV3 bo qua
+  sendDoc(d);
+}
+
+// io_state: cac truong o CAP TREN CUNG (TV3 bat buoc "gate")
 void uart_sendIoState() {
-  StaticJsonDocument<512> d;
-  d["type"] = "io_state";
-  status_fill(d.to<JsonObject>().createNestedObject("io"), false);
+  StaticJsonDocument<1024> d;
+  JsonObject root = d.to<JsonObject>();
+  root["type"] = "io_state";
+  status_fill(root, false);
   sendDoc(d);
 }
 
@@ -62,22 +94,27 @@ void uart_setPlate(const PlateInfo& p) {
 }
 
 // ---------------- Nhan ----------------
+// command_result: result = APPLIED | REJECTED (TV3); code = ma chi tiet (OK, ALREADY, REJECTED_FULL, ...)
 static void replyCommand(const char* id, CmdResult r, bool dup) {
-  StaticJsonDocument<256> o;
-  o["type"] = "command_result"; o["command_id"] = id; o["result"] = cmd_resultName(r);
-  o["duplicate"] = dup; o["gate"] = gate_stateName();
+  StaticJsonDocument<384> o;
+  o["type"] = "command_result";
+  o["command_id"] = id;
+  o["result"] = (r == CMD_OK || r == CMD_ALREADY) ? "APPLIED" : "REJECTED";
+  o["code"] = cmd_resultName(r);
+  o["duplicate"] = dup;
+  o["gate"] = gate_stateName();
   sendDoc(o);
   uart_sendIoState();
 }
 
 static void handleLine(const char* line, size_t n) {
-  StaticJsonDocument<512> d;
+  StaticJsonDocument<768> d;
   if (deserializeJson(d, line, n)) { LOG("[uart] JSON loi\n"); return; }
   const char* type = d["type"] | "";
   s_lastPcRx = millis(); s_pcSeen = true;
 
   if (!strcmp(type, "hello")) {                 // PC (re)ket noi: gui trang thai HIEN TAI, khong phat lai lenh cu
-    sendType("hello");
+    sendHello();
     control_postPcHello();
   } else if (!strcmp(type, "heartbeat")) {
     // chi can cap nhat s_lastPcRx
@@ -85,6 +122,9 @@ static void handleLine(const char* line, size_t n) {
     PlateInfo p;
     if (pre_plate(d, &p)) control_postPlate(p);
   } else if (!strcmp(type, "command")) {
+    const char* rawId = d["command_id"] | "";
+    if (!rawId[0]) { LOG("[uart] lenh thieu command_id, bo qua\n"); return; }          // TV3 cung se bo ban tin khong co ID
+    if (strlen(rawId) >= CMD_ID_LEN) { replyCommand(rawId, CMD_BAD_COMMAND, false); return; }   // ID qua dai: khong cat
     Command c;
     if (!pre_command(d, &c)) { replyCommand(c.id, CMD_BAD_COMMAND, false); return; }
     CmdResult r = CMD_ERROR; bool dup = false;
@@ -116,11 +156,22 @@ static uint32_t ioSig() {
 }
 
 static void taskUart(void*) {
-  uart_event_t ev;
   uint8_t buf[128];
   uint32_t tHb = 0, tIo = 0, lastSig = ioSig();
-  sendType("hello");
+  sendHello();
   for (;;) {
+#if PC_LINK_USB
+    // USB CDC: khong co event queue, hoi bo dem nhan moi 5 ms
+    int avail = Serial.available();
+    while (avail > 0) {
+      int n = Serial.readBytes(buf, avail < (int)sizeof(buf) ? avail : (int)sizeof(buf));
+      if (n <= 0) break;
+      feed(buf, n);
+      avail -= n;
+    }
+    vTaskDelay(pdMS_TO_TICKS(5));
+#else
+    uart_event_t ev;
     if (xQueueReceive(s_evq, &ev, pdMS_TO_TICKS(50)) == pdTRUE) {   // ngat UART -> su kien
       switch (ev.type) {
         case UART_DATA: {
@@ -141,8 +192,9 @@ static void taskUart(void*) {
         default: break;
       }
     }
+#endif
     uint32_t now = millis();
-    if (now - tHb >= HEARTBEAT_MS) { tHb = now; sendType("heartbeat"); }
+    if (now - tHb >= HEARTBEAT_MS) { tHb = now; sendHeartbeat(); }
     uint32_t sig = ioSig();
     if (sig != lastSig || now - tIo >= 2000) { lastSig = sig; tIo = now; uart_sendIoState(); }
   }
@@ -150,6 +202,10 @@ static void taskUart(void*) {
 
 void uart_begin() {
   s_tx = xSemaphoreCreateMutex(); s_pl = xSemaphoreCreateMutex();
+#if PC_LINK_USB
+  // Serial.begin() da duoc goi trong setup() (main.cpp). Dung chung cap USB, khong can driver UART1.
+  Serial.setTimeout(5);
+#else
   uart_config_t cfg = {};
   cfg.baud_rate = UART_BAUD;
   cfg.data_bits = UART_DATA_8_BITS;
@@ -160,5 +216,6 @@ void uart_begin() {
   uart_driver_install(UART_PORT, 1024, 1024, 20, &s_evq, 0);       // rx 1024, tx 1024, 20 su kien
   uart_param_config(UART_PORT, &cfg);
   uart_set_pin(UART_PORT, PIN_UART_TX, PIN_UART_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);  // 3,3 V, TX<->RX cheo, GND chung
+#endif
   xTaskCreatePinnedToCore(taskUart, "uart", 6144, nullptr, 2, nullptr, 1);
 }
