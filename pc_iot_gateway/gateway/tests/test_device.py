@@ -122,12 +122,15 @@ def test_fake_sensor_headers_match_firmware():
     assert real == {
         "Content-Type": "image/jpeg",
         "X-Device-Id": "fake-sensor",
+        "X-Boot-Id": "7",
         "X-Frame-Id": "12",
         "X-Command-Id": "0",
+        "X-Image-Age-Ms": "200",
+        "X-Capture-Period-Ms": "1000",
         "X-Device-Token": "t",
         "X-Occupancy": "EFE",
     }
     assert "X-Occupancy" not in image_headers(frame_id, ("FREE", "UNKNOWN", "FREE"), 1, http_occupancy=True)
-    uart_mode = image_headers(frame_id, ("FREE",) * 3, 1)
-    assert (uart_mode["X-Boot-Id"], uart_mode["X-Period-S"]) == ("7", "1")
+    uart_mode = image_headers(frame_id, ("FREE",) * 3, 2.5)
+    assert uart_mode["X-Capture-Period-Ms"] == "2500"
     assert "X-Occupancy" not in uart_mode and "X-Device-Token" not in uart_mode

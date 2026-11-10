@@ -164,21 +164,22 @@ class UartServer:
 
 
 def image_headers(frame_id, states, period, device_id="fake-sensor", token="", http_occupancy=False):
-    """Header như firmware Sensor. Khi http_occupancy bật thì giống hẳn Sensor thật:
-    gửi X-Occupancy (bỏ khi có ô UNKNOWN) và không gửi X-Boot-Id, X-Image-Age-Ms, X-Period-S."""
+    """Header như gateway_client.c của firmware Sensor; period tính bằng giây.
+
+    Khi http_occupancy bật thì gửi thêm X-Occupancy như Sensor thật (bỏ khi có ô UNKNOWN)."""
     headers = {
         "Content-Type": "image/jpeg",
         "X-Device-Id": device_id,
+        "X-Boot-Id": str(frame_id.boot_id),
         "X-Frame-Id": str(frame_id.frame_seq),
         "X-Command-Id": "0",
+        "X-Image-Age-Ms": "200",
+        "X-Capture-Period-Ms": str(round(period * 1000)),
     }
     if token:
         headers["X-Device-Token"] = token
-    if http_occupancy:
-        if "UNKNOWN" not in states:
-            headers["X-Occupancy"] = "".join("F" if state == "OCCUPIED" else "E" for state in states)
-    else:
-        headers.update({"X-Boot-Id": str(frame_id.boot_id), "X-Image-Age-Ms": "200", "X-Period-S": str(period)})
+    if http_occupancy and "UNKNOWN" not in states:
+        headers["X-Occupancy"] = "".join("F" if state == "OCCUPIED" else "E" for state in states)
     return headers
 
 

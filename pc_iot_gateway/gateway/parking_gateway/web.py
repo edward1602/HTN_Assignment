@@ -5,7 +5,6 @@ Mọi đường dẫn khác là Web UI, chỉ nhận yêu cầu từ chính máy
 """
 
 import hmac
-import math
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -18,7 +17,7 @@ from .commands import CommandStatus
 from .device import CAPTURE, DEVICE_ID, OCCUPANCY, RESET
 from .protocol import MAX_U32
 
-MAX_PERIOD_S = 3600
+MAX_PERIOD_MS = 3_600_000
 LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "::ffff:127.0.0.1"})
 _REQUIRED = object()
 
@@ -125,16 +124,9 @@ def _parse_frame_headers(headers, default_period_s):
     occupancy = headers.get("x-occupancy", "").strip() or None
     if occupancy is not None and not OCCUPANCY.fullmatch(occupancy):
         raise HTTPException(400, "X-Occupancy phải gồm 3 ký tự E/F theo P1, P2, P3")
-    period_raw = headers.get("x-period-s", "").strip()
-    if period_raw:
-        try:
-            period_s = float(period_raw)
-        except ValueError:
-            raise HTTPException(400, "X-Period-S phải là số") from None
-        if not (math.isfinite(period_s) and 0 < period_s <= MAX_PERIOD_S):
-            raise HTTPException(400, "X-Period-S ngoài miền")
-    else:
-        period_s = default_period_s
+    period_ms = _uint_header(headers, "X-Capture-Period-Ms", None)
+    if period_ms is not None and not 0 < period_ms <= MAX_PERIOD_MS:
+        raise HTTPException(400, f"X-Capture-Period-Ms phải từ 1 đến {MAX_PERIOD_MS}")
     return {
         "device_id": device_id,
         "frame_no": frame_no,
@@ -142,7 +134,7 @@ def _parse_frame_headers(headers, default_period_s):
         "command_id": _uint_header(headers, "X-Command-Id", 0),
         "occupancy": occupancy,
         "age_ms": _uint_header(headers, "X-Image-Age-Ms", 0),
-        "period_s": period_s,
+        "period_s": default_period_s if period_ms is None else period_ms / 1000,
     }
 
 

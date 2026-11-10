@@ -6,8 +6,8 @@ và xóa ở seq 6. Mọi ảnh đều kèm X-Device-Token.
 --status-via uart (mặc định): ảnh đi qua HTTP còn trạng thái đi qua UART, seq 9 mất
 trạng thái; biển số đọc từ ảnh khớp trạng thái của cùng frame_id chứng minh ghép đúng.
 
---status-via http: giống Sensor thật hiện nay. Trạng thái ô đi trong X-Occupancy, không
-có X-Boot-Id nên Gateway tự gán boot_id; UART chỉ còn dùng cho lệnh cổng.
+--status-via http: giống Sensor thật hiện nay. Trạng thái ô đi trong X-Occupancy cùng
+X-Boot-Id, X-Image-Age-Ms, X-Capture-Period-Ms; UART chỉ còn dùng cho lệnh cổng.
 """
 
 import argparse
@@ -110,7 +110,7 @@ def verify(status, db, gate_rows, via):
     else:
         del expected[DROP_IMAGE]  # trạng thái đi cùng ảnh nên mất ảnh là mất cả khung
         boot = status["frame_id"]["boot_id"]
-        check(results, "Gateway tự gán boot_id khi thiếu X-Boot-Id", boot != BOOT_ID, f"(boot_id {boot})")
+        check(results, "boot_id lấy từ X-Boot-Id của Sensor", boot == BOOT_ID, f"(boot_id {boot})")
     check(
         results, "chất lượng khung đúng kể cả khung thiếu", {r["frame_seq"]: r["quality"] for r in frames} == expected
     )

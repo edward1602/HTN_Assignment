@@ -149,7 +149,7 @@ def test_period_and_age_headers_are_optional(rig):
     original = rig.core.ingest_frame
     rig.core.ingest_frame = lambda *args: calls.append(args[2:]) or original(*args)
     post(rig, **{"X-Frame-Id": "1"})
-    post(rig, **{"X-Frame-Id": "2", "X-Period-S": "2.5", "X-Image-Age-Ms": "300"})
+    post(rig, **{"X-Frame-Id": "2", "X-Capture-Period-Ms": "2500", "X-Image-Age-Ms": "300"})
     assert calls == [(0, 5.0), (300, 2.5)]
 
 
@@ -177,9 +177,9 @@ def test_frame_requires_device_and_frame_id(rig, name):
         {"X-Command-Id": "-1"},
         {"X-Boot-Id": "abc"},
         {"X-Image-Age-Ms": "-5"},
-        {"X-Period-S": "0"},
-        {"X-Period-S": "nan"},
-        {"X-Period-S": "inf"},
+        {"X-Capture-Period-Ms": "0"},
+        {"X-Capture-Period-Ms": "2.5"},
+        {"X-Capture-Period-Ms": "3600001"},
     ],
 )
 def test_frame_rejects_bad_header_values(rig, override):

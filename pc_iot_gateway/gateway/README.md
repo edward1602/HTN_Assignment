@@ -85,9 +85,9 @@ Khi `DEVICE_TOKEN` khác rỗng, cả ba đường dẫn dưới đây đòi hea
 | `X-Frame-Id` | có | uint32 > 0, Sensor đếm từ 1 sau mỗi lần khởi động hoặc reset |
 | `X-Command-Id` | không | mã lệnh chụp ngay mà ảnh này đáp; 0 hoặc thiếu là ảnh định kỳ |
 | `X-Occupancy` | không | 3 ký tự `E`/`F` theo P1, P2, P3; firmware bỏ header khi suy luận lỗi |
-| `X-Boot-Id` | không | uint32; firmware hiện chưa gửi |
-| `X-Image-Age-Ms` | không | tuổi ảnh, mặc định 0 |
-| `X-Period-S` | không | chu kỳ chụp, mặc định `PERIOD_S` |
+| `X-Boot-Id` | không | uint32, mã phiên khởi động của Sensor |
+| `X-Image-Age-Ms` | không | uint32, từ lúc chụp đến lúc bắt đầu gửi, mặc định 0 |
+| `X-Capture-Period-Ms` | không | chu kỳ chụp, 1–3600000 ms, mặc định `PERIOD_S` |
 
 Trả 200 với `{"result":"accepted"}`, `duplicate` hoặc `late` (hai giá trị sau chỉ xảy ra khi có `X-Boot-Id`). Lỗi trả 400, 401, 413, 415. Firmware chỉ coi 200 là thành công và không gửi lại ảnh lỗi.
 
@@ -142,8 +142,7 @@ Logic cảnh báo nằm trong Gateway. `parking_full` có mặt trong mọi tele
 
 - Web UI và `/api/gate` không có đăng nhập; chỉ người ngồi ở chính PC dùng được. Sensor chỉ được xác thực bằng một token dùng chung; `DEVICE_TOKEN` trống thì mọi máy trong mạng gửi được ảnh và đọc được lệnh.
 - Chứng chỉ HTTPS là chứng chỉ tự ký của `generate_cert.py`, gắn với một IP; đổi IP PC thì phải tạo lại chứng chỉ và flash lại firmware.
-- Firmware chưa gửi `X-Boot-Id` nên `frame_id` của ảnh không ghép được với `slots` từ YoloUNO; ghép hai đường chỉ chạy được khi TV1 thêm `X-Boot-Id` (cùng giá trị gửi qua ESP-NOW).
-- Firmware chưa gửi `X-Image-Age-Ms`, nên tuổi ảnh tính là 0 và độ cũ dữ liệu bỏ qua thời gian ảnh nằm trong hàng đợi của Sensor.
+- Ảnh chỉ ghép được với `slots` từ YoloUNO khi `X-Boot-Id` trùng `boot_id` mà Sensor gửi qua ESP-NOW; chưa kiểm tra được vì UART thật chưa có.
 - `X-Occupancy` chỉ có `E`/`F`, không có `UNKNOWN` khi độ tin cậy thấp, nên `conf` luôn là 1.0.
 - `NODE_ID` lấy từ cấu hình (mặc định 1); mọi Sensor gửi tới cùng Gateway dùng chung `node_id`, chỉ khác `boot_id`.
 - Trạng thái cảnh báo chỉ nằm trong RAM. Khởi động lại Gateway khi bãi đầy sẽ gửi `parking_full=false` rồi kích hoạt lại sau hai quan sát, tạo thêm một notification.
