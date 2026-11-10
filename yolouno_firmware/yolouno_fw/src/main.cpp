@@ -3,6 +3,7 @@
 //   UART ISR -> event queue -> uart task -> tien xu ly +--> CONTROL queue -> control task -> thiet bi
 //   Web / mock --------------------------------------+
 #include <Arduino.h>
+#include <WiFi.h>
 #include "config.h"
 #include "slot_manager.h"
 #include "gate_sensors.h"
@@ -16,23 +17,23 @@
 #include "web_server.h"
 #include "control.h"
 #include "mock_data.h"
-
+ 
 static void taskUi(void*) {                   // 100 ms: LED + OLED (+ OTA khi an toan)
   for (;;) { ui_tick(); ota_poll(); vTaskDelay(pdMS_TO_TICKS(100)); }
 }
-
+ 
 void setup() {
   Serial.begin(115200);                       // log chan doan (USB), khong phai UART toi PC
   delay(300);
   LOG("\n=== YoloUNO Smart Parking (TV2) ===\n");
-
+ 
   slots_init(); cmd_init(); gate_init();
   servo_init();                               // giu vi tri DONG, khong tu phat lenh chuyen dong
   gs_init(); ui_init();
-
+ 
   net_begin();                                // WiFi len truoc, roi moi ESP-NOW (cung kenh)
   ota_begin();
-
+ 
   control_begin();                            // control queue + control task (gate_fsm + servo chay o day)
   uart_begin();
   espnow_begin();
@@ -40,8 +41,13 @@ void setup() {
 #if ENABLE_MOCK
   mock_begin();
 #endif
-
+ 
   xTaskCreatePinnedToCore(taskUi, "ui", 4096, nullptr, 1, nullptr, 1);
 }
-
-void loop() { vTaskDelay(pdMS_TO_TICKS(1000)); }
+ 
+void loop() {                                 
+  if (WiFi.status() == WL_CONNECTED) LOG("[net] Web: http://%s\n", WiFi.localIP().toString().c_str());
+  else                               LOG("[net] Web (AP): http://%s\n", WiFi.softAPIP().toString().c_str());
+  vTaskDelay(pdMS_TO_TICKS(5000));
+}
+ 
