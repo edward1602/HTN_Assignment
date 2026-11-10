@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT.parent / "gateway"))
 
 import httpx
 from PIL import Image
+
 from parking_gateway.plates import crop_rois, interpret_response, load_rois
 
 
@@ -40,7 +41,8 @@ def main(runs):
         buffer = io.BytesIO()
         image.convert("RGB").save(buffer, "JPEG", quality=90)
     jpeg = buffer.getvalue()
-    inputs = {**crop_rois(jpeg, load_rois(ROOT / "rois_demo.json")), "FULL": jpeg}
+    # Biển trong demo.jpg nhỏ (biển P2 chỉ cao 18 px) nên phóng 2 lần như số đo trong README; camera thật dùng 1
+    inputs = {**crop_rois(jpeg, load_rois(ROOT / "rois_demo.json"), scale=2), "FULL": jpeg}
     print(f"demo.jpg → JPEG {len(jpeg) // 1024} KB; {runs} lần đo mỗi mục sau 1 lần làm nóng")
 
     client = httpx.Client(base_url="http://127.0.0.1:8080", timeout=120, trust_env=False)
@@ -58,8 +60,10 @@ def main(runs):
         reading = interpret_response(body)
         print(f"{name:4} {size:>9}  {reading.status.value:10} {reading.plate or '':12} {summary(elapsed)}")
         for plate in body["plates"]:
-            print(f"     ocr_text={plate['ocr_text']!r} det={plate['detection_confidence']:.2f} "
-                  f"ocr={plate['ocr_confidence']:.3f} is_legit={plate['is_legit']}")
+            print(
+                f"     ocr_text={plate['ocr_text']!r} det={plate['detection_confidence']:.2f} "
+                f"ocr={plate['ocr_confidence']:.3f} is_legit={plate['is_legit']}"
+            )
     print(f"Một khung, P1–P3 gọi tuần tự: {summary(frame)}")
 
 
