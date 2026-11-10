@@ -1,4 +1,4 @@
-"""API HTTP và trang giám sát tối giản của Gateway.
+"""API HTTP và dashboard giám sát của Gateway.
 
 Sensor chỉ dùng POST /api/frames và /api/device/* (kèm X-Device-Token khi đặt DEVICE_TOKEN).
 Mọi đường dẫn khác là Web UI, chỉ nhận yêu cầu từ chính máy chạy Gateway.
@@ -6,6 +6,7 @@ Mọi đường dẫn khác là Web UI, chỉ nhận yêu cầu từ chính máy
 
 import hmac
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -15,86 +16,13 @@ from pydantic import BaseModel, Field
 
 from .commands import CommandStatus
 from .device import CAPTURE, DEVICE_ID, OCCUPANCY, RESET
-from .protocol import MAX_U32
+from .protocol import MAX_U32, FrameId
 
 MAX_PERIOD_MS = 3_600_000
 LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "::ffff:127.0.0.1"})
 _REQUIRED = object()
 
-PAGE = """<!doctype html>
-<html lang="vi">
-<head><meta charset="utf-8"><title>Smart Parking Gateway</title>
-<style>
-body{font-family:system-ui,sans-serif;margin:16px;max-width:760px}
-.cells{display:flex;gap:8px;flex-wrap:wrap}
-.cell{flex:1;min-width:140px;border:1px solid #888;padding:8px}
-.FREE{background:#d7f5d7}.OCCUPIED{background:#f7d4d4}.UNKNOWN{background:#eee}
-img{max-width:100%;margin-top:8px}
-</style></head>
-<body>
-<h1>Smart Parking Gateway</h1>
-<div class="cells" id="cells"></div>
-<p id="summary"></p>
-<p id="links"></p>
-<p id="sensor"></p>
-<p><button onclick="gate('OPEN')">Mở cổng</button>
-<button onclick="gate('CLOSE')">Đóng cổng</button> <span id="result"></span></p>
-<p><button onclick="capture()">Chụp ngay</button> <span id="capture"></span></p>
-<img id="image" alt="Ảnh gần nhất">
-<script>
-const SLOTS = ["P1", "P2", "P3"];
-const cells = document.getElementById("cells");
-const views = {};
-for (const slot of SLOTS) {
-  const el = document.createElement("div");
-  cells.appendChild(el);
-  views[slot] = el;
-}
-async function refresh() {
-  const s = await (await fetch("/api/status")).json();
-  for (const slot of SLOTS) {
-    const p = s.plates[slot];
-    const age = p.age_s === null ? "" : ` (${p.age_s} s trước)`;
-    views[slot].className = "cell " + s.slots[slot].state;
-    views[slot].textContent = `${slot}: ${s.slots[slot].state} · biển số: ${p.plate || "-"}${age}`;
-  }
-  document.getElementById("summary").textContent =
-    `Trống ${s.summary.free}, có xe ${s.summary.occupied}, chưa rõ ${s.summary.unknown}, ` +
-    `lấp đầy ${s.summary.occupancy_pct}%, dữ liệu ${s.data_quality}, ` +
-    `cổng ${s.gate}, bãi đầy: ${s.alarm.active ? "CÓ" : "không"}`;
-  const c = s.connections;
-  document.getElementById("links").textContent =
-    `UART: ${c.uart ? "nối" : "mất"}, CoreIOT: ${c.coreiot_enabled ? (c.coreiot ? "nối" : "mất") : "tắt"}, ` +
-    `dịch vụ biển số: ${c.plate_service === null ? "chưa gọi" : (c.plate_service ? "tốt" : "lỗi")}`;
-  const last = s.sensor.last, cmd = s.sensor.command;
-  document.getElementById("sensor").textContent =
-    "Sensor: " + (last ? `${last.device_id} khung ${last.frame_id.frame_seq} (${last.age_s} s trước)` : "chưa gửi ảnh") +
-    (cmd ? `, lệnh ${cmd.kind} ${cmd.command_id} đang chờ` : "");
-  document.getElementById("image").src = "/api/frames/latest?t=" + Date.now();
-}
-async function capture() {
-  const r = await fetch("/api/sensor/capture", {method: "POST"});
-  const body = await r.json();
-  document.getElementById("capture").textContent =
-    r.ok ? `lệnh ${body.command_id} chờ Sensor lấy` : `không tạo được: ${body.detail}`;
-}
-async function gate(action) {
-  const r = await fetch("/api/gate", {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({action})});
-  const body = await r.json();
-  document.getElementById("result").textContent = `${action}: ${body.status}`;
-  if (body.status === "PENDING") {
-    setTimeout(async () => {
-      const c = await (await fetch("/api/commands/" + body.command_id)).json();
-      document.getElementById("result").textContent = `${action}: ${c.status}`;
-    }, 1000);
-  }
-}
-setInterval(() => refresh().catch(() => {}), 1000);
-refresh().catch(() => {});
-</script>
-</body></html>
-"""
+DASHBOARD = Path(__file__).resolve().parent / "static" / "dashboard.html"
 
 
 class GateRequest(BaseModel):
@@ -181,9 +109,15 @@ def create_app(core, config):
             return JSONResponse({"detail": "Web UI chỉ mở cho máy chạy Gateway"}, status_code=403)
         return await call_next(request)
 
+    page = DASHBOARD.read_text(encoding="utf-8")
+
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return PAGE
+        return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/config")
+    def get_config():
+        return core.settings()
 
     @app.post("/api/frames")
     async def post_frame(request: Request):
@@ -221,6 +155,15 @@ def create_app(core, config):
         path = core.latest_image()
         if path is None:
             raise HTTPException(404, "chưa có ảnh")
+        return FileResponse(path, media_type="image/jpeg")
+
+    @app.get("/api/frames/{node_id}/{boot_id}/{frame_seq}.jpg")
+    def frame_image(node_id: int, boot_id: int, frame_seq: int):
+        if not all(0 <= value <= MAX_U32 for value in (node_id, boot_id, frame_seq)):
+            raise HTTPException(400, "frame_id phải là số nguyên 32 bit không âm")
+        path = core.frame_image(FrameId(node_id, boot_id, frame_seq))
+        if path is None:
+            raise HTTPException(404, "không còn ảnh của khung này")
         return FileResponse(path, media_type="image/jpeg")
 
     @app.get("/api/status")

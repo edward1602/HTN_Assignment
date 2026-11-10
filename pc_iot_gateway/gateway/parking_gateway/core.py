@@ -7,7 +7,7 @@ from collections import Counter, deque
 from dataclasses import dataclass
 from pathlib import Path
 
-from .alarm import AlarmEngine, occupancy_percent
+from .alarm import HIGH_PCT, LOW_PCT, REQUIRED_OBSERVATIONS, AlarmEngine, occupancy_percent
 from .commands import CommandManager
 from .device import BootSessions, DeviceCommands, occupancy_slots
 from .matcher import Arrival, FrameMatcher
@@ -83,6 +83,7 @@ class GatewayCore:
         self._last_plate_slot = None
         self._plate_service_ok = None
         self._published_quality = None
+        self._started = clock()
         self._stop = threading.Event()
         self._threads = []
         uart.on_message = self.on_uart_message
@@ -209,6 +210,32 @@ class GatewayCore:
 
     def history(self, limit):
         return self._storage.history(limit)
+
+    def frame_image(self, frame_id):
+        path = Path(self._storage.image_path(frame_id))
+        return path if path.exists() else None
+
+    def settings(self):
+        """Cấu hình không bí mật cho Web UI: ROI, ngưỡng cảnh báo, chu kỳ và các dịch vụ."""
+        cfg = self._config
+        return {
+            "node_id": cfg.node_id,
+            "period_s": cfg.period_s,
+            "stale_s": cfg.stale_s,
+            "match_ttl_s": cfg.match_ttl_s,
+            "command_ttl_ms": cfg.command_ttl_ms,
+            "device_command_ttl_s": cfg.device_command_ttl_s,
+            "occupancy_from_http": cfg.occupancy_from_http,
+            "uart_port": cfg.uart_port,
+            "plate_service_url": cfg.plate_service_url,
+            "coreiot_host": cfg.coreiot_host,
+            "coreiot_enabled": self._coreiot.enabled,
+            "device_token_set": bool(cfg.device_token),
+            "tls": cfg.tls_cert is not None,
+            "slots": list(SLOT_NAMES),
+            "rois": {slot: dict(zip(("x0", "y0", "x1", "y1"), box)) for slot, box in self._rois.items()},
+            "alarm": {"high_pct": HIGH_PCT, "low_pct": LOW_PCT, "required_observations": REQUIRED_OBSERVATIONS},
+        }
 
     def latest_image(self):
         with self._lock:
@@ -400,5 +427,7 @@ class GatewayCore:
                     "coreiot_enabled": self._coreiot.enabled,
                     "plate_service": self._plate_service_ok,
                 },
+                "uptime_s": round(self._clock() - self._started, 1),
+                "period_s": self._alarm.period_s,
                 "stats": {**self._stats, "ocr_dropped": self._ocr.dropped, "pending_frames": self._matcher.pending},
             }

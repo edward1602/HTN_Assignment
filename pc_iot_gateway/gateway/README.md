@@ -29,7 +29,9 @@ Mở ba terminal trong thư mục `gateway`:
 .\.venv\Scripts\python.exe -m parking_gateway
 ```
 
-Mở `http://127.0.0.1:8000`. Tham số của `fake_hardware`: `--period`, `--pattern` (F/O/U cho từng ô), `--drop-image 8,12`, `--drop-status 9`, `--cycles`, `--token` (mặc định lấy `DEVICE_TOKEN`), `--device-id`. Mặc định `fake_hardware` gửi trạng thái qua UART kèm `X-Boot-Id`, nên cần `OCCUPANCY_FROM_HTTP=0`; thêm `--http-occupancy` để gửi giống hẳn Sensor thật (trạng thái trong `X-Occupancy`, không `X-Boot-Id`). `fake_plate_service --fail` luôn trả 503 để thử `OCR_UNAVAILABLE`.
+Mở `http://127.0.0.1:8000` để xem dashboard (`parking_gateway/static/dashboard.html`, chỉ mở cho chính máy chạy Gateway). Dashboard gồm: KPI tổng quan (chỗ trống, % lấp đầy với ngưỡng 80/70, cảnh báo `parking_full`, barrier, chất lượng dữ liệu, biển số gần nhất); ảnh Sensor có vẽ ROI và biển số từng ô; biểu đồ lấp đầy theo khung kèm dải chất lượng ghép; điều khiển cổng với vòng đời lệnh; kết nối Sensor/UART/AI/CoreIOT; bộ đếm luồng dữ liệu; danh sách "Cần xử lý" kèm hướng khắc phục; nhật ký khung/biển số/lệnh/cảnh báo có lọc và xem lại ảnh từng khung. Giá trị bị làm mờ khi dữ liệu cũ (`STALE`/`NO_DATA`). API phụ: `GET /api/config` (ROI, ngưỡng, cấu hình không bí mật) và `GET /api/frames/{node}/{boot}/{seq}.jpg`.
+
+Tham số của `fake_hardware`: `--period`, `--pattern` (F/O/U cho từng ô), `--drop-image 8,12`, `--drop-status 9`, `--cycles`, `--token` (mặc định lấy `DEVICE_TOKEN`), `--device-id`. Mặc định `fake_hardware` gửi trạng thái qua UART kèm `X-Boot-Id`, nên cần `OCCUPANCY_FROM_HTTP=0`; thêm `--http-occupancy` để gửi giống hẳn Sensor thật (trạng thái trong `X-Occupancy`, không `X-Boot-Id`). `fake_plate_service --fail` luôn trả 503 để thử `OCR_UNAVAILABLE`.
 
 ## Kiểm thử
 

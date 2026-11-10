@@ -34,6 +34,10 @@ bool pre_command(const JsonDocument& d, Command* out) {
   return out->id[0] != 0 && out->action != ACT_INVALID;
 }
 
+static uint8_t slotIndex(const char* s) {                 // "P1".."P3" -> 1..3, con lai 0
+  return (s && s[0] == 'P' && s[1] >= '1' && s[1] <= '3' && s[2] == 0) ? (uint8_t)(s[1] - '0') : 0;
+}
+
 bool pre_plate(const JsonDocument& d, PlateInfo* out) {
   memset(out, 0, sizeof(*out));
   strlcpy(out->text, d["plate"] | "", sizeof(out->text));
@@ -41,7 +45,8 @@ bool pre_plate(const JsonDocument& d, PlateInfo* out) {
   out->conf = c < 0 ? 0 : (c > 1 ? 1 : c);
   out->readable = d["readable"] | (out->text[0] != 0);
   JsonObjectConst f = d["frame_id"];
-  out->fid = {(uint8_t)(f["node"] | 0), (uint32_t)(f["boot"] | 0), (uint32_t)(f["seq"] | 0)};
+  out->fid = {(uint8_t)(f["node_id"] | 0), (uint32_t)(f["boot_id"] | 0), (uint32_t)(f["frame_seq"] | 0)};
+  out->slot = slotIndex(d["slot"] | "");
   out->rxMs = millis();
   out->valid = true;
   return true;

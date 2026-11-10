@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Parking Gateway</title>
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121821;--panel-2:#18202b;--line:#243041;--line-2:#2e3b4f;
+  --text:#e6edf5;--muted:#8a99ad;--dim:#5b6b80;--accent:#4cc2ff;
+  --ok:#2fbf71;--warn:#f2a93b;--crit:#ef4b4b;--free:#2fbf71;--occ:#4c8dff;--unk:#6b7788;
+  --ok-bg:rgba(47,191,113,.12);--warn-bg:rgba(242,169,59,.13);--crit-bg:rgba(239,75,75,.14);
+  --occ-bg:rgba(76,141,255,.14);--unk-bg:rgba(107,119,136,.16);
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25);
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef1f5;--panel:#ffffff;--panel-2:#f5f7fa;--line:#d8dee8;--line-2:#c6cfdc;
+  --text:#0f1723;--muted:#566377;--dim:#8592a6;--accent:#0a7cc2;
+  --ok:#14894c;--warn:#b86e00;--crit:#cc2b2b;--free:#14894c;--occ:#2563eb;--unk:#7a8596;
+  --ok-bg:rgba(20,137,76,.10);--warn-bg:rgba(184,110,0,.11);--crit-bg:rgba(204,43,43,.10);
+  --occ-bg:rgba(37,99,235,.10);--unk-bg:rgba(122,133,150,.13);
+  --shadow:0 1px 2px rgba(16,24,40,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand b{font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+.health{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-2);
+  font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+.health .dot{width:9px;height:9px;border-radius:50%;background:var(--unk)}
+.health.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--ok-bg);color:var(--ok)}
+.health.ok .dot{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.health.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-bg);color:var(--warn)}
+.health.warn .dot{background:var(--warn)}
+.health.crit{border-color:color-mix(in srgb,var(--crit) 50%,transparent);background:var(--crit-bg);color:var(--crit)}
+.health.crit .dot{background:var(--crit);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.spacer{flex:1}
+.meta{display:flex;gap:18px;color:var(--muted);font-size:12px;white-space:nowrap}
+.meta span b{color:var(--text);font-weight:600}
+.iconbtn{border:1px solid var(--line-2);background:var(--panel-2);border-radius:8px;padding:6px 9px;cursor:pointer;line-height:0}
+.iconbtn:hover{border-color:var(--accent)}
+
+/* ---------- Banner ---------- */
+.banner{display:none;align-items:center;gap:12px;margin:14px 20px 0;padding:10px 14px;border-radius:10px;border:1px solid;font-weight:600;flex-wrap:wrap}
+.banner.show{display:flex}
+.banner.crit{background:var(--crit-bg);border-color:color-mix(in srgb,var(--crit) 55%,transparent);color:var(--crit)}
+.banner.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 55%,transparent);color:var(--warn)}
+.banner small{font-weight:400;color:var(--muted)}
+
+/* ---------- Layout ---------- */
+main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;max-width:1680px;margin:0 auto}
+.section-title{grid-column:1/-1;margin:8px 0 -4px;font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.2px}
+.card-h .sub{color:var(--muted);font-size:12px}
+.card-b{padding:14px;flex:1;min-width:0}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+
+/* ---------- KPI ---------- */
+.kpi{padding:12px 14px 13px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-2)}
+.kpi.ok::before{background:var(--ok)}.kpi.warn::before{background:var(--warn)}.kpi.crit::before{background:var(--crit)}.kpi.info::before{background:var(--accent)}
+.kpi .label{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .value{font:650 28px/1.15 var(--mono);margin-top:6px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .value small{font-size:15px;color:var(--muted);font-weight:500;margin-left:2px}
+.kpi .foot{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.crit .value{color:var(--crit)}.kpi.warn .value{color:var(--warn)}
+/* Dữ liệu cũ: giữ giá trị cuối nhưng làm mờ và gắn nhãn, không để người vận hành tưởng là số liệu sống */
+.data-stale .dq .value,.data-stale #slots,.data-stale #roiLayer{opacity:.45}
+.data-stale .dq .label::after{content:" · dữ liệu cũ";color:var(--warn);text-transform:none;letter-spacing:0}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--line);margin-top:9px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px}
+.meter .tick.hi{background:var(--crit)}.meter .tick.lo{background:var(--warn)}
+
+/* ---------- Badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font:600 11px/18px var(--sans);letter-spacing:.4px;
+  text-transform:uppercase;border:1px solid transparent;white-space:nowrap}
+.b-ok,.b-FREE,.b-COMPLETE,.b-READ,.b-APPLIED,.b-CLEARED{background:var(--ok-bg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.b-OCCUPIED{background:var(--occ-bg);color:var(--occ);border-color:color-mix(in srgb,var(--occ) 35%,transparent)}
+.b-warn,.b-MISSING_IMAGE,.b-MISSING_STATUS,.b-UNREADABLE,.b-TIMEOUT,.b-PENDING{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.b-crit,.b-REJECTED,.b-UART_OFFLINE,.b-OCR_UNAVAILABLE,.b-ACTIVATED{background:var(--crit-bg);color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,transparent)}
+.b-UNKNOWN,.b-NO_PLATE,.b-mute{background:var(--unk-bg);color:var(--muted);border-color:var(--line-2)}
+
+/* ---------- Camera ---------- */
+.cam{position:relative;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,var(--panel-2) 0 10px,var(--panel) 10px 20px);
+  border:1px solid var(--line);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.cam.has{aspect-ratio:auto;display:block}
+.cam img{display:block;width:100%;height:auto}
+.cam .empty{color:var(--muted);text-align:center;padding:20px}
+.roi-layer{position:absolute;inset:0;pointer-events:none}
+.roi{position:absolute;border:2px solid var(--unk);border-radius:4px;background:color-mix(in srgb,var(--unk) 10%,transparent)}
+.roi.FREE{border-color:var(--free);background:color-mix(in srgb,var(--free) 12%,transparent)}
+.roi.OCCUPIED{border-color:var(--occ);background:color-mix(in srgb,var(--occ) 12%,transparent)}
+.roi .tag{position:absolute;left:-2px;top:-2px;padding:2px 7px;border-radius:4px 0 6px 0;font:700 12px/18px var(--mono);color:#fff;background:var(--unk)}
+.roi.FREE .tag{background:var(--free)}.roi.OCCUPIED .tag{background:var(--occ)}
+.roi .ptag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#fff;color:#111;border:2px solid #111;border-radius:4px;
+  font:700 12px/16px var(--mono);padding:1px 6px;white-space:nowrap}
+.hide-roi .roi-layer{display:none}
+.overlay-chip{position:absolute;top:8px;right:8px;display:flex;gap:6px;align-items:center;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.62);
+  color:#fff;font:600 11px/16px var(--mono)}
+.overlay-chip[hidden]{display:none}
+.overlay-chip .live{width:7px;height:7px;border-radius:50%;background:#2fbf71}
+.overlay-chip.stale .live{background:#f2a93b}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--line-2);background:var(--panel-2);padding:7px 13px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;
+  display:inline-flex;align-items:center;gap:7px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04121c}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#03140a}
+.btn.stop{background:transparent;border-color:color-mix(in srgb,var(--crit) 60%,transparent);color:var(--crit)}
+.btn.lg{padding:11px 16px;font-size:14px;justify-content:center;flex:1}
+.check{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;cursor:pointer;margin-left:auto}
+
+/* ---------- Slots ---------- */
+.slots{display:flex;flex-direction:column;gap:10px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;grid-template-columns:54px 1fr auto;gap:6px 12px;align-items:center;
+  background:var(--panel-2);border-left:4px solid var(--unk)}
+.slot.FREE{border-left-color:var(--free)}.slot.OCCUPIED{border-left-color:var(--occ)}
+.slot .name{grid-row:span 3;font:700 22px/1 var(--mono);text-align:center}
+.slot .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.plate{display:inline-block;background:#fff;color:#111;border:2px solid #111;border-radius:5px;padding:1px 8px;font:700 15px/20px var(--mono);letter-spacing:.8px}
+.plate.none{background:transparent;color:var(--dim);border:1px dashed var(--line-2);font-weight:500;font-size:12px}
+.slot .right{grid-row:span 3;text-align:right;font-size:12px;color:var(--muted)}
+.bar{height:5px;width:90px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+/* ---------- Chart ---------- */
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;cursor:crosshair}
+.chart-wrap text{font:11px var(--mono);fill:var(--dim)}
+.tooltip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;font-size:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);display:none;white-space:nowrap;z-index:5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--panel-2);color:var(--text);font-weight:600}
+
+/* ---------- Gate ---------- */
+.gate-vis{display:flex;align-items:center;gap:16px}
+.gate-vis svg{flex:none}
+.gate-state{font:700 26px/1.1 var(--mono)}
+.gate-actions{display:flex;gap:10px;margin:14px 0 10px}
+.timeline{display:flex;align-items:center;margin-top:6px;font-size:11px;color:var(--muted)}
+.timeline .st{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;text-align:center}
+.timeline .st i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line-2);background:var(--panel)}
+.timeline .st.done i{background:var(--ok);border-color:var(--ok)}
+.timeline .st.busy i{background:var(--warn);border-color:var(--warn);animation:blink 1s steps(2) infinite}
+.timeline .st.fail i{background:var(--crit);border-color:var(--crit)}
+.timeline .ln{flex:1;height:2px;background:var(--line-2);margin-top:-16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-family:var(--mono)}
+
+/* ---------- Health ---------- */
+.links{list-style:none;margin:0;padding:0}
+.links li{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.links li:last-child{border-bottom:0}
+.links .d{width:10px;height:10px;border-radius:50%;background:var(--unk)}
+.links .d.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}.links .d.warn{background:var(--warn)}.links .d.crit{background:var(--crit)}
+.links .t{font-weight:600}
+.links .x{grid-column:2/-1;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.counters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.counter{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.counter .n{font:650 18px/1.2 var(--mono)}
+.counter .l{font-size:11px;color:var(--muted)}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:6px 0 4px}
+.stack i{display:block;height:100%}
+.mini-h{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;font-weight:600;margin:14px 0 2px;display:flex;justify-content:space-between;gap:8px}
+.attn{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.attn li{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:8px 10px;background:var(--panel-2)}
+.attn li.crit{border-left-color:var(--crit)}.attn li.ok{border-left-color:var(--ok)}.attn li.info{border-left-color:var(--accent)}
+.attn b{display:block;font-size:13px}
+.attn span{font-size:12px;color:var(--muted)}
+
+/* ---------- Tables ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 10px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:11px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.tabs .count{font:600 11px var(--mono);color:var(--dim);margin-left:6px}
+.filters{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters input,.filters select{background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;font-size:13px}
+.filters input{min-width:220px;flex:0 1 320px}
+.tbl-wrap{max-height:420px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
+  font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
+td{padding:8px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tbody tr:hover{background:var(--panel-2)}
+.link{color:var(--accent);background:none;border:0;cursor:pointer;padding:0;font-weight:600}
+.empty-row td{color:var(--dim);text-align:center;padding:26px}
+
+/* ---------- Footer / modal / toast ---------- */
+footer{max-width:1680px;margin:0 auto;padding:0 20px 24px;color:var(--dim);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer b{color:var(--muted);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line-2);border-radius:12px;max-width:900px;width:100%;max-height:92vh;overflow:auto}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--panel);border:1px solid var(--line-2);border-left:4px solid var(--accent);border-radius:8px;padding:9px 13px;min-width:240px;max-width:calc(100vw - 32px);
+  box-shadow:0 10px 24px rgba(0,0,0,.35);font-size:13px;animation:in .2s ease-out}
+.toast.ok{border-left-color:var(--ok)}.toast.warn{border-left-color:var(--warn)}.toast.crit{border-left-color:var(--crit)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.s4{grid-column:span 6}.s5,.s7,.s8,.wide-md{grid-column:1/-1}
+  .gate-body{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}}
+@media (max-width:760px){
+  main{padding:12px 16px 24px;gap:12px}.topbar{padding:10px 16px;flex-wrap:wrap}.meta{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.s4{grid-column:1/-1}.banner{margin:12px 16px 0}
+  .counters{grid-template-columns:repeat(2,1fr)}.gate-body{display:block}.filters input{min-width:0;flex:1 1 100%}footer{padding:0 16px 20px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="var(--accent)"/>
+      <path d="M11 24V8h6.2a5 5 0 0 1 0 10H11" fill="none" stroke="#04121c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>Smart Parking · Gateway</b><small id="subtitle">PC IoT Gateway · đang kết nối…</small></div>
+  </div>
+  <div class="health" id="health" role="status" aria-live="polite"><span class="dot"></span><span id="healthText">Đang tải</span></div>
+  <div class="spacer"></div>
+  <div class="meta">
+    <span>Cập nhật <b id="lastUpdate" class="mono">—</b> trước</span>
+    <span>Hoạt động <b id="uptime" class="mono">—</b></span>
+    <span><b id="clock" class="mono">—</b></span>
+  </div>
+  <button class="iconbtn" id="themeBtn" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="banner" id="banner" role="alert"><span id="bannerText"></span><small id="bannerSub"></small></div>
+
+<main>
+  <div class="section-title">Tổng quan</div>
+  <div class="kpis">
+    <div class="card kpi dq" id="kFree"><div class="label">Chỗ trống</div><div class="value" id="vFree">—</div><div class="foot" id="fFree">—</div></div>
+    <div class="card kpi dq" id="kOcc"><div class="label">Tỷ lệ lấp đầy</div><div class="value" id="vOcc">—</div>
+      <div class="meter" title="Vạch đỏ: ngưỡng bật cảnh báo · vạch cam: ngưỡng tắt"><i id="mOcc" style="width:0"></i><span class="tick lo" id="tLo"></span><span class="tick hi" id="tHi"></span></div></div>
+    <div class="card kpi" id="kAlarm"><div class="label">Cảnh báo bãi đầy</div><div class="value" id="vAlarm">—</div><div class="foot" id="fAlarm">—</div></div>
+    <div class="card kpi" id="kGate"><div class="label">Barrier cổng</div><div class="value" id="vGate">—</div><div class="foot" id="fGate">—</div></div>
+    <div class="card kpi" id="kData"><div class="label">Chất lượng dữ liệu</div><div class="value" id="vData">—</div><div class="foot" id="fData">—</div></div>
+    <div class="card kpi info" id="kPlate"><div class="label">Biển số gần nhất</div><div class="value" id="vPlate">—</div><div class="foot" id="fPlate">—</div></div>
+  </div>
+
+  <div class="section-title">Hiện trường</div>
+  <section class="card s7" aria-labelledby="camTitle">
+    <div class="card-h"><h3 id="camTitle">Camera Sensor &amp; vùng ROI</h3><span class="sub" id="camSub">—</span></div>
+    <div class="card-b">
+      <div class="cam" id="cam">
+        <div class="empty" id="camEmpty">Chưa có ảnh từ Sensor.<br><span class="dim">Ảnh xuất hiện khi Sensor gửi khung đầu tiên tới POST /api/frames.</span></div>
+        <img id="camImg" alt="Ảnh gần nhất từ Sensor" hidden>
+        <div class="roi-layer" id="roiLayer"></div>
+        <div class="overlay-chip" id="camChip" hidden><span class="live"></span><span id="camChipText"></span></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnCapture" title="Yêu cầu Sensor chụp ngay ở lần hỏi lệnh kế tiếp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Chụp ngay</button>
+        <button class="btn" id="btnReset" title="Sensor đặt lại số khung; ảnh kế tiếp mở phiên mới">Reset số khung</button>
+        <span class="muted" id="devCmd" style="font-size:12px"></span>
+        <label class="check"><input type="checkbox" id="roiToggle" checked> Hiện ROI</label>
+      </div>
+    </div>
+  </section>
+  <section class="card s5" aria-labelledby="slotTitle">
+    <div class="card-h"><h3 id="slotTitle">Trạng thái ô đỗ</h3><span class="sub" id="slotSub">—</span></div>
+    <div class="card-b"><div class="slots" id="slots"></div></div>
+  </section>
+
+  <div class="section-title">Xu hướng &amp; điều khiển</div>
+  <section class="card s8">
+    <div class="card-h"><h3>Tỷ lệ lấp đầy theo khung</h3><span class="sub">bấm vào biểu đồ để xem ảnh khung</span>
+      <div class="seg" id="winSeg" role="group" aria-label="Số khung hiển thị">
+        <button data-n="30">30</button><button data-n="60" class="on">60</button><button data-n="120">120</button><button data-n="300">300</button></div>
+    </div>
+    <div class="card-b">
+      <div class="chart-wrap" id="chartWrap"><svg id="chart" height="240" role="img" aria-label="Biểu đồ tỷ lệ lấp đầy theo khung"></svg><div class="tooltip" id="tip"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Lấp đầy (%)</span>
+        <span><i style="background:var(--crit)"></i>Ngưỡng bật &gt; <span id="lgHi">80</span>%</span>
+        <span><i style="background:var(--warn)"></i>Ngưỡng tắt &lt; <span id="lgLo">70</span>%</span>
+        <span><i style="background:var(--ok);opacity:.7"></i>Khung ghép đủ</span>
+        <span><i style="background:var(--warn)"></i>Thiếu ảnh / trạng thái</span>
+      </div>
+    </div>
+  </section>
+  <section class="card s4 wide-md">
+    <div class="card-h"><h3>Điều khiển barrier</h3><span class="sub">UART → YoloUNO</span></div>
+    <div class="card-b gate-body"><div>
+      <div class="gate-vis">
+        <svg width="120" height="110" viewBox="0 0 120 110" aria-hidden="true">
+          <rect x="20" y="88" width="20" height="20" rx="3" fill="var(--line-2)"/>
+          <g id="arm" transform="rotate(0 30 95)"><rect x="26" y="90" width="88" height="10" rx="4" fill="var(--panel-2)" stroke="var(--muted)" stroke-width="1.5"/>
+            <rect x="44" y="90" width="12" height="10" fill="var(--crit)" opacity=".85"/><rect x="68" y="90" width="12" height="10" fill="var(--crit)" opacity=".85"/><rect x="92" y="90" width="12" height="10" fill="var(--crit)" opacity=".85"/></g>
+          <circle cx="30" cy="95" r="5" fill="var(--muted)"/>
+        </svg>
+        <div><div class="dim" style="font-size:11px;letter-spacing:.8px;text-transform:uppercase">Trạng thái</div>
+          <div class="gate-state" id="gateState">—</div><div class="muted" style="font-size:12px" id="gateSrc">—</div></div>
+      </div>
+      <div class="gate-actions">
+        <button class="btn go lg" id="btnOpen">Mở cổng</button>
+        <button class="btn stop lg" id="btnClose">Đóng cổng</button>
+      </div></div><div>
+      <div class="mini-h"><span>Lệnh gần nhất</span><span class="mono" id="cmdId">—</span></div>
+      <div class="timeline">
+        <div class="st" id="tl1"><i></i>Tạo</div><div class="ln"></div>
+        <div class="st" id="tl2"><i></i>Gửi UART</div><div class="ln"></div>
+        <div class="st" id="tl3"><i></i><span id="tl3t">Kết quả</span></div>
+      </div>
+      <dl class="kv" style="margin-top:12px">
+        <dt>Thời gian phản hồi</dt><dd id="cmdLat">—</dd>
+        <dt>Hạn lệnh (TTL)</dt><dd id="cmdTtl">—</dd>
+      </dl>
+    </div></div>
+  </section>
+
+  <div class="section-title">Sức khỏe hệ thống</div>
+  <section class="card s4">
+    <div class="card-h"><h3>Kết nối</h3><span class="sub">các thành phần của đồ án</span></div>
+    <div class="card-b"><ul class="links" id="links"></ul></div>
+  </section>
+  <section class="card s4">
+    <div class="card-h"><h3>Luồng dữ liệu</h3><span class="sub" id="flowSub">—</span></div>
+    <div class="card-b">
+      <div class="counters" id="counters"></div>
+      <div class="mini-h"><span>Ghép khung (ảnh + trạng thái)</span><span class="mono" id="qPct">—</span></div>
+      <div class="stack" id="qStack"></div><div class="legend" id="qLegend" style="margin-top:0"></div>
+      <div class="mini-h"><span>Đọc biển số (AI)</span><span class="mono" id="pPct">—</span></div>
+      <div class="stack" id="pStack"></div><div class="legend" id="pLegend" style="margin-top:0"></div>
+    </div>
+  </section>
+  <section class="card s4 wide-md">
+    <div class="card-h"><h3>Cần xử lý</h3><span class="sub" id="attnSub">—</span></div>
+    <div class="card-b"><ul class="attn" id="attn"></ul></div>
+  </section>
+
+  <div class="section-title">Nhật ký</div>
+  <section class="card s12">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="frames" class="on">Khung hình<span class="count" id="cFrames"></span></button>
+      <button role="tab" data-tab="plates">Biển số<span class="count" id="cPlates"></span></button>
+      <button role="tab" data-tab="commands">Lệnh cổng<span class="count" id="cCommands"></span></button>
+      <button role="tab" data-tab="alarms">Sự kiện cảnh báo<span class="count" id="cAlarms"></span></button>
+    </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Lọc theo biển số, khung, trạng thái…" aria-label="Lọc nhật ký">
+      <select id="slotFilter" aria-label="Lọc theo ô"><option value="">Mọi ô</option><option>P1</option><option>P2</option><option>P3</option></select>
+      <span class="muted" style="font-size:12px;margin-left:auto" id="histInfo">Lấy <span id="histN">60</span> bản ghi mới nhất · làm mới 3 s</span>
+    </div>
+    <div class="tbl-wrap" id="tblWrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <div class="card-h"><h3 id="mTitle">Khung</h3><span class="sub" id="mSub"></span><span class="spacer"></span>
+      <button class="iconbtn" id="mClose" aria-label="Đóng">✕</button></div>
+    <div class="card-b"><div class="cam has" id="mCam"><img id="mImg" alt="Ảnh khung đã lưu"><div class="roi-layer" id="mRoi"></div></div>
+      <p class="muted" id="mNote" style="font-size:12px;margin:10px 0 0"></p></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const SLOTS = ["P1", "P2", "P3"];
+const $ = (id) => document.getElementById(id);
+const VI = {FREE: "Trống", OCCUPIED: "Có xe", UNKNOWN: "Chưa rõ", OPEN: "MỞ", CLOSED: "ĐÓNG", CLOSE: "ĐÓNG",
+  OK: "OK", STALE: "CŨ", NO_DATA: "CHƯA CÓ", READ: "Đọc được", UNREADABLE: "Không đọc được", NO_PLATE: "Không thấy biển",
+  OCR_UNAVAILABLE: "Dịch vụ AI lỗi", COMPLETE: "Đủ", MISSING_IMAGE: "Thiếu ảnh", MISSING_STATUS: "Thiếu trạng thái",
+  APPLIED: "Đã thực hiện", REJECTED: "Bị từ chối", TIMEOUT: "Hết hạn", UART_OFFLINE: "UART mất", PENDING: "Đang chờ",
+  ACTIVATED: "Bật", CLEARED: "Tắt", web: "Web UI", coreiot: "CoreIOT"};
+const vi = (k) => (k in VI ? VI[k] : k);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const badge = (v, label) => `<span class="badge b-${esc(v)}">${esc(label ?? vi(v))}</span>`;
+const pad = (n) => String(n).padStart(2, "0");
+const hms = (t) => { if (!t) return "—"; const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const fid = (f) => (f ? `${f.node_id}·${f.boot_id}·${f.frame_seq}` : "—");
+const fmtAge = (s) => {
+  if (s === null || s === undefined) return "—";
+  if (s < 60) return `${s.toFixed(1)} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} ph ${Math.round(s % 60)} s`;
+  return `${Math.floor(m / 60)} h ${m % 60} ph`;
+};
+const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
+const ALARM_DEFAULT = {high_pct: 80, low_pct: 70, required_observations: 2};
+
+const state = {config: null, status: null, history: null, apiOk: null, lastOk: 0, imgKey: null, win: 60,
+  tab: "frames", accepted: [], cmd: null, cmdPoll: null, tablePaused: false};
+
+function theme(next) {
+  try { if (next) localStorage.setItem("gw-theme", next); else next = localStorage.getItem("gw-theme"); } catch (e) {}
+  document.documentElement.dataset.theme = next || "dark";
+}
+theme();
+$("themeBtn").onclick = () => { theme(document.documentElement.dataset.theme === "light" ? "dark" : "light"); renderChart(); };
+
+function toast(msg, kind = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let body = null;
+  try { body = await r.json(); } catch (e) {}
+  return {ok: r.ok, code: r.status, body};
+}
+
+/* ---------- Derived health ---------- */
+function sensorState(s) {
+  const last = s.sensor.last;
+  if (!last) return {level: "crit", label: "Chưa gửi ảnh"};
+  const period = s.period_s || state.config?.period_s || 5;
+  const stale = state.config?.stale_s || 30;
+  if (last.age_s <= Math.max(2.5 * period, period + 3)) return {level: "ok", label: "Đang gửi ảnh"};
+  if (last.age_s <= stale) return {level: "warn", label: "Gửi chậm"};
+  return {level: "crit", label: "Mất tín hiệu"};
+}
+
+function attention(s) {
+  const items = [];
+  const c = s.connections, cfg = state.config || {};
+  const sen = sensorState(s);
+  if (!s.sensor.last) items.push(["crit", "Sensor chưa kết nối", "Chưa nhận ảnh nào tại POST /api/frames. Kiểm tra nguồn, Wi-Fi, URL Gateway và DEVICE_TOKEN."]);
+  else if (sen.level !== "ok") items.push([sen.level, `Sensor ${sen.label.toLowerCase()} (${fmtAge(s.sensor.last.age_s)})`, "Kiểm tra ESP32-S3: nguồn, Wi-Fi, chứng chỉ HTTPS, DEVICE_TOKEN."]);
+  if (s.data_quality === "NO_DATA") items.push(["crit", "Chưa có dữ liệu trạng thái ô", cfg.occupancy_from_http
+    ? "Sensor chưa gửi X-Occupancy hợp lệ." : "YoloUNO chưa gửi bản tin slots qua UART."]);
+  if (s.data_quality === "STALE") items.push(["crit", `Dữ liệu trạng thái ô cũ ${fmtAge(s.data_age_s)}`, `Quá ngưỡng ${cfg.stale_s ?? 30} s, cảnh báo bãi đầy tạm dừng.`]);
+  if (s.data_quality === "UNKNOWN") items.push(["warn", "Có ô chưa xác định trạng thái", "Kiểm tra ánh sáng, góc camera hoặc mô hình TinyML."]);
+  if (!c.uart) items.push(["warn", "UART tới YoloUNO bị mất", `Không điều khiển được barrier. Kiểm tra cáp và UART_PORT=${cfg.uart_port ?? "?"}.`]);
+  if (c.plate_service === false) items.push(["warn", "Dịch vụ đọc biển số lỗi", `Không gọi được ${cfg.plate_service_url ?? "dịch vụ AI"}. Chạy ai_service/run_plate_service.ps1.`]);
+  if (c.coreiot_enabled && !c.coreiot) items.push(["warn", "Mất kết nối CoreIOT", `MQTT tới ${cfg.coreiot_host ?? "CoreIOT"} chưa thông. Kiểm tra mạng và COREIOT_TOKEN.`]);
+  if ((s.stats.ocr_dropped || 0) > 0) items.push(["warn", `OCR đã bỏ ${s.stats.ocr_dropped} khung`, "Hàng đợi đầy: dịch vụ AI chậm hơn chu kỳ chụp. Tăng chu kỳ hoặc giảm ROI_SCALE."]);
+  if (!c.coreiot_enabled) items.push(["info", "CoreIOT chưa bật", "Điền COREIOT_TOKEN trong .env để đẩy telemetry và nhận RPC setGate."]);
+  return items;
+}
+
+function overall(s) {
+  if (state.apiOk === false) return ["crit", "Mất kết nối Gateway"];
+  const items = attention(s);
+  if (items.some((i) => i[0] === "crit")) return ["crit", "Sự cố"];
+  if (items.some((i) => i[0] === "warn")) return ["warn", "Suy giảm"];
+  return ["ok", "Bình thường"];
+}
+
+/* ---------- Render: KPIs ---------- */
+function setKpi(id, level) {
+  const el = $(id);
+  el.classList.remove("ok", "warn", "crit", "info");
+  if (level) el.classList.add(level);
+}
+
+function renderKpis(s) {
+  const sum = s.summary, al = state.config?.alarm || ALARM_DEFAULT;
+  $("vFree").innerHTML = `${sum.free}<small>/ ${SLOTS.length}</small>`;
+  $("fFree").textContent = `${sum.occupied} có xe · ${sum.unknown} chưa rõ`;
+  setKpi("kFree", sum.unknown ? "warn" : sum.free === 0 ? "crit" : "ok");
+  $("vOcc").innerHTML = `${sum.occupancy_pct.toFixed(1)}<small>%</small>`;
+  $("mOcc").style.width = sum.occupancy_pct + "%";
+  $("mOcc").style.background = sum.occupancy_pct > al.high_pct ? "var(--crit)" : sum.occupancy_pct >= al.low_pct ? "var(--warn)" : "var(--accent)";
+  $("tHi").style.left = al.high_pct + "%"; $("tLo").style.left = al.low_pct + "%";
+  setKpi("kOcc", "info");
+  const a = s.alarm;
+  $("vAlarm").textContent = a.active ? "BÃI ĐẦY" : "Không";
+  $("fAlarm").textContent = a.data_valid ? `xác nhận ${Math.min(a.streak, al.required_observations)}/${al.required_observations} khung · bật ${a.activations} · tắt ${a.clears}` : "tạm dừng: dữ liệu không hợp lệ";
+  setKpi("kAlarm", a.active ? "crit" : a.data_valid ? "ok" : "warn");
+  $("vGate").textContent = s.gate === "UNKNOWN" ? "CHƯA RÕ" : vi(s.gate);
+  $("fGate").textContent = s.connections.uart ? "UART sẵn sàng" : "UART mất — không điều khiển được";
+  setKpi("kGate", !s.connections.uart ? "warn" : s.gate === "UNKNOWN" ? "" : "ok");
+  $("vData").textContent = vi(s.data_quality);
+  $("fData").textContent = s.frame_id ? `khung #${s.frame_id.frame_seq} · tuổi ${fmtAge(s.data_age_s)}` : "chưa nhận khung nào";
+  setKpi("kData", s.data_quality === "OK" ? "ok" : s.data_quality === "UNKNOWN" ? "warn" : "crit");
+  const latest = SLOTS.map((k) => ({slot: k, ...s.plates[k]})).filter((p) => p.plate).sort((x, y) => x.age_s - y.age_s)[0];
+  $("vPlate").textContent = latest ? latest.plate : "—";
+  $("fPlate").textContent = latest ? `ô ${latest.slot} · ${fmtAge(latest.age_s)} trước · OCR ${latest.conf != null ? (latest.conf * 100).toFixed(0) + "%" : "—"}` : "chưa đọc được biển nào";
+}
+
+/* ---------- Render: camera & slots ---------- */
+function roiHtml(slots, plates) {
+  const rois = state.config?.rois || {};
+  return SLOTS.filter((k) => rois[k]).map((k) => {
+    const r = rois[k], st = slots?.[k]?.state || "UNKNOWN", p = plates?.[k];
+    const plate = p && p.plate && p.status === "READ" ? `<span class="ptag">${esc(p.plate)}</span>` : "";
+    return `<div class="roi ${esc(st)}" style="left:${r.x0 * 100}%;top:${r.y0 * 100}%;width:${(r.x1 - r.x0) * 100}%;height:${(r.y1 - r.y0) * 100}%">
+      <span class="tag">${k} · ${esc(vi(st))}</span>${plate}</div>`;
+  }).join("");
+}
+
+function renderCamera(s) {
+  const last = s.sensor.last;
+  $("roiLayer").innerHTML = $("cam").classList.contains("has") ? roiHtml(s.slots, s.plates) : "";
+  const cmd = s.sensor.command;
+  $("devCmd").textContent = cmd ? `Lệnh ${cmd.kind === "reset" ? "reset" : "chụp"} #${cmd.command_id} chờ Sensor lấy (${fmtAge(cmd.age_s)})` : "";
+  $("btnCapture").disabled = $("btnReset").disabled = !!cmd;
+  if (!last) {
+    $("camSub").textContent = "chưa có Sensor";
+    $("camChip").hidden = true;
+    return;
+  }
+  const key = fid(last.frame_id);
+  $("camSub").textContent = `${last.device_id} · X-Occupancy ${last.occupancy || "—"} · ${last.result}`;
+  $("camChip").hidden = false;
+  $("camChip").classList.toggle("stale", sensorState(s).level !== "ok");
+  $("camChipText").textContent = `khung ${key} · ${fmtAge(last.age_s)}`;
+  if (key !== state.imgKey) {
+    state.imgKey = key;
+    const img = new Image();
+    img.onload = () => {
+      $("camImg").src = img.src;
+      $("camImg").hidden = false;
+      $("camEmpty").hidden = true;
+      $("cam").classList.add("has");
+      $("roiLayer").innerHTML = roiHtml(s.slots, s.plates);
+    };
+    img.src = "/api/frames/latest?t=" + Date.now();
+  }
+}
+
+function renderSlots(s) {
+  $("slotSub").textContent = s.frame_id ? `khung ${fid(s.frame_id)}` : "chưa có khung";
+  $("slots").innerHTML = SLOTS.map((k) => {
+    const sl = s.slots[k], p = s.plates[k];
+    const conf = sl.conf || 0;
+    // tracker giữ biển READ gần nhất; chỉ coi là biển hiện tại khi kết quả OCR mới nhất cũng là READ
+    const plate = p.plate && p.status === "READ" ? `<span class="plate">${esc(p.plate)}</span>`
+      : `<span class="plate none">không có biển</span>${p.plate ? `<span class="dim">lần cuối ${esc(p.plate)}</span>` : ""}`;
+    return `<div class="slot ${esc(sl.state)}">
+      <div class="name">${k}</div>
+      <div class="row">${badge(sl.state)}<span>tin cậy</span><span class="bar"><i style="width:${conf * 100}%"></i></span><span class="mono">${(conf * 100).toFixed(0)}%</span></div>
+      <div class="right">${p.age_s != null ? fmtAge(p.age_s) + " trước" : ""}<br>${p.frame_id ? "khung #" + p.frame_id.frame_seq : ""}</div>
+      <div class="row">${plate}</div>
+      <div class="row">${p.status ? badge(p.status) : '<span class="dim">chưa chạy OCR</span>'}${p.conf != null && p.status === "READ" ? `<span class="mono">OCR ${(p.conf * 100).toFixed(0)}%</span>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- Render: gate ---------- */
+function renderGate(s) {
+  const g = s.gate;
+  $("gateState").textContent = g === "UNKNOWN" ? "CHƯA RÕ" : vi(g);
+  $("gateState").style.color = g === "OPEN" ? "var(--ok)" : g === "CLOSED" ? "var(--text)" : "var(--muted)";
+  $("arm").setAttribute("transform", g === "OPEN" ? "rotate(-78 30 95)" : "rotate(0 30 95)");
+  $("arm").style.opacity = g === "UNKNOWN" ? ".45" : "1";
+  $("gateSrc").textContent = s.connections.uart ? "theo io_state / command_result" : "UART mất kết nối";
+  const busy = state.cmd && state.cmd.status === "PENDING";
+  $("btnOpen").disabled = $("btnClose").disabled = !s.connections.uart || busy;
+  $("cmdTtl").textContent = state.config ? `${state.config.command_ttl_ms} ms` : "—";
+}
+
+function renderCommand() {
+  const c = state.cmd;
+  ["tl1", "tl2", "tl3"].forEach((id) => ($(id).className = "st"));
+  if (!c) return;
+  $("cmdId").textContent = `${vi(c.action)} · ${c.command_id}`;
+  $("tl1").className = "st done";
+  const st = c.status;
+  $("cmdLat").textContent = c.finished_at && c.created_at ? `${Math.round((c.finished_at - c.created_at) * 1000)} ms` : st === "PENDING" ? "đang chờ…" : "—";
+  if (st === "UART_OFFLINE") { $("tl2").className = "st fail"; $("tl3t").textContent = vi(st); return; }
+  $("tl2").className = "st done";
+  $("tl3").className = "st " + (st === "PENDING" ? "busy" : st === "APPLIED" ? "done" : "fail");
+  $("tl3t").textContent = vi(st);
+}
+
+async function sendGate(action) {
+  let r;
+  try {
+    r = await api("/api/gate", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action})});
+  } catch (e) { r = {}; }
+  if (!r.body || !r.body.command_id) { toast("Không gửi được lệnh cổng", "crit"); return; }
+  state.cmd = {...r.body};
+  renderCommand();
+  if (r.body.status === "UART_OFFLINE") { toast(`${vi(action)} cổng: UART mất kết nối`, "crit"); return; }
+  const id = r.body.command_id, started = Date.now();
+  clearInterval(state.cmdPoll);
+  state.cmdPoll = setInterval(async () => {
+    const c = await api("/api/commands/" + id).catch(() => null);
+    if (c && c.ok) { state.cmd = c.body; renderCommand(); }
+    const done = c && c.ok && c.body.status !== "PENDING";
+    if (done || Date.now() - started > 15000) {
+      clearInterval(state.cmdPoll);
+      if (done) toast(`${vi(action)} cổng: ${vi(c.body.status)}`, c.body.status === "APPLIED" ? "ok" : "crit");
+      if (state.status) renderGate(state.status);
+    }
+  }, 300);
+  if (state.status) renderGate(state.status);
+}
+$("btnOpen").onclick = () => sendGate("OPEN");
+$("btnClose").onclick = () => sendGate("CLOSE");
+
+async function sensorCommand(kind) {
+  if (kind === "reset" && !confirm("Yêu cầu Sensor đặt lại số khung? Ảnh kế tiếp sẽ mở phiên (boot_id) mới.")) return;
+  try {
+    const r = await api(kind === "capture" ? "/api/sensor/capture" : "/api/sensor/reset", {method: "POST"});
+    if (r.ok) toast(`Đã tạo lệnh ${kind === "capture" ? "chụp ngay" : "reset"} #${r.body.command_id}, chờ Sensor lấy`, "ok");
+    else toast(`Không tạo được lệnh: ${r.body?.detail || r.code}`, "warn");
+  } catch (e) { toast("Không gọi được Gateway", "crit"); }
+}
+$("btnCapture").onclick = () => sensorCommand("capture");
+$("btnReset").onclick = () => sensorCommand("reset");
+$("roiToggle").onchange = (e) => { $("cam").classList.toggle("hide-roi", !e.target.checked); $("mCam").classList.toggle("hide-roi", !e.target.checked); };
+
+/* ---------- Render: health ---------- */
+function renderHealth(s) {
+  const c = s.connections, cfg = state.config || {}, sen = sensorState(s);
+  const row = (lvl, title, right, detail) => `<li><span class="d ${lvl}"></span><span class="t">${title}</span>${right}<span class="x">${detail}</span></li>`;
+  $("links").innerHTML = [
+    row(state.apiOk ? "ok" : "crit", "Gateway API", badge(state.apiOk ? "ok" : "crit", state.apiOk ? "Trực tuyến" : "Mất"),
+      `${esc(location.host)} · ${cfg.tls ? "HTTPS" : "HTTP"} · token thiết bị ${cfg.device_token_set ? "đã đặt" : "chưa đặt"}`),
+    row(sen.level, "Sensor ESP32-S3", badge(sen.level, sen.label),
+      s.sensor.last ? `${esc(s.sensor.last.device_id)} · ảnh cuối ${fmtAge(s.sensor.last.age_s)} trước · chu kỳ ${s.period_s ?? "—"} s` : "chưa nhận ảnh"),
+    row(c.uart ? "ok" : "crit", "UART · YoloUNO", badge(c.uart ? "ok" : "crit", c.uart ? "Đã nối" : "Mất"),
+      `${esc(cfg.uart_port ?? "—")} · trạng thái ô qua ${cfg.occupancy_from_http ? "X-Occupancy (HTTP)" : "UART"}`),
+    row(c.plate_service === null ? "" : c.plate_service ? "ok" : "warn", "Dịch vụ đọc biển số",
+      badge(c.plate_service === null ? "mute" : c.plate_service ? "ok" : "warn", c.plate_service === null ? "Chưa gọi" : c.plate_service ? "Tốt" : "Lỗi"),
+      esc(cfg.plate_service_url ?? "—")),
+    row(!c.coreiot_enabled ? "" : c.coreiot ? "ok" : "warn", "CoreIOT · MQTT",
+      badge(!c.coreiot_enabled ? "mute" : c.coreiot ? "ok" : "warn", !c.coreiot_enabled ? "Tắt" : c.coreiot ? "Đã nối" : "Mất"),
+      `${esc(cfg.coreiot_host ?? "—")} · telemetry + RPC setGate`),
+  ].join("");
+
+  const st = s.stats || {};
+  const now = Date.now() / 1000;
+  state.accepted.push([now, st.image_accepted || 0]);
+  state.accepted = state.accepted.filter((x) => now - x[0] <= 60);
+  const first = state.accepted[0], span = now - first[0];
+  const rate = span > 5 ? (((st.image_accepted || 0) - first[1]) * 60) / span : null;
+  $("flowSub").textContent = rate === null ? "đang đo tốc độ…" : `${rate.toFixed(1)} khung/phút`;
+  const cnt = (n, l, lvl) => `<div class="counter"><div class="n" style="${lvl ? `color:var(--${lvl})` : ""}">${n ?? 0}</div><div class="l">${l}</div></div>`;
+  $("counters").innerHTML = [
+    cnt(st.image_accepted, "Ảnh nhận"), cnt(st.image_duplicate, "Ảnh trùng", st.image_duplicate ? "warn" : ""),
+    cnt(st.image_late, "Ảnh muộn", st.image_late ? "warn" : ""), cnt(st.status_accepted, "Trạng thái nhận"),
+    cnt(st.pending_frames, "Khung chờ ghép"), cnt(st.ocr_dropped, "OCR bỏ qua", st.ocr_dropped ? "warn" : ""),
+  ].join("");
+}
+
+function stackBar(barId, legendId, parts, total) {
+  $(barId).innerHTML = parts.map(([, n, color]) => (n ? `<i style="width:${(100 * n) / total}%;background:${color}"></i>` : "")).join("");
+  $(legendId).innerHTML = parts.map(([l, n, color]) => `<span><i style="background:${color}"></i>${l} <b class="mono">${n}</b></span>`).join("");
+}
+
+function renderFlowHistory(h) {
+  const q = {COMPLETE: 0, MISSING_IMAGE: 0, MISSING_STATUS: 0};
+  h.frames.forEach((f) => (q[f.quality] = (q[f.quality] || 0) + 1));
+  const qt = h.frames.length;
+  $("qPct").textContent = qt ? `${pct(q.COMPLETE, qt)}% đủ / ${qt} khung` : "—";
+  stackBar("qStack", "qLegend", [["Đủ", q.COMPLETE, "var(--ok)"], ["Thiếu ảnh", q.MISSING_IMAGE, "var(--warn)"],
+    ["Thiếu trạng thái", q.MISSING_STATUS, "var(--crit)"]], qt || 1);
+  const p = {READ: 0, UNREADABLE: 0, NO_PLATE: 0, OCR_UNAVAILABLE: 0};
+  h.plates.forEach((r) => (p[r.status] = (p[r.status] || 0) + 1));
+  const seen = p.READ + p.UNREADABLE;
+  $("pPct").textContent = seen ? `${pct(p.READ, seen)}% đọc được / ${seen} biển` : "—";
+  stackBar("pStack", "pLegend", [["Đọc được", p.READ, "var(--ok)"], ["Không đọc", p.UNREADABLE, "var(--warn)"],
+    ["Không biển", p.NO_PLATE, "var(--unk)"], ["AI lỗi", p.OCR_UNAVAILABLE, "var(--crit)"]], h.plates.length || 1);
+}
+
+function renderAttention(s) {
+  const items = attention(s);
+  if (state.apiOk === false) items.unshift(["crit", "Không gọi được Gateway API", "Tiến trình parking_gateway có thể đã dừng. Chạy lại: python -m parking_gateway"]);
+  const real = items.filter((i) => i[0] !== "info");
+  $("attnSub").textContent = real.length ? `${real.length} mục` : "không có sự cố";
+  const list = real.length ? items : [["ok", "Mọi thành phần hoạt động bình thường", "Không cần thao tác."], ...items];
+  $("attn").innerHTML = list.map(([lvl, t, d]) => `<li class="${lvl}"><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
+}
+
+/* ---------- Trend chart ---------- */
+function framePct(f) {
+  const v = SLOTS.map((k) => f.slots?.[k]?.state);
+  if (v.some((x) => !x || x === "UNKNOWN")) return null;
+  return (100 * v.filter((x) => x === "OCCUPIED").length) / SLOTS.length;
+}
+
+function renderChart() {
+  const h = state.history;
+  const svg = $("chart");
+  const W = $("chartWrap").clientWidth || 700, H = 240, L = 40, R = 12, T = 12, B = 34;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (!h || !h.frames.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Chưa có khung nào trong lịch sử</text>`;
+    svg.onmousemove = svg.onclick = null;
+    return;
+  }
+  const frames = h.frames.slice(0, state.win).reverse();
+  const n = frames.length, al = state.config?.alarm || ALARM_DEFAULT;
+  const pw = W - L - R, ph = H - T - B;
+  const x = (i) => L + (n === 1 ? pw / 2 : (i * pw) / (n - 1));
+  const y = (v) => T + ph - (v / 100) * ph;
+  let g = "";
+  [0, 33.3, 66.7, 100].forEach((v) => {
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+    g += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}%</text>`;
+  });
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(al.high_pct)}" y2="${y(al.high_pct)}" stroke="var(--crit)" stroke-dasharray="6 4" stroke-width="1.5"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(al.low_pct)}" y2="${y(al.low_pct)}" stroke="var(--warn)" stroke-dasharray="6 4" stroke-width="1.5"/>`;
+  let path = "", area = "", open = false, startX = 0, lastX = 0;
+  frames.forEach((f, i) => {
+    const v = framePct(f);
+    if (v === null) {
+      if (open) { area += `L${lastX},${y(0)}L${startX},${y(0)}Z`; open = false; }
+      return;
+    }
+    const xi = x(i), yi = y(v);
+    if (!open) { path += `M${xi},${yi}`; area += `M${xi},${y(0)}L${xi},${yi}`; startX = xi; open = true; }
+    else { path += `H${xi}V${yi}`; area += `H${xi}V${yi}`; }
+    lastX = xi;
+  });
+  if (open) area += `L${lastX},${y(0)}L${startX},${y(0)}Z`;
+  g += `<path d="${area}" fill="var(--accent)" opacity=".12"/>`;
+  g += `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  frames.forEach((f, i) => {
+    const v = framePct(f);
+    if (v !== null) g += `<circle cx="${x(i)}" cy="${y(v)}" r="${n > 120 ? 1.5 : 2.5}" fill="var(--accent)"/>`;
+  });
+  const cw = Math.max(1, pw / n - 1);
+  frames.forEach((f, i) => {
+    const ok = f.quality === "COMPLETE";
+    g += `<rect x="${x(i) - cw / 2}" y="${H - B + 8}" width="${cw}" height="7" rx="1" fill="${ok ? "var(--ok)" : "var(--warn)"}" opacity="${ok ? 0.7 : 1}"/>`;
+  });
+  g += `<text x="${L}" y="${H - 4}">${hms(frames[0].received_at)} · #${frames[0].frame_id.frame_seq}</text>`;
+  g += `<text x="${W - R}" y="${H - 4}" text-anchor="end">#${frames[n - 1].frame_id.frame_seq} · ${hms(frames[n - 1].received_at)}</text>`;
+  g += `<line id="cursor" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML = g;
+  const indexAt = (e) => {
+    const rect = svg.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * W;
+    return Math.max(0, Math.min(n - 1, Math.round(((mx - L) / pw) * (n - 1))));
+  };
+  svg.onmousemove = (e) => {
+    const i = indexAt(e), f = frames[i], v = framePct(f);
+    const cur = svg.querySelector("#cursor");
+    cur.setAttribute("x1", x(i)); cur.setAttribute("x2", x(i)); cur.setAttribute("visibility", "visible");
+    const tip = $("tip");
+    tip.style.display = "block";
+    tip.innerHTML = `<b class="mono">khung ${fid(f.frame_id)}</b> · ${hms(f.received_at)}<br>Lấp đầy: <b>${v === null ? "không đủ dữ liệu" : v.toFixed(1) + "%"}</b><br>` +
+      SLOTS.map((k) => `${k} ${vi(f.slots?.[k]?.state || "—")}`).join(" · ") + `<br>Ghép: ${vi(f.quality)}`;
+    const rect = svg.getBoundingClientRect();
+    const left = (x(i) / W) * rect.width;
+    tip.style.left = Math.min(rect.width - tip.offsetWidth - 4, Math.max(4, left + 12)) + "px";
+    tip.style.top = "10px";
+  };
+  svg.onmouseleave = () => { $("tip").style.display = "none"; svg.querySelector("#cursor")?.setAttribute("visibility", "hidden"); };
+  svg.onclick = (e) => openFrame(frames[indexAt(e)]);
+}
+$("winSeg").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  state.win = +b.dataset.n;
+  [...$("winSeg").children].forEach((x) => x.classList.toggle("on", x === b));
+  loadHistory();
+};
+
+/* ---------- Tables ---------- */
+const TABLES = {
+  frames: {
+    head: ["Thời gian", "Khung", "Ghép", "P1", "P2", "P3", "Tuổi ảnh", ""],
+    num: [6],
+    rows: (h) => h.frames.map((f, i) => ({
+      text: [fid(f.frame_id), f.quality, ...SLOTS.map((k) => f.slots?.[k]?.state || "")].join(" "),
+      slot: null,
+      html: `<td class="mono">${hms(f.received_at)}</td><td class="mono">${fid(f.frame_id)}</td><td>${badge(f.quality)}</td>` +
+        SLOTS.map((k) => `<td>${f.slots?.[k] ? badge(f.slots[k].state) : '<span class="dim">—</span>'}</td>`).join("") +
+        `<td class="num">${f.image_age_ms != null ? f.image_age_ms + " ms" : "—"}</td>` +
+        `<td>${f.image_path ? `<button class="link" data-frame="${i}">Xem ảnh</button>` : '<span class="dim">không ảnh</span>'}</td>`,
+    })),
+  },
+  plates: {
+    head: ["Thời gian", "Khung", "Ô", "Kết quả", "Biển số", "Phát hiện", "OCR"],
+    num: [5, 6],
+    rows: (h) => h.plates.map((p) => ({
+      text: [fid(p.frame_id), p.slot, p.status, p.plate || ""].join(" "),
+      slot: p.slot,
+      html: `<td class="mono">${hms(p.created_at)}</td><td class="mono">${fid(p.frame_id)}</td><td class="mono"><b>${esc(p.slot)}</b></td>` +
+        `<td>${badge(p.status)}</td><td>${p.plate ? `<span class="plate" style="font-size:13px">${esc(p.plate)}</span>` : '<span class="dim">—</span>'}</td>` +
+        `<td class="num">${p.det_conf != null ? (p.det_conf * 100).toFixed(0) + "%" : "—"}</td><td class="num">${p.ocr_conf != null ? (p.ocr_conf * 100).toFixed(0) + "%" : "—"}</td>`,
+    })),
+  },
+  commands: {
+    head: ["Thời gian", "Mã lệnh", "Lệnh", "Nguồn", "Kết quả", "Cổng sau lệnh", "Phản hồi", "TTL"],
+    num: [6, 7],
+    rows: (h) => h.commands.map((c) => ({
+      text: [c.command_id, c.action, c.source, c.status, c.gate || ""].join(" "),
+      slot: null,
+      html: `<td class="mono">${hms(c.created_at)}</td><td class="mono">${esc(c.command_id)}</td><td><b>${esc(vi(c.action))}</b></td>` +
+        `<td>${esc(vi(c.source))}</td><td>${badge(c.status)}</td><td>${c.gate ? esc(vi(c.gate)) : "—"}</td>` +
+        `<td class="num">${c.finished_at ? Math.round((c.finished_at - c.created_at) * 1000) + " ms" : "—"}</td><td class="num">${c.ttl_ms} ms</td>`,
+    })),
+  },
+  alarms: {
+    head: ["Thời gian", "Sự kiện", "Khung", "Lấp đầy"],
+    num: [3],
+    rows: () => (state.status?.alarm.events || []).slice().reverse().map((a) => ({
+      text: [a.event, fid(a.frame_id)].join(" "),
+      slot: null,
+      html: `<td class="mono">${hms(a.at)}</td><td>${badge(a.event, a.event === "ACTIVATED" ? "Bật · bãi đầy" : "Tắt · có chỗ")}</td>` +
+        `<td class="mono">${fid(a.frame_id)}</td><td class="num">${a.occupancy_pct}%</td>`,
+    })),
+  },
+};
+
+function renderTable() {
+  const h = state.history;
+  if (!h) return;
+  $("cFrames").textContent = h.frames.length;
+  $("cPlates").textContent = h.plates.length;
+  $("cCommands").textContent = h.commands.length;
+  $("cAlarms").textContent = state.status?.alarm.events.length ?? 0;
+  state.shownFrames = h.frames; // bảng có thể tạm dừng, nên nút "Xem ảnh" phải trỏ vào đúng bản đã vẽ
+  const t = TABLES[state.tab];
+  const q = $("q").value.trim().toLowerCase(), slot = $("slotFilter").value;
+  const rows = t.rows(h).filter((r) => (!q || r.text.toLowerCase().includes(q)) && (!slot || !r.slot || r.slot === slot));
+  $("thead").innerHTML = "<tr>" + t.head.map((x, i) => `<th class="${t.num.includes(i) ? "num" : ""}">${x}</th>`).join("") + "</tr>";
+  $("tbody").innerHTML = rows.length ? rows.map((r) => `<tr>${r.html}</tr>`).join("")
+    : `<tr class="empty-row"><td colspan="${t.head.length}">Không có bản ghi${q || slot ? " khớp bộ lọc" : ""}</td></tr>`;
+}
+$("tabs").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  state.tab = b.dataset.tab;
+  [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === b));
+  $("slotFilter").disabled = state.tab !== "plates";
+  renderTable();
+};
+$("slotFilter").disabled = true;
+// Không làm mới bảng khi người vận hành đang rê chuột trên đó: dòng mới chèn lên đầu sẽ đẩy dòng đang định bấm.
+$("tblWrap").onmouseenter = () => { state.tablePaused = true; $("histInfo").textContent = "Tạm dừng làm mới khi rê chuột trên bảng"; };
+$("tblWrap").onmouseleave = () => {
+  state.tablePaused = false;
+  $("histInfo").innerHTML = `Lấy <span id="histN">${Math.max(60, state.win)}</span> bản ghi mới nhất · làm mới 3 s`;
+  renderTable();
+};
+$("q").oninput = renderTable;
+$("slotFilter").onchange = renderTable;
+$("tbody").onclick = (e) => {
+  const b = e.target.closest("[data-frame]");
+  if (b) openFrame(state.shownFrames[+b.dataset.frame]);
+};
+
+/* ---------- Frame modal ---------- */
+function openFrame(f) {
+  if (!f) return;
+  const id = f.frame_id;
+  $("mTitle").textContent = `Khung ${fid(id)}`;
+  $("mSub").textContent = `${hms(f.received_at)} · ghép ${vi(f.quality)}`;
+  const plates = {};
+  (state.history?.plates || []).filter((p) => fid(p.frame_id) === fid(id)).forEach((p) => (plates[p.slot] = p));
+  $("mRoi").innerHTML = roiHtml(f.slots, plates);
+  $("mCam").hidden = false;
+  $("mImg").onerror = () => { $("mCam").hidden = true; $("mNote").textContent = "Không còn ảnh của khung này (khung thiếu ảnh hoặc đã bị xoay vòng theo MAX_FRAME_FILES)."; };
+  $("mImg").src = `/api/frames/${id.node_id}/${id.boot_id}/${id.frame_seq}.jpg`;
+  $("mNote").textContent = SLOTS.map((k) => `${k}: ${vi(f.slots?.[k]?.state || "—")}${plates[k]?.plate ? " · " + plates[k].plate : ""}`).join("   |   ");
+  $("modal").classList.add("show");
+  $("mClose").focus();
+}
+$("mClose").onclick = () => $("modal").classList.remove("show");
+$("modal").onclick = (e) => { if (e.target === $("modal")) $("modal").classList.remove("show"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("modal").classList.remove("show"); });
+
+/* ---------- Top-level render & polling ---------- */
+function renderTop(s) {
+  document.body.classList.toggle("data-stale", state.apiOk === false || !!(s && (s.data_quality === "STALE" || s.data_quality === "NO_DATA")));
+  const [lvl, label] = s ? overall(s) : ["crit", "Mất kết nối Gateway"];
+  $("health").className = "health " + lvl;
+  $("healthText").textContent = label;
+  const b = $("banner");
+  if (state.apiOk === false) {
+    b.className = "banner crit show";
+    $("bannerText").textContent = "MẤT KẾT NỐI GATEWAY";
+    $("bannerSub").textContent = state.lastOk ? `Số liệu dưới đây dừng từ ${hms(state.lastOk)}. Đang thử lại…` : "Đang thử lại…";
+  } else if (s && s.alarm.active) {
+    const ev = s.alarm.events.filter((x) => x.event === "ACTIVATED").pop();
+    const al = state.config?.alarm || ALARM_DEFAULT;
+    b.className = "banner crit show";
+    $("bannerText").textContent = "BÃI ĐẦY — cảnh báo parking_full đang bật";
+    const stale = s.data_quality === "STALE" || s.data_quality === "NO_DATA";
+    $("bannerSub").textContent = (ev ? `Bật lúc ${hms(ev.at)} tại khung ${fid(ev.frame_id)} (${ev.occupancy_pct}%). ` : "") +
+      (stale ? `Dữ liệu trạng thái ô đã cũ ${fmtAge(s.data_age_s)}: cảnh báo giữ nguyên tới khi có dữ liệu hợp lệ, kiểm tra Sensor/UART.`
+        : `Tự tắt khi lấp đầy < ${al.low_pct}% trong ${al.required_observations} khung liên tiếp.`);
+  } else if (s && (s.data_quality === "STALE" || s.data_quality === "NO_DATA")) {
+    b.className = "banner warn show";
+    $("bannerText").textContent = s.data_quality === "STALE" ? "Dữ liệu trạng thái ô đã cũ" : "Chưa có dữ liệu trạng thái ô";
+    $("bannerSub").textContent = "Cảnh báo bãi đầy tạm dừng cho tới khi có dữ liệu mới hợp lệ.";
+  } else b.className = "banner";
+}
+
+async function loadConfig() {
+  try {
+    const r = await api("/api/config");
+    if (!r.ok) return;
+    state.config = r.body;
+  } catch (e) { return; }
+  const c = state.config;
+  $("subtitle").textContent = `PC IoT Gateway · Node ${c.node_id} · ${c.slots.length} ô đỗ`;
+  $("lgHi").textContent = c.alarm.high_pct; $("lgLo").textContent = c.alarm.low_pct;
+  $("footer").innerHTML = [
+    ["Chu kỳ chụp mặc định", `${c.period_s} s`], ["Ngưỡng dữ liệu cũ", `${c.stale_s} s`], ["Chờ ghép khung", `${c.match_ttl_s} s`],
+    ["Nguồn trạng thái ô", c.occupancy_from_http ? "X-Occupancy (HTTP)" : "UART"], ["UART", c.uart_port],
+    ["Dịch vụ biển số", c.plate_service_url], ["CoreIOT", c.coreiot_enabled ? c.coreiot_host : "tắt"],
+    ["Cảnh báo", `bật > ${c.alarm.high_pct}% · tắt < ${c.alarm.low_pct}% · ${c.alarm.required_observations} khung liên tiếp`],
+  ].map(([k, v]) => `<span><b>${k}:</b> ${esc(v)}</span>`).join("");
+}
+
+async function loadStatus() {
+  try {
+    const r = await api("/api/status");
+    if (!r.ok) throw new Error(String(r.code));
+    if (state.apiOk === false) { toast("Đã kết nối lại Gateway", "ok"); loadConfig(); }
+    state.apiOk = true;
+    state.lastOk = Date.now() / 1000;
+    state.status = r.body;
+    const s = r.body;
+    renderTop(s); renderKpis(s); renderCamera(s); renderSlots(s); renderGate(s); renderHealth(s); renderAttention(s);
+    if (state.tab === "alarms" && !state.tablePaused) renderTable();
+    $("uptime").textContent = fmtAge(s.uptime_s);
+  } catch (e) {
+    state.apiOk = false;
+    renderTop(state.status);
+    if (state.status) { renderHealth(state.status); renderAttention(state.status); }
+  }
+  setTimeout(loadStatus, 1000);
+}
+
+async function loadHistory() {
+  try {
+    const n = Math.max(60, state.win);
+    if ($("histN")) $("histN").textContent = n;
+    const r = await api("/api/history?limit=" + n);
+    if (r.ok) {
+      state.history = r.body;
+      renderChart(); renderFlowHistory(r.body);
+      if (!state.tablePaused) renderTable();
+    }
+  } catch (e) {}
+}
+
+setInterval(() => {
+  const d = new Date();
+  $("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  $("lastUpdate").textContent = state.lastOk ? fmtAge(Date.now() / 1000 - state.lastOk) : "—";
+}, 250);
+setInterval(loadHistory, 3000);
+window.addEventListener("resize", () => renderChart());
+loadConfig().finally(() => { loadStatus(); loadHistory(); });
+</script>
+</body>
+</html>

@@ -21,6 +21,12 @@ void ui_init() {
   else { oled.clearDisplay(); oled.display(); }
 }
 
+// Bo cuc 128x64:
+//   y=0   : TRONG n/3 (chu to)
+//   y=17  : P1: <trang thai>
+//   y=26  : P2: <trang thai>
+//   y=35  : P3: <trang thai>
+//   y=46,55: toi da 2 thong bao theo muc uu tien (thuat toan giu nguyen)
 static void drawOled() {
   GateInfo g; gate_getInfo(&g);
   char buf[32];
@@ -32,15 +38,11 @@ static void drawOled() {
   oled.print(buf);
 
   oled.setTextSize(1);
-  int sg = slots_suggested();
-  oled.setCursor(0, 20);
-  if (sg >= 0 && g.available > 0) snprintf(buf, sizeof(buf), "De xuat: P%d", sg + 1);
-  else                            snprintf(buf, sizeof(buf), "De xuat: -");
-  oled.print(buf);
-
-  oled.setCursor(0, 30);
-  snprintf(buf, sizeof(buf), "Cong: %s [%s]", gate_stateName(), g.autoMode ? "AUTO" : "TAY");
-  oled.print(buf);
+  for (int i = 0; i < SLOT_COUNT; i++) {
+    snprintf(buf, sizeof(buf), "P%d: %s", i + 1, slots_stateName(slots_state(i)));
+    oled.setCursor(0, 17 + i * 9);
+    oled.print(buf);
+  }
 
   // thong bao theo muc uu tien, hien toi da 2 dong
   const char* msg[4]; int nm = 0;
@@ -48,9 +50,12 @@ static void drawOled() {
   if (!slots_sensorOnline())             msg[nm++] = "! MAT KET NOI SENSOR";
   if (g.denied)                          msg[nm++] = "DAY - XE DANG CHO";
   PlateInfo p; char pl[24] = "";
-  if (uart_getPlate(&p) && (millis() - p.rxMs) < 300000UL) { snprintf(pl, sizeof(pl), "BS: %s", p.text); msg[nm++] = pl; }
+  if (uart_getPlate(&p) && (millis() - p.rxMs) < 300000UL) {
+    if (p.slot) snprintf(pl, sizeof(pl), "P%u: %s", p.slot, p.text); else snprintf(pl, sizeof(pl), "BS: %s", p.text);
+    msg[nm++] = pl;
+  }
   if (!uart_pcOnline())                  msg[nm++] = "PC offline";
-  for (int i = 0; i < nm && i < 2; i++) { oled.setCursor(0, 42 + i * 11); oled.print(msg[i]); }
+  for (int i = 0; i < nm && i < 2; i++) { oled.setCursor(0, 46 + i * 9); oled.print(msg[i]); }
   oled.display();
 }
 

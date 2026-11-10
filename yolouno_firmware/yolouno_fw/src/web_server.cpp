@@ -33,7 +33,7 @@ static void sendJson(AsyncWebServerRequest* r, int code, const JsonDocument& d) 
 }
 
 void web_begin() {
-  s_server.on("/", HTTP_GET, [](AsyncWebServerRequest* r) { r->send(200, "text/html; charset=utf-8", INDEX_HTML); });
+  s_server.on("/", HTTP_GET, [](AsyncWebServerRequest* r) { r->send_P(200, "text/html; charset=utf-8", INDEX_HTML); });
 
   s_server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest* r) {
     StaticJsonDocument<1024> d; status_fill(d.to<JsonObject>(), true); sendJson(r, 200, d);

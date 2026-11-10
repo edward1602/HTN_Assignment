@@ -50,10 +50,10 @@
 #include "secrets.h"
 #endif
 #ifndef WIFI_SSID
-#define WIFI_SSID        "ACLAB"
+#define WIFI_SSID        "Nh1"
 #endif
 #ifndef WIFI_PASS
-#define WIFI_PASS        "ACLAB2023"
+#define WIFI_PASS        "04050607@"
 #endif
 #ifndef OTA_PASSWORD
 #define OTA_PASSWORD     "change-me"
@@ -87,4 +87,11 @@
 #endif
 
 // ---- Log chan doan (kenh rieng, khong tron voi UART PC) ----
+#ifndef PC_LINK_USB
+#define PC_LINK_USB 1        // 1 = PC noi chuyen qua cap USB cua board, 0 = module USB-UART (GPIO17/18)
+#endif
+#if PC_LINK_USB
+#define LOG(...) ((void)0)   // tat log de cap USB chi con dong JSON
+#else
 #define LOG(...) Serial.printf(__VA_ARGS__)
+#endif

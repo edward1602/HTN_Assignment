@@ -50,6 +50,10 @@ class AlarmEngine:
         self._last_seq = None
         self._last_sample = None
 
+    @property
+    def period_s(self):
+        return self._period
+
     def set_period(self, period_s):
         self._period = period_s
 
