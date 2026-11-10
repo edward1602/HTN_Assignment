@@ -1,0 +1,41 @@
+# CI: moi lan push / pull request -> test logic + build firmware.
+# Neu repo la monorepo (co thu muc cua TV1, TV3), them vao "defaults.run.working-directory: yolouno_fw"
+# va doi cac duong dan ben duoi cho phu hop.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    name: Test logic (gate_fsm, slot_manager, cmd_handler)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash test/host/run.sh
+
+  build:
+    name: Build firmware (PlatformIO)
+    runs-on: ubuntu-latest
+    needs: host-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - run: pio run -e yolouno
+      - name: Kich thuoc firmware
+        run: ls -l .pio/build/yolouno/firmware.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ github.sha }}
+          path: .pio/build/yolouno/firmware.bin
+          retention-days: 14
