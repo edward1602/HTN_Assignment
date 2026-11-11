@@ -12,30 +12,19 @@
 static AsyncWebServer s_server(80);
 
 void net_begin() {
-  // YoloUNO luon phat AP cho web local. STA ket noi cung hotspot voi Camera
-  // de AP, STA va ESP-NOW tu dong dung chung mot kenh radio.
-  WiFi.mode(WIFI_AP_STA);
+  WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < WIFI_CONNECT_MS) delay(100);
-
-  uint8_t apChannel = YOLO_AP_DEFAULT_CH;
   if (WiFi.status() == WL_CONNECTED) {
-    apChannel = WiFi.channel();
-    LOG("[net] STA %s kenh=%u\n", WiFi.localIP().toString().c_str(), apChannel);
-  } else {
-    LOG("[net] canh bao: STA khong ket noi; ESP-NOW chi hoat dong neu Camera cung kenh %u\n",
-        apChannel);
+    LOG("[net] STA %s kenh=%d\n", WiFi.localIP().toString().c_str(), WiFi.channel());
+  } else {                     // khong co router: tu phat AP de web local van dung duoc
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAP(WIFI_FALLBACK_AP_SSID, WIFI_FALLBACK_AP_PASS, WIFI_FALLBACK_CH);
+    LOG("[net] AP %s IP=%s kenh=%d\n", WIFI_FALLBACK_AP_SSID, WiFi.softAPIP().toString().c_str(), WIFI_FALLBACK_CH);
   }
-
-  if (!WiFi.softAP(YOLO_AP_SSID, YOLO_AP_PASS, apChannel)) {
-    LOG("[net] khong khoi dong duoc AP local\n");
-  } else {
-    LOG("[net] AP %s IP=%s kenh=%u\n", YOLO_AP_SSID,
-        WiFi.softAPIP().toString().c_str(), WiFi.channel());
-  }
-  WiFi.setSleep(false); // power-save lam rot goi ESP-NOW
+  WiFi.setSleep(false);        // power-save lam rot goi ESP-NOW
 }
 
 static uint32_t s_webSeq = 0;
@@ -47,7 +36,7 @@ void web_begin() {
   s_server.on("/", HTTP_GET, [](AsyncWebServerRequest* r) { r->send_P(200, "text/html; charset=utf-8", INDEX_HTML); });
 
   s_server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest* r) {
-    StaticJsonDocument<1024> d; status_fill(d.to<JsonObject>(), true); sendJson(r, 200, d);
+    StaticJsonDocument<1536> d; status_fill(d.to<JsonObject>(), true); sendJson(r, 200, d);
   });
 
   // POST /api/gate?cmd=open|close[&force=1]
@@ -94,12 +83,13 @@ void web_begin() {
     mock_setAuto(r->hasParam("on") && r->getParam("on")->value() == "1");
     d["result"] = "OK"; d["auto"] = mock_autoOn(); sendJson(r, 200, d);
   });
-  // POST /api/mock/plate?text=51A-12345&conf=0.9
+  // POST /api/mock/plate?text=51A-12345&conf=0.9&slot=2   (slot 1..3 = P1..P3)
   s_server.on("/api/mock/plate", HTTP_POST, [](AsyncWebServerRequest* r) {
     StaticJsonDocument<96> d;
     String t = r->hasParam("text") ? r->getParam("text")->value() : String("51A-12345");
     float c = r->hasParam("conf") ? r->getParam("conf")->value().toFloat() : 0.9f;
-    mock_sendPlate(t.c_str(), c);
+    uint8_t sl = r->hasParam("slot") ? (uint8_t)r->getParam("slot")->value().toInt() : 0;
+    mock_sendPlate(t.c_str(), c, sl);
     d["result"] = "OK"; sendJson(r, 200, d);
   });
 #endif

@@ -31,8 +31,9 @@ void mock_setSlots(const uint8_t st[3], uint32_t ageMs) {
 void mock_setAuto(bool on) { s_auto = on; }
 bool mock_autoOn() { return s_auto; }
 
-void mock_sendPlate(const char* text, float conf) {
+void mock_sendPlate(const char* text, float conf, uint8_t slot) {
   PlateInfo p{};
+  p.slot = (slot >= 1 && slot <= 3) ? slot : 0;
   strlcpy(p.text, text, sizeof(p.text));
   p.conf = conf < 0 ? 0 : (conf > 1 ? 1 : conf);
   p.readable = p.text[0] != 0; p.rxMs = millis(); p.valid = true;

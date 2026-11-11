@@ -60,14 +60,14 @@
 #endif
 #define OTA_HOSTNAME     "yolouno-parking"
 #define WIFI_CONNECT_MS  15000UL
-#define YOLO_AP_SSID       "YoloUNO-Parking"
-#define YOLO_AP_PASS       "12345678"
-#define YOLO_AP_DEFAULT_CH 6        // chi dung khi STA khong ket noi duoc hotspot
+#define WIFI_FALLBACK_AP_SSID "YoloUNO-Parking"
+#define WIFI_FALLBACK_AP_PASS "12345678"
+#define WIFI_FALLBACK_CH 6          // kenh khi khong vao duoc router (Sensor phai cung kenh)
 
 // ---- ESP-NOW ----
 #define SENSOR_NODE_ID   1
-#define ENFORCE_SENSOR_MAC 1        // chi nhan snapshot tu bo Camera da dang ky
-#define SENSOR_MAC       {0x7C,0xE8,0xB1,0xAB,0x22,0xD8}
+#define ENFORCE_SENSOR_MAC 0        // 1 = chi nhan tu SENSOR_MAC
+#define SENSOR_MAC       {0xAA,0xBB,0xCC,0xDD,0xEE,0xFF}
 #define SNAPSHOT_PERIOD_MS 5000UL   // chu ky Sensor gui snapshot (TV1 xac nhan: 5 s)
 #define SENSOR_OFFLINE_MS 15000UL   // ~3 chu ky khong co goi -> canh bao tren OLED/web
 

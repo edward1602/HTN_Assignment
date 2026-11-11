@@ -1,3 +1,3 @@
 #pragma once
-void net_begin();      // AP local luon bat + STA cung kenh Camera + tat power-save
+void net_begin();      // WiFi STA (fallback AP) + tat power-save de ESP-NOW on dinh
 void web_begin();

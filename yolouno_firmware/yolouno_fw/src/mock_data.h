@@ -8,5 +8,5 @@ void mock_begin();                                      // task tu gui moi SNAPS
 void mock_setSlots(const uint8_t st[3], uint32_t ageMs);// dat trang thai P1..P3 va gui NGAY 1 snapshot
 void mock_setAuto(bool on);                             // tat de test timeout 30 s -> UNKNOWN
 bool mock_autoOn();
-void mock_sendPlate(const char* text, float conf);
+void mock_sendPlate(const char* text, float conf, uint8_t slot = 0);   // slot 1..3 = P1..P3, 0 = khong ro
 #endif

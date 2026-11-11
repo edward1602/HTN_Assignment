@@ -26,7 +26,8 @@ static QueueHandle_t s_evq = nullptr;
 static SemaphoreHandle_t s_tx = nullptr, s_pl = nullptr;
 static volatile uint32_t s_lastPcRx = 0;
 static volatile bool s_pcSeen = false;
-static PlateInfo s_plate{};
+static PlateInfo s_plate{};                       // bien so gan nhat (ke ca khi PC khong noi o nao)
+static PlateInfo s_slotPlate[SLOT_COUNT]{};      // bien so theo tung o (PC gui kem slot P1..P3)
 
 // ---------------- Gui ----------------
 static void sendDoc(const JsonDocument& d) {
@@ -89,8 +90,27 @@ bool uart_pcOnline() { return s_pcSeen && (uint32_t)(millis() - s_lastPcRx) < PC
 bool uart_getPlate(PlateInfo* p) {
   xSemaphoreTake(s_pl, portMAX_DELAY); *p = s_plate; xSemaphoreGive(s_pl); return p->valid;
 }
+bool uart_getSlotPlate(int slot, PlateInfo* p) {
+  if (slot < 0 || slot >= SLOT_COUNT) return false;
+  xSemaphoreTake(s_pl, portMAX_DELAY); *p = s_slotPlate[slot]; xSemaphoreGive(s_pl); return p->valid;
+}
 void uart_setPlate(const PlateInfo& p) {
-  xSemaphoreTake(s_pl, portMAX_DELAY); s_plate = p; xSemaphoreGive(s_pl);
+  xSemaphoreTake(s_pl, portMAX_DELAY);
+  s_plate = p;
+  if (p.slot >= 1 && p.slot <= SLOT_COUNT) s_slotPlate[p.slot - 1] = p;   // moi o giu bien so rieng, khong de o khac ghi de
+  xSemaphoreGive(s_pl);
+}
+
+// Xe roi o (OCCUPIED -> FREE) thi xoa bien so cua o do. Bien so den truoc snapshot (o van FREE) duoc giu lai.
+static void clearPlatesOfLeftSlots() {
+  static SlotState prev[SLOT_COUNT] = {SLOT_UNKNOWN, SLOT_UNKNOWN, SLOT_UNKNOWN};
+  for (int i = 0; i < SLOT_COUNT; i++) {
+    SlotState s = slots_state(i);
+    if (prev[i] == SLOT_OCCUPIED && s == SLOT_FREE) {
+      xSemaphoreTake(s_pl, portMAX_DELAY); s_slotPlate[i] = PlateInfo{}; xSemaphoreGive(s_pl);
+    }
+    if (s != SLOT_UNKNOWN) prev[i] = s;                    // UNKNOWN khong lam mat thong tin "dang co xe"
+  }
 }
 
 // ---------------- Nhan ----------------
@@ -193,6 +213,7 @@ static void taskUart(void*) {
       }
     }
 #endif
+    clearPlatesOfLeftSlots();
     uint32_t now = millis();
     if (now - tHb >= HEARTBEAT_MS) { tHb = now; sendHeartbeat(); }
     uint32_t sig = ioSig();

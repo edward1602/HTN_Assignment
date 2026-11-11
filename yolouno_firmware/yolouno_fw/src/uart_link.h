@@ -9,4 +9,5 @@ void uart_sendSlots();                  // goi tu control task khi co snapshot m
 void uart_sendIoState();
 bool uart_pcOnline();
 bool uart_getPlate(PlateInfo* p);       // bien so gan nhat tu PC
+bool uart_getSlotPlate(int slot, PlateInfo* p);   // bien so cua tung o (slot 0..2 = P1..P3); false neu chua co
 void uart_setPlate(const PlateInfo& p); // chi control task goi

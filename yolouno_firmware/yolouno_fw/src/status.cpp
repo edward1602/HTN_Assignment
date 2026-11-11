@@ -46,4 +46,13 @@ void status_fill(JsonObject o, bool withSlots) {
     pl["text"] = p.text; pl["conf"] = p.conf; pl["age_s"] = (millis() - p.rxMs) / 1000;
     pl["slot"] = kSlot[p.slot <= 3 ? p.slot : 0];
   }
+  // plates[i] = bien so cua o P(i+1): chi co khi o dang OCCUPIED va PC da gui bien so cho dung o do
+  JsonArray pls = o.createNestedArray("plates");
+  for (int i = 0; i < SLOT_COUNT; i++) {
+    PlateInfo sp;
+    if (slots_state(i) == SLOT_OCCUPIED && uart_getSlotPlate(i, &sp) && sp.text[0]) {
+      JsonObject e = pls.createNestedObject();
+      e["text"] = sp.text; e["age_s"] = (millis() - sp.rxMs) / 1000;
+    } else pls.add(nullptr);
+  }
 }

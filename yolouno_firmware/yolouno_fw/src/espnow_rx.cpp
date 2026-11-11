@@ -1,6 +1,7 @@
 // ESP-NOW: receive callback -> queue -> ESP-NOW task -> tien xu ly -> control queue
 // APP_ACK chi gui khi goi hop le VA da vao duoc control queue (queue day -> khong ACK -> Sensor gui lai).
 // Goi trung / goi cu van duoc ACK (control task se bo qua, khong lam moi tuoi du lieu).
+//Đia chỉ mac: esp32= DC:DA:0C:18:E7:48
 #include "espnow_rx.h"
 #include "config.h"
 #include "types.h"
@@ -32,8 +33,7 @@ static void sendAck(const uint8_t* mac, const SnapshotMsg& m) {
     p.encrypt = false;
     if (esp_now_add_peer(&p) != ESP_OK) { LOG("[espnow] add peer loi\n"); return; }
   }
-  ParkingNowAck a{PARKING_NOW_MAGIC, PARKING_NOW_VERSION, PARKING_NOW_ACK,
-                  m.boot_id, m.frame_seq};
+  AckMsg a{MSG_VER, MSG_ACK, m.node_id, m.boot_id, m.frame_seq};
   esp_now_send(mac, (uint8_t*)&a, sizeof(a));
 }
 
