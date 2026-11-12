@@ -70,7 +70,10 @@ class FakePlates:
     def __init__(self, reading):
         self.reading = reading
 
+        self.calls = 0
+
     def recognize(self, data):
+        self.calls += 1
         return self.reading
 
 
@@ -257,7 +260,7 @@ def test_rpc_response_waits_for_real_result(rig):
     assert rig.coreiot.responses == []
     cmd_id = rig.uart.of_type("command")[0]["command_id"]
     rig.core.on_uart_message({"type": "command_result", "command_id": cmd_id, "result": "APPLIED", "gate": "OPEN"})
-    assert rig.coreiot.responses == [("5", {"command_id": cmd_id, "status": "APPLIED", "gate": "OPEN"})]
+    assert rig.coreiot.responses == [("5", {"command_id": cmd_id, "status": "APPLIED", "gate": "OPEN", "code": None})]
 
 
 def test_rpc_timeout_is_answered(rig):
@@ -288,6 +291,67 @@ def test_io_state_updates_gate(rig):
     assert rig.coreiot.telemetry[-1]["gate"] == "OPEN"
 
 
+# io_state đúng như YoloUNO (TV2, status.cpp) gửi
+TV2_IO_STATE = {
+    "type": "io_state",
+    "gate": "OPEN_WAIT",
+    "servo": "MOVING",
+    "mode": "AUTO",
+    "free": 2,
+    "pending": 1,
+    "available": 1,
+    "denied": False,
+    "f_in": True,
+    "f_out": False,
+    "f_in_fault": False,
+    "f_out_fault": True,
+    "entries": 4,
+    "exits": 3,
+    "sensor_online": True,
+    "pc_online": True,
+    "uptime_s": 60,
+    "mock": False,
+    "leds": ["ON", "OFF", "BLINK"],
+}
+
+
+def test_io_state_keeps_yolouno_fields(rig):
+    rig.core.on_uart_message(dict(TV2_IO_STATE, available="1", entries=True))
+    io = rig.core.status()["yolouno"]
+    assert io["mode"] == "AUTO" and io["pending"] == 1 and io["f_out_fault"] is True
+    assert "available" not in io and "entries" not in io  # sai kiểu thì bỏ
+    assert "leds" not in io and "pc_online" not in io
+    rig.core.on_uart_message(TV2_IO_STATE)
+    tele = rig.coreiot.telemetry[-1]
+    assert (tele["available"], tele["pending"], tele["gate_mode"], tele["gate"]) == (1, 1, "AUTO", "OPEN_WAIT")
+    assert (tele["gate_denied"], tele["gate_sensor_fault"], tele["espnow_sensor_online"]) == (False, True, True)
+
+
+def test_io_state_cleared_when_uart_lost(rig):
+    rig.core.on_uart_message(TV2_IO_STATE)
+    rig.uart.connected = False
+    rig.core.on_uart_state(False)
+    assert rig.core.status()["yolouno"] is None
+    assert rig.coreiot.telemetry[-1]["available"] is None
+
+
+def test_command_result_code_is_kept(rig):
+    rig.core.on_rpc("7", "OPEN")
+    cmd_id = rig.uart.of_type("command")[0]["command_id"]
+    rig.core.on_uart_message(
+        {
+            "type": "command_result",
+            "command_id": cmd_id,
+            "result": "REJECTED",
+            "code": "REJECTED_FULL",
+            "duplicate": False,
+            "gate": "CLOSED",
+        }
+    )
+    assert rig.storage.get_command(cmd_id)["code"] == "REJECTED_FULL"
+    assert rig.coreiot.responses[-1][1]["code"] == "REJECTED_FULL"
+
+
 def test_telemetry_has_design_keys(rig):
     feed_status(rig, 1, "OFU")
     keys = set(rig.coreiot.telemetry[-1])
@@ -313,3 +377,46 @@ def test_config_roi_scale_defaults_to_one_and_is_bounded(monkeypatch):
         monkeypatch.setenv("ROI_SCALE", bad)
         with pytest.raises(ValueError):
             Config.from_env(env_file=None)
+
+
+def test_free_slots_skip_ocr_when_state_of_same_frame_is_known(rig):
+    rig.core.on_uart_message(slots_msg(1, "FOF"))
+    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    rig.core.ocr_step()
+    assert rig.plates.calls == 1
+    rows = {r["slot"]: r["status"] for r in rig.storage.history(10)["plates"]}
+    assert rows == {"P1": "NO_PLATE", "P2": "READ", "P3": "NO_PLATE"}
+    assert rig.core.status()["connections"]["plate_service"] is True
+
+
+def test_all_slots_read_when_state_is_from_another_frame(rig):
+    rig.core.on_uart_message(slots_msg(1, "FFF"))
+    rig.core.ingest_frame(FrameId(1, 7, 2), jpeg(), 0, 10.0)
+    rig.core.ocr_step()
+    assert rig.plates.calls == 3
+
+
+def test_all_free_frame_does_not_touch_plate_service_health(rig):
+    rig.core.on_uart_message(slots_msg(1, "FFF"))
+    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    rig.core.ocr_step()
+    assert rig.plates.calls == 0
+    assert rig.core.status()["connections"]["plate_service"] is None
+
+
+def test_plate_color_reaches_status_and_telemetry(rig):
+    from parking_gateway.plates import PlateColor
+
+    rig.plates.reading = PlateReading(PlateStatus.READ, "27A-73905", 0.9, 0.95, PlateColor.BLUE)
+    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    rig.core.ocr_step()
+    assert rig.core.status()["plates"]["P1"]["color"] == "BLUE"
+    assert rig.coreiot.telemetry[-1]["last_plate_color"] == "BLUE"
+    assert {r["color"] for r in rig.storage.history(10)["plates"]} == {"BLUE"}
+
+
+def test_status_reports_last_ocr_frame(rig):
+    assert rig.core.status()["ocr_frame_id"] is None
+    rig.core.ingest_frame(FrameId(1, 7, 5), jpeg(), 0, 10.0)
+    rig.core.ocr_step()
+    assert rig.core.status()["ocr_frame_id"] == FrameId(1, 7, 5).to_dict()

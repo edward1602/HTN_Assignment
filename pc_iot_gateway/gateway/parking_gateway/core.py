@@ -16,6 +16,34 @@ from .protocol import SLOT_NAMES, SlotReading, SlotState
 
 logger = logging.getLogger(__name__)
 
+# Trường io_state của YoloUNO (TV2, status.cpp) mà Gateway giữ lại; trường khác bị bỏ qua.
+IO_FIELDS = {
+    "servo": str,
+    "mode": str,
+    "free": int,
+    "pending": int,
+    "available": int,
+    "denied": bool,
+    "f_in": bool,
+    "f_out": bool,
+    "f_in_fault": bool,
+    "f_out_fault": bool,
+    "entries": int,
+    "exits": int,
+    "sensor_online": bool,
+    "uptime_s": int,
+}
+
+
+def io_view(msg):
+    """Lấy các trường io_state đúng kiểu; bool không được tính là int."""
+    view = {}
+    for key, kind in IO_FIELDS.items():
+        value = msg.get(key)
+        if isinstance(value, kind) and (kind is bool or not isinstance(value, bool)):
+            view[key] = value
+    return view
+
 
 @dataclass
 class ImagePart:
@@ -77,10 +105,13 @@ class GatewayCore:
         self._alarm_events = deque(maxlen=20)
         self._current = None
         self._gate = "UNKNOWN"
+        self._io = None  # io_state gần nhất của YoloUNO; None khi chưa có hoặc mất UART
         self._order = 0
         self._latest_image = None
         self._last_plate = None
         self._last_plate_slot = None
+        self._last_plate_color = None
+        self._ocr_frame = None  # khung gần nhất đã OCR xong, để Web UI biết biển số thuộc ảnh nào
         self._plate_service_ok = None
         self._published_quality = None
         self._started = clock()
@@ -187,12 +218,14 @@ class GatewayCore:
                 self._commands.handle_result(msg)
             elif kind == "io_state":
                 self._gate = msg["gate"]
+                self._io = io_view(msg)
                 self._publish()
 
     def on_uart_state(self, connected):
         with self._lock:
             if not connected:
                 self._commands.on_link_down()
+                self._io = None
             self._publish()
 
     def on_rpc(self, request_id, action):
@@ -253,12 +286,28 @@ class GatewayCore:
             logger.warning("Không cắt được ROI của %s: %s", job.frame_id, exc)
             readings = {slot: PlateReading(PlateStatus.OCR_UNAVAILABLE) for slot in SLOT_NAMES}
         else:
-            readings = {slot: self._plates.recognize(data) for slot, data in crops.items()}
-            self._plate_service_ok = all(
-                reading.status is not PlateStatus.OCR_UNAVAILABLE for reading in readings.values()
-            )
+            free = self._free_slots(job.frame_id)
+            readings = {
+                slot: PlateReading(PlateStatus.NO_PLATE) if slot in free else self._plates.recognize(data)
+                for slot, data in crops.items()
+            }
+            called = [reading for slot, reading in readings.items() if slot not in free]
+            if called:
+                self._plate_service_ok = all(reading.status is not PlateStatus.OCR_UNAVAILABLE for reading in called)
         self._apply_plates(job, readings)
         return True
+
+    def _free_slots(self, frame_id):
+        """Ô đã biết là trống ở đúng khung này thì không có biển, khỏi gọi dịch vụ OCR.
+
+        Chỉ áp dụng khi trạng thái ô của khung đã tới (X-Occupancy, hoặc UART tới trước ảnh);
+        chưa biết thì vẫn đọc cả ba ô.
+        """
+        with self._lock:
+            current = self._current
+            if current is None or current.frame_id != frame_id:
+                return set()
+            return {name for name, reading in current.slots.items() if reading.state is SlotState.FREE}
 
     def _on_slots(self, msg):
         frame_id = msg["frame_id"]
@@ -312,6 +361,7 @@ class GatewayCore:
     def _apply_plates(self, job, readings):
         with self._lock:
             now = self._wall()
+            self._ocr_frame = job.frame_id
             changed = False
             for slot, reading in readings.items():
                 self._storage.save_plate(job.frame_id, slot, reading, job.path, now)
@@ -320,6 +370,7 @@ class GatewayCore:
                 changed = True
                 self._plate_meta[slot] = (job.frame_id, now)
                 self._last_plate, self._last_plate_slot = reading.plate, slot
+                self._last_plate_color = reading.color.value if reading.color else None
                 self._uart.send(
                     {
                         "type": "plate_result",
@@ -340,7 +391,7 @@ class GatewayCore:
         if cmd.rpc_id is not None:
             self._coreiot.respond(
                 cmd.rpc_id,
-                {"command_id": cmd.command_id, "status": cmd.status.value, "gate": cmd.gate},
+                {"command_id": cmd.command_id, "status": cmd.status.value, "gate": cmd.gate, "code": cmd.code},
             )
 
     def _data_age(self):
@@ -380,10 +431,22 @@ class GatewayCore:
             data_age_s=None if age is None else round(age, 1),
             last_plate=self._last_plate,
             last_plate_slot=self._last_plate_slot,
+            last_plate_color=self._last_plate_color,
             gate=self._gate,
             uart_connected=self._uart.connected,
             plate_service_ok=self._plate_service_ok,
             parking_full=self._alarm.active,
+        )
+        io = self._io or {}
+        values.update(
+            available=io.get("available"),
+            pending=io.get("pending"),
+            gate_mode=io.get("mode"),
+            gate_denied=io.get("denied"),
+            gate_sensor_fault=(io["f_in_fault"] or io["f_out_fault"])
+            if "f_in_fault" in io and "f_out_fault" in io
+            else None,
+            espnow_sensor_online=io.get("sensor_online"),
         )
         self._coreiot.publish_telemetry(values)
 
@@ -395,6 +458,7 @@ class GatewayCore:
             "status": status.value if status else None,
             "plate": reading.plate if reading else None,
             "conf": reading.ocr_conf if reading else None,
+            "color": reading.color.value if reading and reading.color else None,
             "frame_id": meta[0].to_dict() if meta else None,
             "age_s": round(now - meta[1], 1) if meta else None,
         }
@@ -413,8 +477,10 @@ class GatewayCore:
                 },
                 "summary": self._summary(),
                 "plates": {slot: self._plate_view(slot, now) for slot in SLOT_NAMES},
+                "ocr_frame_id": self._ocr_frame.to_dict() if self._ocr_frame else None,
                 "alarm": {**self._alarm.snapshot(), "events": list(self._alarm_events)},
                 "gate": self._gate,
+                "yolouno": self._io,
                 "sensor": {
                     "last": None
                     if self._last_sensor is None

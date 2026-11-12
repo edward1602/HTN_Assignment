@@ -55,41 +55,51 @@ Sau đó receiver chuyển gói wire thành `SnapshotMsg` nội bộ: `E → FRE
 
 ## B. TV2 ↔ TV3: UART
 
+Nguồn chuẩn: `src/uart_link.cpp`, `src/status.cpp`, `src/preprocess.cpp` (TV2) và
+`pc_iot_gateway/gateway/parking_gateway/protocol.py`, `core.py`, `commands.py` (TV3). Mục này mô tả đúng code hiện tại.
+
 ### B.1. Quy ước chung
-- UART1 của YoloUNO, **115200, 8N1, mức 3,3 V**, TX nối RX chéo, GND chung.
-- Mỗi bản tin là **một dòng JSON UTF-8 kết thúc bằng `\n`**, tối đa 511 byte. Dòng dài hơn bị bỏ.
-- Không truyền JPEG qua UART. Log chẩn đoán của YoloUNO ra kênh USB riêng, không lẫn vào đây.
-- Trường `type` xác định loại bản tin. Trường không biết thì bỏ qua.
+- 115200, 8N1. Mỗi bản tin là **một dòng JSON UTF-8 kết thúc bằng `
+`**, tối đa 511 byte trước `
+`. Dòng dài hơn bị bỏ ở cả hai phía.
+- Hai cách nối (chọn bằng `PC_LINK_USB` trong `config.h`):
+  - `PC_LINK_USB = 1` (mặc định): JSON đi qua **cổng USB của chính YoloUNO** (USB-Serial-JTAG). Log chẩn đoán bị tắt để không lẫn vào JSON. Trên PC, `UART_PORT` là COM của board; đóng Serial Monitor trước khi chạy Gateway. Gateway mở cổng với DTR=1, RTS=0 để không reset board.
+  - `PC_LINK_USB = 0`: UART1, GPIO17 (TX) / GPIO18 (RX) qua module USB-UART 3,3 V, TX↔RX chéo, GND chung. Log vẫn ra USB.
+- Không truyền JPEG qua UART. Trường `type` xác định loại bản tin; trường lạ bị bỏ qua. Gateway bỏ dòng sai schema và đếm vào `bad_lines`.
+- `frame_id` luôn là object `{"node_id","boot_id","frame_seq"}`, giống khóa ghép ảnh HTTP (`X-Boot-Id`, `X-Frame-Id`, `NODE_ID=1`).
 
 ### B.2. Kết nối và heartbeat
 | Hướng | Bản tin | Khi nào |
 |---|---|---|
-| TV2 → PC | `{"type":"hello","uptime_ms":N}` | Lúc khởi động và khi trả lời `hello` của PC |
+| TV2 → PC | `{"type":"hello","role":"yolouno","uptime_ms":N}` | Lúc khởi động và khi trả lời `hello` của PC |
 | TV2 → PC | `{"type":"heartbeat","uptime_ms":N}` | Mỗi 2 giây |
-| PC → TV2 | `{"type":"hello"}` | Khi PC (kết nối lại) |
-| PC → TV2 | `{"type":"heartbeat"}` | Khuyến nghị mỗi 2 giây |
+| PC → TV2 | `{"type":"hello","role":"gateway","session":N}` | Khi mở cổng, và khi có lại bản tin sau 6 giây im lặng |
+| PC → TV2 | `{"type":"heartbeat"}` | Mỗi 2 giây |
 
-- YoloUNO coi PC online nếu nhận **bất kỳ** bản tin hợp lệ nào trong 6 giây gần nhất. Quá 6 giây thì OLED và web hiện "PC offline".
-- Khi nhận `hello`, YoloUNO trả `hello` rồi gửi ngay `slots` và `io_state` hiện tại. **Không phát lại lệnh cũ.**
+- Mỗi bên coi bên kia online nếu nhận **bất kỳ** bản tin hợp lệ nào trong 6 giây gần nhất.
+- Khi nhận `hello`, YoloUNO trả `hello`, rồi gửi ngay `slots` (nếu đã có snapshot) và `io_state`. **Không phát lại lệnh cũ.**
+- Mất liên kết thì mọi lệnh đang chờ trên Gateway kết thúc với `UART_OFFLINE`.
 
 ### B.3. `slots` (TV2 → PC)
-Gửi mỗi khi nhận snapshot mới hợp lệ, và khi PC gửi `hello`.
+Gửi mỗi khi nhận snapshot ESP-NOW mới hợp lệ, và khi PC gửi `hello`. **Chưa có snapshot nào thì không gửi.**
 ```json
-{"type":"slots","frame_id":{"node":1,"boot":123,"seq":45},"age_ms":820,
- "slots":["FREE","OCCUPIED","UNKNOWN"],"conf":[93,88,0],"free":1}
+{"type":"slots","frame_id":{"node_id":1,"boot_id":3735928559,"frame_seq":45},"age_ms":820,
+ "slots":{"P1":{"state":"FREE","conf":0.93},"P2":{"state":"OCCUPIED","conf":1},"P3":{"state":"UNKNOWN","conf":0}},
+ "free":1}
 ```
-- `frame_id` dùng để ghép với JPEG mà Sensor gửi thẳng cho PC qua HTTP (`POST /api/frames`).
+- `slots` bắt buộc đủ `P1`, `P2`, `P3`; `state` là `FREE`, `OCCUPIED` hoặc `UNKNOWN`; `conf` thuộc [0, 1].
 - `age_ms` là tuổi dữ liệu **tại lúc YoloUNO gửi bản tin**. PC tính thời điểm chụp bằng `now − age_ms`.
-- Ô đã quá hạn 30 giây hiện `UNKNOWN`, `conf` = 0. Chưa nhận snapshot nào thì không có `frame_id` và `age_ms`.
+- Ô quá hạn 30 giây hiện `UNKNOWN`, `conf` = 0. `free` là trường thêm, Gateway không dùng.
+- Khi YoloUNO gửi `slots`, đặt `OCCUPANCY_FROM_HTTP=0` trong `.env` của Gateway, nếu không mỗi khung bị đếm hai lần.
 
 ### B.4. `io_state` (TV2 → PC)
-Gửi khi có thay đổi, và tối thiểu 2 giây một lần. Nội dung nằm trong khóa `io`.
+Gửi khi có thay đổi, sau mỗi `command_result`, và tối thiểu 2 giây một lần. Các trường nằm **ở cấp ngoài cùng**; `gate` bắt buộc.
 ```json
-{"type":"io_state","io":{"gate":"CLOSED","servo":"CLOSED","mode":"AUTO",
+{"type":"io_state","gate":"CLOSED","servo":"CLOSED","mode":"AUTO",
  "free":1,"pending":1,"available":0,"denied":true,
  "f_in":true,"f_out":false,"f_in_fault":false,"f_out_fault":false,
  "entries":12,"exits":10,"sensor_online":true,"pc_online":true,
- "uptime_s":3600,"leds":["ON","OFF","BLINK"]}}
+ "uptime_s":3600,"mock":false,"leds":["ON","OFF","BLINK"]}
 ```
 | Trường | Ý nghĩa |
 |---|---|
@@ -102,44 +112,49 @@ Gửi khi có thay đổi, và tối thiểu 2 giây một lần. Nội dung n�
 | `denied` | Có xe chờ ở F_IN nhưng bị từ chối vì hết chỗ |
 | `f_in`, `f_out` | Cảm biến đang bị chặn |
 | `*_fault` | Cảm biến bị chặn liên tục quá 30 giây |
-| `entries`, `exits` | Bộ đếm từ lúc khởi động (cổng ra tính khi xe đi qua F_IN) |
+| `entries`, `exits` | Bộ đếm từ lúc khởi động |
+| `sensor_online` | YoloUNO còn nhận snapshot ESP-NOW từ Camera |
 
-`available` là con số nên dùng cho dashboard và cảnh báo "đầy bãi". `free` thô từ snapshot có thể cũ.
+Gateway giữ `servo`, `mode`, `free`, `pending`, `available`, `denied`, `f_in`, `f_out`, `f_in_fault`, `f_out_fault`,
+`entries`, `exits`, `sensor_online`, `uptime_s` (sai kiểu thì bỏ), hiện trên dashboard (`/api/status` → `yolouno`) và
+gửi CoreIOT dưới tên `available`, `pending`, `gate_mode`, `gate_denied`, `gate_sensor_fault`, `espnow_sensor_online`.
 
 ### B.5. `plate_result` (PC → TV2)
 ```json
-{"type":"plate_result","plate":"51A-12345","conf":0.93,"readable":true,
- "frame_id":{"node":1,"boot":123,"seq":45}}
+{"type":"plate_result","frame_id":{"node_id":1,"boot_id":3735928559,"frame_seq":45},
+ "slot":"P2","plate":"51A-123.45","conf":0.91}
 ```
-- `plate` tối đa 15 ký tự. Không đọc được thì `"plate":""`, `"readable":false`.
-- YoloUNO hiển thị biển số trên web local và OLED trong 5 phút. **Biển số không tự mở cổng.**
+- Gateway chỉ gửi khi đọc được biển ở ô `slot` (`P1`..`P3`) và biển đó khác lần trước. `plate` không rỗng, tối đa 15 ký tự; `conf` thuộc [0, 1].
+- YoloUNO lưu biển theo từng ô, hiển thị trên web local và OLED khi ô đó `OCCUPIED`, và xóa khi ô chuyển `OCCUPIED → FREE`. **Biển số không tự mở cổng.**
 
 ### B.6. `command` (PC → TV2) và `command_result` (TV2 → PC)
 ```json
-{"type":"command","command_id":"a1b2c3","action":"OPEN","ttl_ms":5000}
-{"type":"command_result","command_id":"a1b2c3","result":"OK","duplicate":false,"gate":"OPEN_WAIT"}
+{"type":"command","command_id":"a1b2c3d4e5f6","action":"OPEN","ttl_ms":2950}
+{"type":"command_result","command_id":"a1b2c3d4e5f6","result":"APPLIED","code":"OK","duplicate":false,"gate":"OPEN_WAIT"}
 ```
 Quy tắc:
-- `command_id` **bắt buộc**, duy nhất, tối đa 31 ký tự. Thiếu thì trả `BAD_COMMAND`.
-- `action` là `OPEN` hoặc `CLOSE`. `ttl_ms` mặc định 5000.
-- **`OPEN` = cấp một lượt cho một xe**, cổng tự đóng sau khi xe qua hoặc sau 10 giây không có xe. Nó **không** có nghĩa là giữ cổng mở.
-- Gửi lại cùng `command_id` thì **không thực thi lại**, YoloUNO trả kết quả đã lưu với `"duplicate":true` (nhớ 16 lệnh gần nhất).
+- `command_id` bắt buộc, tối đa 31 ký tự (Gateway dùng 12 ký tự hex). Thiếu ID thì YoloUNO **không trả lời**; ID quá dài thì trả `BAD_COMMAND`.
+- `action` là `OPEN` hoặc `CLOSE`. `ttl_ms` là **thời gian còn lại** của lệnh lúc Gateway gửi (mặc định `COMMAND_TTL_MS=3000`); YoloUNO kẹp vào 100–60000.
+- **`OPEN` = cấp một lượt cho một xe**, cổng tự đóng sau khi xe qua hoặc sau 10 giây không có xe.
+- Gửi lại cùng `command_id` thì **không thực thi lại**; YoloUNO trả kết quả đã lưu với `"duplicate":true` (nhớ 16 lệnh gần nhất).
 - YoloUNO không nhận ghi đè (`force`) từ UART hay CoreIOT. Ghi đè chỉ có ở web local.
-- Sau mỗi `command_result` YoloUNO gửi thêm một `io_state`.
+- `result` là `APPLIED` (khi `code` là `OK` hoặc `ALREADY`) hoặc `REJECTED`. Sau mỗi `command_result`, YoloUNO gửi thêm một `io_state`.
+- Gateway chờ `command_result` tới `ttl_ms` + 500 ms, quá thì `TIMEOUT`. Gateway lưu `code`, hiện lý do trên dashboard và trả kèm trong phản hồi RPC CoreIOT.
 
-| `result` | Ý nghĩa |
-|---|---|
-| `OK` | Đã thực hiện |
-| `ALREADY` | Cổng đã ở trạng thái đó |
-| `REJECTED_FULL` | `OPEN` bị từ chối vì `available = 0` |
-| `REJECTED_NO_DATA` | `OPEN` bị từ chối vì chưa nhận snapshot nào từ lúc khởi động |
-| `REJECTED_BLOCKED` | `CLOSE` bị từ chối vì có xe đang qua cổng |
-| `EXPIRED` | Lệnh quá `ttl_ms` |
-| `BAD_COMMAND` | Thiếu `command_id` hoặc `action` không hợp lệ |
+| `code` | `result` | Ý nghĩa |
+|---|---|---|
+| `OK` | `APPLIED` | Đã thực hiện |
+| `ALREADY` | `APPLIED` | Cổng đã ở trạng thái đó |
+| `REJECTED_FULL` | `REJECTED` | `OPEN` bị từ chối vì `available = 0` |
+| `REJECTED_NO_DATA` | `REJECTED` | `OPEN` bị từ chối vì chưa nhận snapshot nào từ lúc khởi động |
+| `REJECTED_BLOCKED` | `REJECTED` | `CLOSE` bị từ chối vì có xe đang qua cổng |
+| `EXPIRED` | `REJECTED` | Lệnh quá `ttl_ms` |
+| `BAD_COMMAND` | `REJECTED` | ID quá dài hoặc `action` không hợp lệ |
+| `ERROR` | `REJECTED` | Hàng đợi control đầy, không xử lý kịp trong 1 giây |
 
-### B.7. Gợi ý ánh xạ CoreIOT (TV3 quyết định)
-- Telemetry: `free`, `pending`, `available`, `gate`, `sensor_online`, trạng thái từng ô, tỷ lệ lấp đầy tính từ `available`.
-- RPC mở/đóng: tạo `command_id` từ ID của RPC để lệnh gửi lại không chạy hai lần. Trả kết quả RPC theo `command_result`.
+### B.7. Ánh xạ CoreIOT (TV3)
+- Telemetry: trạng thái từng ô, `free`, `occupied`, `unknown`, `occupancy_pct`, `gate`, cùng các trường io_state ở B.4.
+- RPC mở/đóng tạo một lệnh mới với `command_id` riêng; phản hồi RPC gồm `command_id`, `status`, `gate`, `code`.
 - Cảnh báo T13: tính trên số ô OCCUPIED hợp lệ qua hai chu kỳ liên tiếp (> 80% thì báo, < 70% thì xóa), không tính ô `UNKNOWN`.
 
 ---
@@ -157,7 +172,7 @@ available = max(0, free_snapshot − pending_entries)
 ## D. Danh sách cần chốt (tick khi xong)
 - [ ] TV1: đồng ý cấu trúc `SnapshotMsg`/`AckMsg`, quy tắc `age_ms`, `frame_seq` giữ nguyên khi gửi lại.
 - [ ] TV1 + TV2: kênh Wi-Fi, MAC hai bên, số lần gửi lại và thời gian chờ ACK.
-- [ ] TV3: đồng ý schema JSON mục B, định dạng `frame_id` dạng object.
+- [x] TV3: đồng ý schema JSON mục B, định dạng `frame_id` dạng object (đã chạy được ở cả hai phía).
 - [ ] TV3: ánh xạ RPC CoreIOT sang `command_id`.
 - [ ] Cả nhóm: chế độ cổng mặc định (`AUTO` hay `MANUAL`) và sửa tài liệu thiết kế mục 1, 4.3 nếu chọn `AUTO`.
 - [ ] Cả nhóm: có thêm `available`, `pending` vào dashboard CoreIOT không.

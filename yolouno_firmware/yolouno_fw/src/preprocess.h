@@ -8,7 +8,8 @@
 
 enum PreResult : uint8_t { PRE_OK, PRE_BAD_LEN, PRE_BAD_FIELD, PRE_BAD_MAC };
 
-// Goi ESP-NOW tho -> SnapshotMsg hop le (kich thuoc, ver, type, node, state, conf, MAC neu bat)
+// Goi wire ParkingNowSnapshot -> SnapshotMsg noi bo sau khi kiem tra magic,
+// version, type, E/F va MAC Sensor (neu bat).
 PreResult   pre_snapshot(const uint8_t* mac, const uint8_t* data, int len, SnapshotMsg* out);
 
 // JSON tu PC -> Command. Tra false neu thieu command_id hoac action khong hop le

@@ -90,6 +90,25 @@ def test_command_upsert(storage):
     assert storage.get_command("nope") is None
 
 
+def test_old_commands_table_gets_code_column(tmp_path):
+    import sqlite3
+
+    db = sqlite3.connect(tmp_path / "gateway.db")
+    db.execute(
+        "CREATE TABLE commands (command_id TEXT PRIMARY KEY, action TEXT NOT NULL, source TEXT NOT NULL,"
+        " ttl_ms INTEGER NOT NULL, status TEXT NOT NULL, gate TEXT, created_at REAL NOT NULL, finished_at REAL)"
+    )
+    db.execute("INSERT INTO commands VALUES ('old', 'OPEN', 'web', 3000, 'APPLIED', 'OPEN', 1.0, 2.0)")
+    db.commit()
+    db.close()
+    store = Storage(tmp_path)
+    assert store.get_command("old")["code"] is None
+    cmd = Command("c2", "OPEN", "web", 3000, created_at=1.0, wall_time=50.0, code="ALREADY")
+    store.save_command(cmd)
+    assert store.get_command("c2")["code"] == "ALREADY"
+    store.close()
+
+
 def test_history_is_newest_first_and_limited(storage):
     for seq in range(1, 6):
         storage.save_frame(FrameId(1, 7, seq), float(seq), 0, None, "COMPLETE")
@@ -101,3 +120,35 @@ def test_history_includes_slots(storage):
     storage.save_frame(FID, 1.0, 0, None, "COMPLETE")
     storage.save_slots(FID, SLOTS, "COMPLETE", 1, 1.0)
     assert storage.history(1)["frames"][0]["slots"]["P2"]["state"] == "OCCUPIED"
+
+
+def test_plate_color_is_saved(storage):
+    from parking_gateway.plates import PlateColor
+
+    reading = PlateReading(PlateStatus.READ, "27A73905", 0.9, 0.95, PlateColor.BLUE)
+    storage.save_plate(FrameId(1, 7, 1), "P1", reading, None, 1.0)
+    storage.save_plate(FrameId(1, 7, 1), "P2", PlateReading(PlateStatus.NO_PLATE), None, 1.0)
+    rows = {r["slot"]: r["color"] for r in storage.history(10)["plates"]}
+    assert rows == {"P1": "BLUE", "P2": None}
+
+
+def test_old_database_gets_color_column(tmp_path):
+    import sqlite3
+
+    db = sqlite3.connect(tmp_path / "gateway.db")
+    db.execute(
+        "CREATE TABLE plates (id INTEGER PRIMARY KEY AUTOINCREMENT, node_id INTEGER NOT NULL, boot_id INTEGER NOT NULL,"
+        " frame_seq INTEGER NOT NULL, slot TEXT NOT NULL, status TEXT NOT NULL, plate TEXT, det_conf REAL,"
+        " ocr_conf REAL, image_path TEXT, created_at REAL NOT NULL)"
+    )
+    db.execute(
+        "INSERT INTO plates (node_id, boot_id, frame_seq, slot, status, created_at) VALUES (1, 7, 1, 'P1', 'NO_PLATE', 1.0)"
+    )
+    db.commit()
+    db.close()
+    store = Storage(tmp_path, max_files=2)
+    try:
+        store.save_plate(FrameId(1, 7, 2), "P1", PlateReading(PlateStatus.READ, "51F12345"), None, 2.0)
+        assert [r["color"] for r in store.history(10)["plates"]] == [None, None]
+    finally:
+        store.close()

@@ -69,7 +69,13 @@ class UartLink:
                     stopbits=serial.STOPBITS_ONE,
                     timeout=0.05,
                     write_timeout=1,
+                    do_not_open=True,
                 )
+                # YoloUNO (PC_LINK_USB=1) nói qua USB-Serial-JTAG của ESP32-S3: DTR=1 báo có PC
+                # mở cổng, RTS=0 để không kéo chân reset của board (giống tools/fake_pc.py của TV2).
+                port.dtr = True
+                port.rts = False
+                port.open()
             except (serial.SerialException, OSError, ValueError) as exc:
                 logger.debug("Chưa mở được UART %s: %s", self._url, exc)
             else:

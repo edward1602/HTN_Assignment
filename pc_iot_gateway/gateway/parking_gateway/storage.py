@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS plates (
     det_conf REAL,
     ocr_conf REAL,
     image_path TEXT,
-    created_at REAL NOT NULL
+    created_at REAL NOT NULL,
+    color TEXT
 );
 CREATE TABLE IF NOT EXISTS commands (
     command_id TEXT PRIMARY KEY,
@@ -51,7 +52,8 @@ CREATE TABLE IF NOT EXISTS commands (
     status TEXT NOT NULL,
     gate TEXT,
     created_at REAL NOT NULL,
-    finished_at REAL
+    finished_at REAL,
+    code TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_frames_received ON frames (received_at);
 """
@@ -79,6 +81,12 @@ class Storage:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(SCHEMA)
+        columns = {row["name"] for row in self._db.execute("PRAGMA table_info(plates)")}
+        if "color" not in columns:  # gateway.db tạo trước khi có nhận diện màu biển
+            self._db.execute("ALTER TABLE plates ADD COLUMN color TEXT")
+        columns = {row["name"] for row in self._db.execute("PRAGMA table_info(commands)")}
+        if "code" not in columns:  # gateway.db tạo trước khi lưu mã lý do của YoloUNO
+            self._db.execute("ALTER TABLE commands ADD COLUMN code TEXT")
 
     def close(self):
         with self._lock:
@@ -121,7 +129,7 @@ class Storage:
         with self._lock, self._db:
             self._db.execute(
                 "INSERT INTO plates (node_id, boot_id, frame_seq, slot, status, plate, det_conf, ocr_conf,"
-                " image_path, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " image_path, created_at, color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     *_frame_key(frame_id),
                     slot,
@@ -131,13 +139,15 @@ class Storage:
                     reading.ocr_conf,
                     image_path,
                     created_at,
+                    reading.color.value if reading.color else None,
                 ),
             )
 
     def save_command(self, cmd):
         with self._lock, self._db:
             self._db.execute(
-                "INSERT OR REPLACE INTO commands VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO commands (command_id, action, source, ttl_ms, status, gate, created_at,"
+                " finished_at, code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     cmd.command_id,
                     cmd.action,
@@ -147,6 +157,7 @@ class Storage:
                     cmd.gate,
                     cmd.wall_time,
                     cmd.finished_wall_time,
+                    cmd.code,
                 ),
             )
 

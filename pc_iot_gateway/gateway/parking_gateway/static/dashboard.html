@@ -115,6 +115,7 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .roi.FREE .tag{background:var(--free)}.roi.OCCUPIED .tag{background:var(--occ)}
 .roi .ptag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#fff;color:#111;border:2px solid #111;border-radius:4px;
   font:700 12px/16px var(--mono);padding:1px 6px;white-space:nowrap}
+.roi .ptag.reading{background:rgba(0,0,0,.6);color:#fff;border:1px dashed #fff;font-weight:600}
 .hide-roi .roi-layer{display:none}
 .overlay-chip{position:absolute;top:8px;right:8px;display:flex;gap:6px;align-items:center;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.62);
   color:#fff;font:600 11px/16px var(--mono)}
@@ -136,10 +137,16 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .slots{display:flex;flex-direction:column;gap:10px}
 .slot{border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;grid-template-columns:54px 1fr auto;gap:6px 12px;align-items:center;
   background:var(--panel-2);border-left:4px solid var(--unk)}
+.slot.pending .plate{opacity:.45}
 .slot.FREE{border-left-color:var(--free)}.slot.OCCUPIED{border-left-color:var(--occ)}
 .slot .name{grid-row:span 3;font:700 22px/1 var(--mono);text-align:center}
 .slot .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .plate{display:inline-block;background:#fff;color:#111;border:2px solid #111;border-radius:5px;padding:1px 8px;font:700 15px/20px var(--mono);letter-spacing:.8px}
+.plate.BLUE,.ptag.BLUE{background:#1f4fa8;color:#fff;border-color:#0d2a63}
+.plate.YELLOW,.ptag.YELLOW{background:#f5c400;color:#111}
+.plate.RED,.ptag.RED{background:#c62828;color:#fff;border-color:#6d1010}
+.pcolor{font-size:11px;color:var(--muted)}
+.pcolor i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid var(--line-2);margin-right:4px;vertical-align:-1px}
 .plate.none{background:transparent;color:var(--dim);border:1px dashed var(--line-2);font-weight:500;font-size:12px}
 .slot .right{grid-row:span 3;text-align:right;font-size:12px;color:var(--muted)}
 .bar{height:5px;width:90px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle}
@@ -335,6 +342,14 @@ footer b{color:var(--muted);font-weight:600}
         <dt>Thời gian phản hồi</dt><dd id="cmdLat">—</dd>
         <dt>Hạn lệnh (TTL)</dt><dd id="cmdTtl">—</dd>
       </dl>
+      <div class="mini-h" style="margin-top:14px"><span>YoloUNO (io_state)</span><span class="mono" id="ioUp">—</span></div>
+      <dl class="kv">
+        <dt>Chế độ cổng</dt><dd id="ioMode">—</dd>
+        <dt>Còn được vào</dt><dd id="ioAvail">—</dd>
+        <dt>Cảm biến F_IN / F_OUT</dt><dd id="ioFio">—</dd>
+        <dt>Xe vào / ra</dt><dd id="ioCount">—</dd>
+        <dt>Camera (ESP-NOW)</dt><dd id="ioSensor">—</dd>
+      </dl>
     </div></div>
   </section>
 
@@ -351,6 +366,7 @@ footer b{color:var(--muted);font-weight:600}
       <div class="stack" id="qStack"></div><div class="legend" id="qLegend" style="margin-top:0"></div>
       <div class="mini-h"><span>Đọc biển số (AI)</span><span class="mono" id="pPct">—</span></div>
       <div class="stack" id="pStack"></div><div class="legend" id="pLegend" style="margin-top:0"></div>
+      <div class="mini-h"><span>Màu biển (biển đọc được)</span></div><div id="pColors" style="font-size:12px"></div>
     </div>
   </section>
   <section class="card s4 wide-md">
@@ -367,7 +383,7 @@ footer b{color:var(--muted);font-weight:600}
       <button role="tab" data-tab="alarms">Sự kiện cảnh báo<span class="count" id="cAlarms"></span></button>
     </div>
     <div class="filters">
-      <input type="search" id="q" placeholder="Lọc theo biển số, khung, trạng thái…" aria-label="Lọc nhật ký">
+      <input type="search" id="q" placeholder="Lọc theo biển số, màu biển, khung, trạng thái…" aria-label="Lọc nhật ký">
       <select id="slotFilter" aria-label="Lọc theo ô"><option value="">Mọi ô</option><option>P1</option><option>P2</option><option>P3</option></select>
       <span class="muted" style="font-size:12px;margin-left:auto" id="histInfo">Lấy <span id="histN">60</span> bản ghi mới nhất · làm mới 3 s</span>
     </div>
@@ -394,7 +410,14 @@ const VI = {FREE: "Trống", OCCUPIED: "Có xe", UNKNOWN: "Chưa rõ", OPEN: "M�
   OK: "OK", STALE: "CŨ", NO_DATA: "CHƯA CÓ", READ: "Đọc được", UNREADABLE: "Không đọc được", NO_PLATE: "Không thấy biển",
   OCR_UNAVAILABLE: "Dịch vụ AI lỗi", COMPLETE: "Đủ", MISSING_IMAGE: "Thiếu ảnh", MISSING_STATUS: "Thiếu trạng thái",
   APPLIED: "Đã thực hiện", REJECTED: "Bị từ chối", TIMEOUT: "Hết hạn", UART_OFFLINE: "UART mất", PENDING: "Đang chờ",
-  ACTIVATED: "Bật", CLEARED: "Tắt", web: "Web UI", coreiot: "CoreIOT"};
+  ACTIVATED: "Bật", CLEARED: "Tắt", web: "Web UI", coreiot: "CoreIOT",
+  // Trạng thái cổng và mã kết quả lệnh của YoloUNO (TV2: gate_fsm.cpp, cmd_handler.cpp)
+  OPEN_WAIT: "MỞ · chờ xe", PASSING: "Xe đang qua", CLEARING: "Chờ xe qua hẳn", EXIT_OPEN: "MỞ · xe ra", CLOSING: "Đang đóng",
+  AUTO: "Tự động", MANUAL: "Thủ công", MOVING: "Đang quay",
+  ALREADY: "Cổng đã ở trạng thái đó", REJECTED_FULL: "Hết chỗ", REJECTED_NO_DATA: "Chưa có dữ liệu ô",
+  REJECTED_BLOCKED: "Có xe đang qua cổng", EXPIRED: "Lệnh quá hạn", BAD_COMMAND: "Lệnh sai định dạng", ERROR: "YoloUNO bận"};
+const GATE_OPEN = new Set(["OPEN", "OPEN_WAIT", "PASSING", "CLEARING", "EXIT_OPEN"]);
+const cmdText = (c) => vi(c.status) + (c.code && c.code !== "OK" ? ` · ${vi(c.code)}` : "");
 const vi = (k) => (k in VI ? VI[k] : k);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const badge = (v, label) => `<span class="badge b-${esc(v)}">${esc(label ?? vi(v))}</span>`;
@@ -407,6 +430,13 @@ const fmtAge = (s) => {
   const m = Math.floor(s / 60);
   if (m < 60) return `${m} ph ${Math.round(s % 60)} s`;
   return `${Math.floor(m / 60)} h ${m % 60} ph`;
+};
+const PLATE_COLORS = {WHITE: ["Biển trắng", "xe cá nhân / doanh nghiệp", "#f4f4f4"], BLUE: ["Biển xanh", "cơ quan nhà nước", "#1f4fa8"],
+  YELLOW: ["Biển vàng", "xe kinh doanh vận tải", "#f5c400"], RED: ["Biển đỏ", "quân đội", "#c62828"]};
+const plateTag = (text, color, extra = "") => `<span class="plate ${esc(color || "")}"${extra}>${esc(text)}</span>`;
+const colorLabel = (color, long = false) => {
+  const c = PLATE_COLORS[color];
+  return c ? `<span class="pcolor"><i style="background:${c[2]}"></i>${c[0]}${long ? " · " + c[1] : ""}</span>` : "";
 };
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
 const ALARM_DEFAULT = {high_pct: 80, low_pct: 70, required_observations: 2};
@@ -501,16 +531,23 @@ function renderKpis(s) {
   $("fData").textContent = s.frame_id ? `khung #${s.frame_id.frame_seq} · tuổi ${fmtAge(s.data_age_s)}` : "chưa nhận khung nào";
   setKpi("kData", s.data_quality === "OK" ? "ok" : s.data_quality === "UNKNOWN" ? "warn" : "crit");
   const latest = SLOTS.map((k) => ({slot: k, ...s.plates[k]})).filter((p) => p.plate).sort((x, y) => x.age_s - y.age_s)[0];
-  $("vPlate").textContent = latest ? latest.plate : "—";
-  $("fPlate").textContent = latest ? `ô ${latest.slot} · ${fmtAge(latest.age_s)} trước · OCR ${latest.conf != null ? (latest.conf * 100).toFixed(0) + "%" : "—"}` : "chưa đọc được biển nào";
+  $("vPlate").innerHTML = latest ? plateTag(latest.plate, latest.color, ' style="font-size:22px;line-height:30px"') : "—";
+  $("fPlate").textContent = latest ? `${PLATE_COLORS[latest.color]?.[0] ?? "Chưa rõ màu"} · ô ${latest.slot} · ${fmtAge(latest.age_s)} trước · OCR ${latest.conf != null ? (latest.conf * 100).toFixed(0) + "%" : "—"}` : "chưa đọc được biển nào";
 }
 
 /* ---------- Render: camera & slots ---------- */
-function roiHtml(slots, plates) {
+// Ảnh mới hiện ngay khi tới, còn OCR mất ~1–2 s: trong lúc đó không gán biển của khung cũ lên ảnh mới.
+function ocrPending(s) {
+  const last = s.sensor.last;
+  return !!(last && last.result === "accepted" && fid(last.frame_id) !== fid(s.ocr_frame_id));
+}
+
+function roiHtml(slots, plates, pending = false) {
   const rois = state.config?.rois || {};
   return SLOTS.filter((k) => rois[k]).map((k) => {
     const r = rois[k], st = slots?.[k]?.state || "UNKNOWN", p = plates?.[k];
-    const plate = p && p.plate && p.status === "READ" ? `<span class="ptag">${esc(p.plate)}</span>` : "";
+    const plate = pending && st !== "FREE" ? `<span class="ptag reading">đang đọc biển…</span>`
+      : p && p.plate && p.status === "READ" && st !== "FREE" ? `<span class="ptag ${esc(p.color || "")}">${esc(p.plate)}</span>` : "";
     return `<div class="roi ${esc(st)}" style="left:${r.x0 * 100}%;top:${r.y0 * 100}%;width:${(r.x1 - r.x0) * 100}%;height:${(r.y1 - r.y0) * 100}%">
       <span class="tag">${k} · ${esc(vi(st))}</span>${plate}</div>`;
   }).join("");
@@ -518,7 +555,7 @@ function roiHtml(slots, plates) {
 
 function renderCamera(s) {
   const last = s.sensor.last;
-  $("roiLayer").innerHTML = $("cam").classList.contains("has") ? roiHtml(s.slots, s.plates) : "";
+  $("roiLayer").innerHTML = $("cam").classList.contains("has") ? roiHtml(s.slots, s.plates, ocrPending(s)) : "";
   const cmd = s.sensor.command;
   $("devCmd").textContent = cmd ? `Lệnh ${cmd.kind === "reset" ? "reset" : "chụp"} #${cmd.command_id} chờ Sensor lấy (${fmtAge(cmd.age_s)})` : "";
   $("btnCapture").disabled = $("btnReset").disabled = !!cmd;
@@ -540,41 +577,55 @@ function renderCamera(s) {
       $("camImg").hidden = false;
       $("camEmpty").hidden = true;
       $("cam").classList.add("has");
-      $("roiLayer").innerHTML = roiHtml(s.slots, s.plates);
+      $("roiLayer").innerHTML = roiHtml(s.slots, s.plates, ocrPending(s));
     };
     img.src = "/api/frames/latest?t=" + Date.now();
   }
 }
 
 function renderSlots(s) {
-  $("slotSub").textContent = s.frame_id ? `khung ${fid(s.frame_id)}` : "chưa có khung";
+  const pending = ocrPending(s);
+  $("slotSub").textContent = (s.frame_id ? `khung ${fid(s.frame_id)}` : "chưa có khung") +
+    (pending ? ` · đang đọc biển (biển số dưới đây của khung #${s.ocr_frame_id ? s.ocr_frame_id.frame_seq : "—"})` : "");
   $("slots").innerHTML = SLOTS.map((k) => {
     const sl = s.slots[k], p = s.plates[k];
     const conf = sl.conf || 0;
     // tracker giữ biển READ gần nhất; chỉ coi là biển hiện tại khi kết quả OCR mới nhất cũng là READ
-    const plate = p.plate && p.status === "READ" ? `<span class="plate">${esc(p.plate)}</span>`
+    // Ô trống thì không có biển, dù kết quả OCR gần nhất (có thể của khung cũ hơn) còn ghi READ
+    const plate = sl.state === "FREE" ? `<span class="plate none">ô trống</span>`
+      : p.plate && p.status === "READ" ? `${plateTag(p.plate, p.color)} ${colorLabel(p.color, true)}`
       : `<span class="plate none">không có biển</span>${p.plate ? `<span class="dim">lần cuối ${esc(p.plate)}</span>` : ""}`;
-    return `<div class="slot ${esc(sl.state)}">
+    return `<div class="slot ${esc(sl.state)}${pending && sl.state !== "FREE" ? " pending" : ""}">
       <div class="name">${k}</div>
       <div class="row">${badge(sl.state)}<span>tin cậy</span><span class="bar"><i style="width:${conf * 100}%"></i></span><span class="mono">${(conf * 100).toFixed(0)}%</span></div>
       <div class="right">${p.age_s != null ? fmtAge(p.age_s) + " trước" : ""}<br>${p.frame_id ? "khung #" + p.frame_id.frame_seq : ""}</div>
       <div class="row">${plate}</div>
-      <div class="row">${p.status ? badge(p.status) : '<span class="dim">chưa chạy OCR</span>'}${p.conf != null && p.status === "READ" ? `<span class="mono">OCR ${(p.conf * 100).toFixed(0)}%</span>` : ""}</div>
+      <div class="row">${p.status ? badge(p.status) : '<span class="dim">chưa chạy OCR</span>'}${p.status === "UNREADABLE" && p.color ? colorLabel(p.color) : ""}${p.conf != null && p.status === "READ" ? `<span class="mono">OCR ${(p.conf * 100).toFixed(0)}%</span>` : ""}</div>
     </div>`;
   }).join("");
 }
 
 /* ---------- Render: gate ---------- */
 function renderGate(s) {
-  const g = s.gate;
+  const g = s.gate, open = GATE_OPEN.has(g);
   $("gateState").textContent = g === "UNKNOWN" ? "CHƯA RÕ" : vi(g);
-  $("gateState").style.color = g === "OPEN" ? "var(--ok)" : g === "CLOSED" ? "var(--text)" : "var(--muted)";
-  $("arm").setAttribute("transform", g === "OPEN" ? "rotate(-78 30 95)" : "rotate(0 30 95)");
+  $("gateState").style.color = open ? "var(--ok)" : g === "CLOSED" ? "var(--text)" : "var(--muted)";
+  $("arm").setAttribute("transform", open ? "rotate(-78 30 95)" : g === "CLOSING" ? "rotate(-40 30 95)" : "rotate(0 30 95)");
   $("arm").style.opacity = g === "UNKNOWN" ? ".45" : "1";
   $("gateSrc").textContent = s.connections.uart ? "theo io_state / command_result" : "UART mất kết nối";
   const busy = state.cmd && state.cmd.status === "PENDING";
   $("btnOpen").disabled = $("btnClose").disabled = !s.connections.uart || busy;
   $("cmdTtl").textContent = state.config ? `${state.config.command_ttl_ms} ms` : "—";
+  const io = s.yolouno;
+  $("ioUp").textContent = io && io.uptime_s != null ? `chạy ${fmtAge(io.uptime_s)}` : "chưa có io_state";
+  $("ioMode").textContent = io && io.mode ? vi(io.mode) + (io.servo ? ` · servo ${vi(io.servo)}` : "") : "—";
+  $("ioAvail").innerHTML = !io || io.available == null ? "—"
+    : `<b>${io.available}</b> chỗ (trống ${io.free ?? "—"}, chờ ghi nhận ${io.pending ?? "—"})` +
+      (io.denied ? ` ${badge("REJECTED", "Hết chỗ, xe đang chờ")}` : "");
+  const fs = (b, f) => (f ? badge("REJECTED", "Lỗi") : b == null ? "—" : b ? "bị chặn" : "trống");
+  $("ioFio").innerHTML = io ? `${fs(io.f_in, io.f_in_fault)} / ${fs(io.f_out, io.f_out_fault)}` : "—";
+  $("ioCount").textContent = io && io.entries != null ? `${io.entries} / ${io.exits ?? "—"}` : "—";
+  $("ioSensor").textContent = io ? (io.sensor_online == null ? "—" : io.sensor_online ? "đang gửi snapshot" : "mất snapshot") : "—";
 }
 
 function renderCommand() {
@@ -588,7 +639,7 @@ function renderCommand() {
   if (st === "UART_OFFLINE") { $("tl2").className = "st fail"; $("tl3t").textContent = vi(st); return; }
   $("tl2").className = "st done";
   $("tl3").className = "st " + (st === "PENDING" ? "busy" : st === "APPLIED" ? "done" : "fail");
-  $("tl3t").textContent = vi(st);
+  $("tl3t").textContent = cmdText(c);
 }
 
 async function sendGate(action) {
@@ -608,7 +659,7 @@ async function sendGate(action) {
     const done = c && c.ok && c.body.status !== "PENDING";
     if (done || Date.now() - started > 15000) {
       clearInterval(state.cmdPoll);
-      if (done) toast(`${vi(action)} cổng: ${vi(c.body.status)}`, c.body.status === "APPLIED" ? "ok" : "crit");
+      if (done) toast(`${vi(action)} cổng: ${cmdText(c.body)}`, c.body.status === "APPLIED" ? "ok" : "crit");
       if (state.status) renderGate(state.status);
     }
   }, 300);
@@ -679,6 +730,9 @@ function renderFlowHistory(h) {
   h.plates.forEach((r) => (p[r.status] = (p[r.status] || 0) + 1));
   const seen = p.READ + p.UNREADABLE;
   $("pPct").textContent = seen ? `${pct(p.READ, seen)}% đọc được / ${seen} biển` : "—";
+  const col = {};
+  h.plates.filter((r) => r.status === "READ" && r.color).forEach((r) => (col[r.color] = (col[r.color] || 0) + 1));
+  $("pColors").innerHTML = Object.keys(PLATE_COLORS).filter((c) => col[c]).map((c) => `${colorLabel(c)} <b class="mono">${col[c]}</b>`).join(" &nbsp; ") || '<span class="dim">chưa có biển đọc được</span>';
   stackBar("pStack", "pLegend", [["Đọc được", p.READ, "var(--ok)"], ["Không đọc", p.UNREADABLE, "var(--warn)"],
     ["Không biển", p.NO_PLATE, "var(--unk)"], ["AI lỗi", p.OCR_UNAVAILABLE, "var(--crit)"]], h.plates.length || 1);
 }
@@ -793,13 +847,14 @@ const TABLES = {
     })),
   },
   plates: {
-    head: ["Thời gian", "Khung", "Ô", "Kết quả", "Biển số", "Phát hiện", "OCR"],
-    num: [5, 6],
+    head: ["Thời gian", "Khung", "Ô", "Kết quả", "Biển số", "Màu biển", "Phát hiện", "OCR"],
+    num: [6, 7],
     rows: (h) => h.plates.map((p) => ({
-      text: [fid(p.frame_id), p.slot, p.status, p.plate || ""].join(" "),
+      text: [fid(p.frame_id), p.slot, p.status, p.plate || "", PLATE_COLORS[p.color]?.[0] || ""].join(" "),
       slot: p.slot,
       html: `<td class="mono">${hms(p.created_at)}</td><td class="mono">${fid(p.frame_id)}</td><td class="mono"><b>${esc(p.slot)}</b></td>` +
-        `<td>${badge(p.status)}</td><td>${p.plate ? `<span class="plate" style="font-size:13px">${esc(p.plate)}</span>` : '<span class="dim">—</span>'}</td>` +
+        `<td>${badge(p.status)}</td><td>${p.plate ? plateTag(p.plate, p.color, ' style="font-size:13px"') : '<span class="dim">—</span>'}</td>` +
+        `<td>${colorLabel(p.color) || '<span class="dim">—</span>'}</td>` +
         `<td class="num">${p.det_conf != null ? (p.det_conf * 100).toFixed(0) + "%" : "—"}</td><td class="num">${p.ocr_conf != null ? (p.ocr_conf * 100).toFixed(0) + "%" : "—"}</td>`,
     })),
   },
@@ -807,10 +862,10 @@ const TABLES = {
     head: ["Thời gian", "Mã lệnh", "Lệnh", "Nguồn", "Kết quả", "Cổng sau lệnh", "Phản hồi", "TTL"],
     num: [6, 7],
     rows: (h) => h.commands.map((c) => ({
-      text: [c.command_id, c.action, c.source, c.status, c.gate || ""].join(" "),
+      text: [c.command_id, c.action, c.source, c.status, c.code || "", c.gate || ""].join(" "),
       slot: null,
       html: `<td class="mono">${hms(c.created_at)}</td><td class="mono">${esc(c.command_id)}</td><td><b>${esc(vi(c.action))}</b></td>` +
-        `<td>${esc(vi(c.source))}</td><td>${badge(c.status)}</td><td>${c.gate ? esc(vi(c.gate)) : "—"}</td>` +
+        `<td>${esc(vi(c.source))}</td><td>${badge(c.status, cmdText(c))}</td><td>${c.gate ? esc(vi(c.gate)) : "—"}</td>` +
         `<td class="num">${c.finished_at ? Math.round((c.finished_at - c.created_at) * 1000) + " ms" : "—"}</td><td class="num">${c.ttl_ms} ms</td>`,
     })),
   },

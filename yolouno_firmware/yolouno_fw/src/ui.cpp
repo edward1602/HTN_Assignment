@@ -33,29 +33,27 @@ static void drawOled() {
   oled.clearDisplay();
   oled.setTextColor(SSD1306_WHITE);
 
+  // Dong 1: so cho trong
   oled.setTextSize(2); oled.setCursor(0, 0);
   snprintf(buf, sizeof(buf), "TRONG %d/%d", g.freeNow, SLOT_COUNT);
   oled.print(buf);
 
+  // Dong 2-4: trang thai tung o P1, P2, P3 (FREE / OCCUPIED / UNKNOWN)
   oled.setTextSize(1);
   for (int i = 0; i < SLOT_COUNT; i++) {
     snprintf(buf, sizeof(buf), "P%d: %s", i + 1, slots_stateName(slots_state(i)));
-    oled.setCursor(0, 17 + i * 9);
+    oled.setCursor(0, 20 + i * 11);
     oled.print(buf);
   }
 
-  // thong bao theo muc uu tien, hien toi da 2 dong
-  const char* msg[4]; int nm = 0;
-  if (g.inFault || g.outFault)           msg[nm++] = "! LOI CAM BIEN CONG";
-  if (!slots_sensorOnline())             msg[nm++] = "! MAT KET NOI SENSOR";
-  if (g.denied)                          msg[nm++] = "DAY - XE DANG CHO";
-  PlateInfo p; char pl[24] = "";
-  if (uart_getPlate(&p) && (millis() - p.rxMs) < 300000UL) {
-    if (p.slot) snprintf(pl, sizeof(pl), "P%u: %s", p.slot, p.text); else snprintf(pl, sizeof(pl), "BS: %s", p.text);
-    msg[nm++] = pl;
+  // Dong 5 (nho, duoi cung): canh bao quan trong nhat, neu khong co thi hien trang thai cong
+  oled.setCursor(0, 54);
+  if (g.inFault || g.outFault)      oled.print("! LOI CAM BIEN CONG");
+  else if (!slots_sensorOnline())   oled.print("! MAT KET NOI SENSOR");
+  else {
+    snprintf(buf, sizeof(buf), "Cong: %s [%s]", gate_stateName(), g.autoMode ? "AUTO" : "TAY");
+    oled.print(buf);
   }
-  if (!uart_pcOnline())                  msg[nm++] = "PC offline";
-  for (int i = 0; i < nm && i < 2; i++) { oled.setCursor(0, 46 + i * 9); oled.print(msg[i]); }
   oled.display();
 }
 

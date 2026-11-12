@@ -5,7 +5,7 @@ import json
 import re
 import threading
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from pathlib import Path
 
@@ -25,12 +25,22 @@ class PlateStatus(str, Enum):
     OCR_UNAVAILABLE = "OCR_UNAVAILABLE"
 
 
+class PlateColor(str, Enum):
+    """Màu nền biển số Việt Nam."""
+
+    WHITE = "WHITE"  # xe cá nhân, doanh nghiệp
+    BLUE = "BLUE"  # cơ quan nhà nước
+    YELLOW = "YELLOW"  # xe kinh doanh vận tải
+    RED = "RED"  # quân đội
+
+
 @dataclass(frozen=True)
 class PlateReading:
     status: PlateStatus
     plate: str | None = None
     det_conf: float | None = None
     ocr_conf: float | None = None
+    color: PlateColor | None = None
 
 
 UNAVAILABLE = PlateReading(PlateStatus.OCR_UNAVAILABLE)
@@ -82,6 +92,54 @@ def is_vietnamese_plate(text):
     return VN_PLATE.fullmatch(re.sub(r"[-.\s]", "", text)) is not None
 
 
+# Ngưỡng đo trên ảnh OV2640 thật (camera ám xanh, màu nhạt): trong vùng biển đã thu vào 10% mỗi cạnh,
+# biển xanh có 63–70% điểm ảnh rơi vào dải xanh, biển trắng nhiều nhất 13%. Dải vàng/đỏ chưa có mẫu thật.
+COLOR_MIN_SAT = 45  # thang 0–255 của Pillow
+COLOR_MIN_VAL = 40
+COLOR_MIN_SHARE = 0.35
+COLOR_BANDS = (
+    (PlateColor.BLUE, ((170, 260),)),
+    (PlateColor.YELLOW, ((35, 75),)),
+    (PlateColor.RED, ((0, 20), (335, 360))),
+)
+
+
+def classify_plate_color(image_bytes, bbox):
+    """Màu nền biển trong bbox (toạ độ pixel của ảnh ROI); None khi không xét được."""
+    try:
+        x1, y1, x2, y2 = (int(bbox[key]) for key in ("x1", "y1", "x2", "y2"))
+        with Image.open(io.BytesIO(image_bytes)) as image:
+            width, height = image.size
+            dx, dy = (x2 - x1) // 10, (y2 - y1) // 6
+            box = (max(0, x1 + dx), max(0, y1 + dy), min(width, x2 - dx), min(height, y2 - dy))
+            if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+                return None
+            hsv = image.convert("RGB").crop(box).convert("HSV")
+            pixels = hsv.get_flattened_data() if hasattr(hsv, "get_flattened_data") else hsv.getdata()
+    except (KeyError, TypeError, ValueError, OSError):
+        return None
+    total = 0
+    counts = dict.fromkeys((color for color, _ in COLOR_BANDS), 0)
+    for h, s, v in pixels:
+        total += 1
+        if s < COLOR_MIN_SAT or v < COLOR_MIN_VAL:
+            continue
+        degrees = h * 360 / 255
+        for color, ranges in COLOR_BANDS:
+            if any(low <= degrees <= high for low, high in ranges):
+                counts[color] += 1
+                break
+    color, count = max(counts.items(), key=lambda item: item[1])
+    return color if total and count / total >= COLOR_MIN_SHARE else PlateColor.WHITE
+
+
+def best_plate(payload):
+    try:
+        return max(payload["plates"], key=lambda plate: plate["detection_confidence"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def interpret_response(payload):
     try:
         count = payload["plate_count"]
@@ -119,9 +177,15 @@ class PlateClient:
                 files={"image_file": ("roi.png", png, "image/png")},
             )
             response.raise_for_status()
-            return interpret_response(response.json())
+            payload = response.json()
+            reading = interpret_response(payload)
         except (httpx.HTTPError, ValueError):
             return UNAVAILABLE
+        if reading.status in (PlateStatus.READ, PlateStatus.UNREADABLE):
+            best = best_plate(payload)
+            if best is not None:
+                reading = replace(reading, color=classify_plate_color(png, best.get("bbox")))
+        return reading
 
 
 class PlateTracker:

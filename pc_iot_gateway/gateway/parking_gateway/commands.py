@@ -27,6 +27,7 @@ class Command:
     wall_time: float = 0.0
     status: CommandStatus = CommandStatus.PENDING
     gate: str | None = None
+    code: str | None = None  # mã chi tiết của YoloUNO: OK, ALREADY, REJECTED_FULL, ...
     finished_wall_time: float | None = None
     rpc_id: str | None = None
     sent: bool = False
@@ -104,6 +105,8 @@ class CommandManager:
         if cmd is None or cmd.status is not CommandStatus.PENDING or not cmd.sent:
             return False
         status = CommandStatus.APPLIED if msg["result"] == "APPLIED" else CommandStatus.REJECTED
+        code = msg.get("code")
+        cmd.code = code if isinstance(code, str) and code else None
         self._finish(cmd, status, msg.get("gate"))
         return True
 

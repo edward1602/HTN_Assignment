@@ -1,5 +1,6 @@
 #include "preprocess.h"
 #include "config.h"
+#include <math.h>
 #include <string.h>
 
 PreResult pre_snapshot(const uint8_t* mac, const uint8_t* data, int len, SnapshotMsg* out) {
@@ -9,13 +10,33 @@ PreResult pre_snapshot(const uint8_t* mac, const uint8_t* data, int len, Snapsho
 #else
   (void)mac;
 #endif
-  if (len != (int)sizeof(SnapshotMsg)) return PRE_BAD_LEN;
-  SnapshotMsg m;
-  memcpy(&m, data, sizeof(m));
-  if (m.ver != MSG_VER || m.type != MSG_SNAPSHOT || m.node_id != SENSOR_NODE_ID) return PRE_BAD_FIELD;
+  if (!data || !out || len != (int)sizeof(ParkingNowSnapshot)) return PRE_BAD_LEN;
+
+  ParkingNowSnapshot wire;
+  memcpy(&wire, data, sizeof(wire));
+  if (wire.magic != PARKING_NOW_MAGIC || wire.version != PARKING_NOW_VERSION ||
+      wire.type != PARKING_NOW_SNAPSHOT) return PRE_BAD_FIELD;
+
+  SnapshotMsg m{};
+  m.ver = MSG_VER;
+  m.type = MSG_SNAPSHOT;
+  m.node_id = SENSOR_NODE_ID;
+  m.boot_id = wire.boot_id;
+  m.frame_seq = wire.frame_id;
+  // Snapshot duoc Sensor day vao queue ESP-NOW ngay sau suy luan. Hai bo
+  // khong chung moc millis(), nen captured_ms khong the tru truc tiep o day.
+  m.age_ms = 0;
+  m.retry = 0;
+  m.period_ms = wire.period_ms;
   for (int i = 0; i < SLOT_COUNT; i++) {
-    if (m.state[i] > SLOT_UNKNOWN) return PRE_BAD_FIELD;
-    if (m.conf[i] > 100) m.conf[i] = 100;
+    if (wire.state[i] == 'E') m.state[i] = SLOT_FREE;
+    else if (wire.state[i] == 'F') m.state[i] = SLOT_OCCUPIED;
+    else return PRE_BAD_FIELD;
+
+    // Do tin cay cua lop da chon = sigmoid(|logit|). Logit khong duoc
+    // hieu truc tiep la phan tram.
+    const float magnitude = fabsf((float)wire.logit_milli[i] / 1000.0f);
+    m.conf[i] = (uint8_t)(100.0f / (1.0f + expf(-magnitude)) + 0.5f);
   }
   *out = m;
   return PRE_OK;

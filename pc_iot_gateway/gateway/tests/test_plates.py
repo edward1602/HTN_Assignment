@@ -8,9 +8,11 @@ from PIL import Image
 from parking_gateway.plates import (
     OcrQueue,
     PlateClient,
+    PlateColor,
     PlateReading,
     PlateStatus,
     PlateTracker,
+    classify_plate_color,
     crop_rois,
     interpret_response,
     load_rois,
@@ -208,3 +210,73 @@ def test_queue_drops_oldest_when_full():
     assert queue.put("c") == "a"
     assert queue.dropped == 1
     assert [queue.get(0), queue.get(0), queue.get(0)] == ["b", "c", None]
+
+
+def plate_png(background, text=(20, 20, 20), size=(200, 120), box=(40, 30, 160, 90)):
+    """Ảnh ROI có biển màu `background` trong `box`, giữa biển có vạch ký tự."""
+    image = Image.new("RGB", size, (150, 150, 155))
+    plate_img = Image.new("RGB", (box[2] - box[0], box[3] - box[1]), background)
+    for x in range(10, plate_img.width - 10, 12):
+        plate_img.paste(text, (x, 20, x + 4, plate_img.height - 20))
+    image.paste(plate_img, box[:2])
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+BBOX = {"x1": 40, "y1": 30, "x2": 160, "y2": 90}
+
+
+@pytest.mark.parametrize(
+    ("background", "text", "expected"),
+    [
+        ((235, 235, 240), (20, 20, 20), PlateColor.WHITE),
+        ((185, 190, 215), (40, 40, 50), PlateColor.WHITE),  # biển trắng bị camera ám xanh nhẹ
+        ((40, 80, 170), (240, 240, 240), PlateColor.BLUE),
+        ((95, 120, 165), (225, 225, 230), PlateColor.BLUE),  # xanh nhạt như ảnh OV2640 thật
+        ((235, 190, 20), (20, 20, 20), PlateColor.YELLOW),
+        ((200, 30, 35), (240, 240, 240), PlateColor.RED),
+    ],
+)
+def test_classify_plate_color(background, text, expected):
+    assert classify_plate_color(plate_png(background, text), BBOX) is expected
+
+
+@pytest.mark.parametrize(
+    ("data", "bbox"),
+    [
+        (b"not an image", BBOX),
+        (None, BBOX),
+        (b"", {"x1": 0}),
+        (b"", None),
+    ],
+)
+def test_classify_plate_color_bad_input_is_none(data, bbox):
+    data = plate_png((40, 80, 170)) if data == b"" else data
+    assert classify_plate_color(data, bbox) is None
+
+
+def test_classify_plate_color_tiny_box_is_none():
+    assert classify_plate_color(plate_png((40, 80, 170)), {"x1": 40, "y1": 30, "x2": 43, "y2": 32}) is None
+
+
+def test_client_attaches_color_from_best_bbox():
+    png = plate_png((40, 80, 170), (240, 240, 240))
+    weak = {**plate(), "detection_confidence": 0.1, "bbox": {"x1": 0, "y1": 0, "x2": 30, "y2": 20}}
+    best = {**plate(), "detection_confidence": 0.9, "bbox": BBOX}
+
+    def handler(request):
+        return httpx.Response(200, json={"plate_count": 2, "plates": [weak, best]})
+
+    reading = PlateClient("http://x", transport=httpx.MockTransport(handler)).recognize(png)
+    assert reading.status is PlateStatus.READ
+    assert reading.color is PlateColor.BLUE
+
+
+def test_client_no_plate_has_no_color():
+    def handler(request):
+        return httpx.Response(200, json={"plate_count": 0, "plates": []})
+
+    reading = PlateClient("http://x", transport=httpx.MockTransport(handler)).recognize(plate_png((40, 80, 170)))
+    assert reading.status is PlateStatus.NO_PLATE
+    assert reading.color is None
