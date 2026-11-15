@@ -7,6 +7,7 @@ from collections import Counter, deque
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import evidence
 from .alarm import HIGH_PCT, LOW_PCT, REQUIRED_OBSERVATIONS, AlarmEngine, occupancy_percent
 from .commands import CommandManager
 from .device import BootSessions, DeviceCommands, occupancy_slots
@@ -19,6 +20,7 @@ logger = logging.getLogger(__name__)
 # Trạng thái cổng của YoloUNO (INTERFACE_CONTRACT §B) coi là "đóng"; còn lại (OPEN_WAIT, PASSING...) là mở
 GATE_CLOSED_STATES = frozenset({"CLOSED", "CLOSING", "UNKNOWN"})
 GATE_KEYS = ("gate", "gate_open", "gate_locked")  # khóa telemetry CoreIOT của cổng, gửi lại sau mỗi lệnh
+
 
 @dataclass
 class ImagePart:
@@ -171,6 +173,14 @@ class GatewayCore:
             frame_id = self._sessions.resolve(device_id, frame_no, boot_id)
             result = self.ingest_frame(frame_id, jpeg, age_ms, period_s or self._config.period_s)
             if result == Arrival.ACCEPTED.value:
+                evidence.log(
+                    "T08",
+                    "Nhận ảnh %s khung %s qua HTTPS: %.0f KB, X-Occupancy=%s",
+                    device_id,
+                    evidence.frame_text(frame_id),
+                    len(jpeg) / 1024,
+                    occupancy or "-",
+                )
                 self._on_slots({"frame_id": frame_id, "slots": occupancy_slots(occupancy), "age_ms": age_ms})
             self._last_sensor = {
                 "device_id": device_id,
@@ -226,7 +236,17 @@ class GatewayCore:
             cmd = self._commands.submit(action, source, ttl_ms, rpc_id)
             self._storage.save_command(cmd)
             self._commands.pump()
-            return cmd
+        if source == "web":
+            evidence.log("T10", "Người vận hành bấm %s cổng trên giao diện local, lệnh %s", action, cmd.command_id)
+        evidence.log(
+            "T08",
+            "Phân phối lệnh %s %s (nguồn %s) xuống YoloUNO qua UART: %s",
+            action,
+            cmd.command_id,
+            source,
+            "đã gửi, chờ kết quả" if cmd.status.value == "PENDING" else cmd.status.value,
+        )
+        return cmd
 
     def get_command(self, command_id):
         return self._storage.get_command(command_id)
@@ -269,6 +289,7 @@ class GatewayCore:
         job = self._ocr.get(timeout)
         if job is None:
             return False
+        started = time.perf_counter()
         try:
             crops = crop_rois(job.jpeg, self._rois, self._config.roi_scale)
         except ValueError as exc:
@@ -283,6 +304,18 @@ class GatewayCore:
             called = [reading for slot, reading in readings.items() if slot not in free]
             if called:
                 self._plate_service_ok = all(reading.status is not PlateStatus.OCR_UNAVAILABLE for reading in called)
+            evidence.log(
+                "T09",
+                "AI trên Gateway phân tích khung %s: %d/%d ô gọi OCR, %.0f ms -> %s",
+                evidence.frame_text(job.frame_id),
+                len(called),
+                len(readings),
+                (time.perf_counter() - started) * 1000,
+                " ".join(
+                    f"{slot}={r.plate or r.status.value}" + (f"/{r.color.value}" if r.color else "")
+                    for slot, r in readings.items()
+                ),
+            )
         self._apply_plates(job, readings)
         return True
 
@@ -333,6 +366,13 @@ class GatewayCore:
     def _save_finished(self, frames):
         for frame in frames:
             image, status = frame.image, frame.status
+            evidence.log(
+                "T08",
+                "Tổng hợp khung %s: %s, ô %s, lưu SQLite",
+                evidence.frame_text(frame.frame_id),
+                frame.quality.value,
+                " ".join(f"{name}={r.state.value}" for name, r in status.slots.items()) if status else "-",
+            )
             received_at = image.received_at if image else status.received_at
             self._storage.save_frame(
                 frame.frame_id,
@@ -359,6 +399,15 @@ class GatewayCore:
                 self._plate_meta[slot] = (job.frame_id, now)
                 self._last_plate, self._last_plate_slot = reading.plate, slot
                 self._last_plate_color = reading.color.value if reading.color else None
+                evidence.log(
+                    "T09",
+                    "Phát hiện biển %s ô %s (màu %s, phát hiện %.0f%%, OCR %.0f%%) -> gửi YoloUNO + CoreIOT",
+                    reading.plate,
+                    slot,
+                    reading.color.value if reading.color else "?",
+                    (reading.det_conf or 0) * 100,
+                    (reading.ocr_conf or 0) * 100,
+                )
                 self._uart.send(
                     {
                         "type": "plate_result",
@@ -373,6 +422,15 @@ class GatewayCore:
 
     def _on_command_finish(self, cmd):
         self._storage.save_command(cmd)
+        evidence.log(
+            "T08",
+            "YoloUNO trả kết quả lệnh %s %s: %s, cổng=%s%s",
+            cmd.action,
+            cmd.command_id,
+            cmd.status.value,
+            cmd.gate or "-",
+            f", phản hồi CoreIOT RPC {cmd.rpc_id}" if cmd.rpc_id is not None else "",
+        )
         if cmd.gate:
             self._set_gate(cmd.gate)
         # Gửi lại gate dù không đổi: Switch CoreIOT vừa bật/tắt sẽ quay về trạng thái thật khi lệnh bị từ chối

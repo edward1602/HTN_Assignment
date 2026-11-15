@@ -14,6 +14,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
+from . import evidence
 from .commands import CommandStatus
 from .device import CAPTURE, DEVICE_ID, OCCUPANCY, RESET
 from .protocol import MAX_U32, FrameId
@@ -112,7 +113,8 @@ def create_app(core, config):
     page = DASHBOARD.read_text(encoding="utf-8")
 
     @app.get("/", response_class=HTMLResponse)
-    def index():
+    def index(request: Request):
+        evidence.log("T10", "Mở giao diện giám sát - điều khiển trên Gateway local (%s)", request.client.host)
         return HTMLResponse(page, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/config")
@@ -148,6 +150,7 @@ def create_app(core, config):
         cmd = core.device_commands.create(CAPTURE if kind == "capture" else RESET)
         if cmd is None:
             raise HTTPException(409, "đang có lệnh khác chờ Sensor")
+        evidence.log("T10", "Gửi lệnh %s cho Sensor từ giao diện local, mã %s", kind, cmd.command_id)
         return {"command_id": cmd.command_id, "kind": cmd.kind}
 
     @app.get("/api/frames/latest")

@@ -11,8 +11,13 @@ from .protocol import LineBuffer, ProtocolError, encode_message, parse_message
 logger = logging.getLogger(__name__)
 
 
+# YoloUNO đọc USB CDC mỗi 5 ms với bộ đệm nhận mặc định ~256 byte; 3 plate_result (~125 byte mỗi bản)
+# gửi dồn một lúc sẽ tràn và mất bản cuối (P3). Giãn các bản tin để board kịp đọc hết từng bản.
+MIN_GAP_S = 0.02
+
+
 class UartLink:
-    def __init__(self, url, baudrate=115200, heartbeat_s=2.0, link_timeout_s=6.0, reconnect_s=1.0):
+    def __init__(self, url, baudrate=115200, heartbeat_s=2.0, link_timeout_s=6.0, reconnect_s=1.0, min_gap_s=MIN_GAP_S):
         self._url = url
         self._baudrate = baudrate
         self._heartbeat_s = heartbeat_s
@@ -26,6 +31,8 @@ class UartLink:
         self._session = 0
         self._port = None
         self._write_lock = threading.Lock()
+        self._min_gap_s = min_gap_s
+        self._last_write = 0.0
         self._stop = threading.Event()
         self._thread = None
         self._last_rx = 0.0
@@ -51,7 +58,11 @@ class UartLink:
             if self._port is None:
                 return False
             try:
+                wait = self._last_write + self._min_gap_s - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
                 self._port.write(data)
+                self._last_write = time.monotonic()
                 return True
             except (serial.SerialException, OSError) as exc:
                 logger.warning("Lỗi ghi UART: %s", exc)

@@ -1,5 +1,6 @@
 import json
 import socket
+import time
 
 import pytest
 from conftest import wait_until
@@ -164,3 +165,17 @@ def test_start_survives_nothing_listening():
     assert wait_until(lambda: item.open_attempts >= 2)
     item.stop()
     assert item.connected is False
+
+
+def test_consecutive_messages_are_spaced_for_yolouno_usb_buffer(peer):
+    item = UartLink(f"socket://127.0.0.1:{peer.port}", heartbeat_s=60, reconnect_s=0.05, min_gap_s=0.05)
+    item.start()
+    try:
+        peer.accept()
+        start = time.monotonic()
+        for slot in ("P1", "P2", "P3"):
+            assert item.send({"type": "heartbeat", "slot": slot}) is True
+        elapsed = time.monotonic() - start
+    finally:
+        item.stop()
+    assert elapsed >= 0.1  # 3 bản tin -> ít nhất 2 khoảng giãn

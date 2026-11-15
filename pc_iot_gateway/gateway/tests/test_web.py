@@ -270,9 +270,7 @@ def test_status_endpoint(rig):
 
 def test_gate_in_status_follows_command_result(rig):
     command_id = rig.client.post("/api/gate", json={"action": "OPEN"}).json()["command_id"]
-    rig.core.on_uart_message(
-        {"type": "command_result", "command_id": command_id, "result": "APPLIED", "gate": "OPEN"}
-    )
+    rig.core.on_uart_message({"type": "command_result", "command_id": command_id, "result": "APPLIED", "gate": "OPEN"})
     assert status(rig)["gate"] == "OPEN"
 
 
@@ -372,3 +370,44 @@ def test_dashboard_page_is_not_cached(rig):
     assert response.headers["cache-control"] == "no-store"
     for marker in ("/api/config", "/api/history", "/api/sensor/reset", "/api/frames/latest", "Mở cổng", "Đóng cổng"):
         assert marker in response.text
+
+
+def test_evidence_log_covers_t08_t09_t10(rig, caplog):
+    import logging
+
+    from parking_gateway import evidence
+
+    caplog.set_level(logging.INFO, logger=evidence.LOGGER_NAME)
+    rig.client.get("/")
+    assert post(rig).status_code == 200
+    rig.core.ocr_step()
+    rig.client.post("/api/gate", json={"action": "OPEN"})
+    records = [r for r in caplog.records if r.name == evidence.LOGGER_NAME]
+    lines = [r.getMessage() for r in records]
+    assert not any(line.startswith("[T") for line in lines)
+    assert {r.criterion for r in records} == {"T08", "T09", "T10"}
+    assert any(line.startswith("Mở giao diện") for line in lines)
+    assert any(line.startswith("Nhận ảnh sensor-01") for line in lines)
+    assert any(line.startswith("AI trên Gateway phân tích khung") for line in lines)
+    assert any(line.startswith("Người vận hành bấm OPEN") for line in lines)
+    assert any(line.startswith("Phân phối lệnh OPEN") for line in lines)
+
+
+def test_evidence_log_file_handler(tmp_path):
+    import logging
+
+    from parking_gateway import evidence
+    from parking_gateway.__main__ import setup_evidence_log
+
+    path = setup_evidence_log(tmp_path)
+    log = logging.getLogger(evidence.LOGGER_NAME)
+    old_level = log.level
+    log.setLevel(logging.INFO)
+    try:
+        evidence.log("T08", "thử %s", "ghi file")
+    finally:
+        handler = log.handlers[-1]
+        log.removeHandler(handler)
+        handler.close()
+        log.setLevel(old_level)
+    assert "thử ghi file" in path.read_text(encoding="utf-8")

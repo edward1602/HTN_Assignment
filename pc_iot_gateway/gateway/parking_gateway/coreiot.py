@@ -6,6 +6,7 @@ import time
 
 import paho.mqtt.client as mqtt
 
+from . import evidence
 from .protocol import ACTIONS
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,13 @@ def _parse_rpc(body):
 
 class CoreIotClient:
     def __init__(
-        self, token, host="app.coreiot.io", port=1883, client_factory=None, clock=time.monotonic, full_sync_s=FULL_SYNC_S
+        self,
+        token,
+        host="app.coreiot.io",
+        port=1883,
+        client_factory=None,
+        clock=time.monotonic,
+        full_sync_s=FULL_SYNC_S,
     ):
         self._token = token
         self._host = host
@@ -115,15 +122,13 @@ class CoreIotClient:
             return False
         clean = {key: value for key, value in values.items() if value is not None}
         full = self.sync_due
-        payload = (
-            clean
-            if full
-            else {k: v for k, v in clean.items() if k in force or self._sent.get(k, _MISSING) != v}
-        )
+        payload = clean if full else {k: v for k, v in clean.items() if k in force or self._sent.get(k, _MISSING) != v}
         if not payload:
             return True
         if not self._publish(TELEMETRY_TOPIC, payload):
             return False
+        kind = "đủ khóa" if full else "khóa đổi"
+        evidence.log("T08", "Gửi telemetry lên CoreIOT (%s): %s", kind, evidence.compact(payload))
         attrs = {attr: payload[key] for key, attr in ATTRIBUTE_MIRROR.items() if key in payload}
         if attrs:  # đổi, bị ép gửi lại, hoặc đồng bộ đủ: cập nhật luôn attribute
             self._publish(ATTRIBUTES_TOPIC, attrs)
@@ -143,7 +148,9 @@ class CoreIotClient:
                 # ThingsBoard chỉ vẽ lại khi attribute ĐỔI giá trị -> gửi 'wanted' rồi giá trị thật
                 self._publish(ATTRIBUTES_TOPIC, {GATE_ATTRIBUTE: wanted})
                 self._publish(ATTRIBUTES_TOPIC, {GATE_ATTRIBUTE: payload})
-        return self._publish(RPC_RESPONSE_TOPIC.format(request_id), payload)
+        sent = self._publish(RPC_RESPONSE_TOPIC.format(request_id), payload)
+        evidence.log("T08", "Phản hồi RPC %s về CoreIOT: %s", request_id, evidence.compact(payload))
+        return sent
 
     def _publish(self, topic, payload):
         if not self.connected or self._client is None:
@@ -168,6 +175,7 @@ class CoreIotClient:
         request_id = message.topic.rsplit("/", 1)[-1]
         try:
             method, action = _parse_rpc(json.loads(message.payload))
+            evidence.log("T08", "Nhận lệnh RPC %s từ CoreIOT: method=%s, action=%s", request_id, method, action or "-")
         except ValueError as exc:
             self.respond(request_id, {"status": "ERROR", "error": str(exc)})
             return
