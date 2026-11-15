@@ -34,6 +34,7 @@
 #define T_WAIT_MS           10000UL  // mo cong ma khong co xe qua -> dong lai
 #define T_CLEAR_MS            800UL  // doi sau khi duoi xe qua F_OUT roi moi dong
 #define T_EXIT_MS           15000UL  // xe ra: toi da cho
+#define T_UNDER_MS          15000UL  // xe da qua F_IN, chua toi F_OUT (dang duoi barrier): cho toi da roi moi dong
 #define PENDING_MAX_AGE_MS  60000UL  // chot an toan: pending khong ton tai qua lau
 #define MAX_PENDING         6
 #define SENSOR_DEBOUNCE_MS    50UL

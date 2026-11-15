@@ -49,11 +49,13 @@ class FakeCoreIot:
 
     def __init__(self):
         self.telemetry = []
+        self.forced = []
         self.responses = []
         self.on_rpc = None
 
-    def publish_telemetry(self, values):
+    def publish_telemetry(self, values, force=()):
         self.telemetry.append(values)
+        self.forced.append(tuple(force))
         return True
 
     def respond(self, request_id, payload):
@@ -318,6 +320,63 @@ def test_gate_open_follows_yolouno_result(rig):
     assert rig.coreiot.get_gate_open() is True
 
 
+def test_heartbeat_gate_syncs_auto_close_to_coreiot(rig):
+    # YoloUNO tự đóng sau T_WAIT_MS khi không có xe: không có command_result nào, chỉ heartbeat
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "OPEN_WAIT"})
+    assert rig.core.status()["gate"] == "OPEN_WAIT"
+    assert rig.coreiot.telemetry[-1]["gate_open"] is True
+    sent = len(rig.coreiot.telemetry)
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "OPEN_WAIT"})
+    assert len(rig.coreiot.telemetry) == sent  # không đổi thì không đẩy lại
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "CLOSED"})
+    assert rig.coreiot.telemetry[-1]["gate"] == "CLOSED"
+    assert rig.coreiot.telemetry[-1]["gate_open"] is False
+    assert rig.core.gate_open() is False
+
+
+def test_heartbeat_without_gate_keeps_state(rig):
+    rig.core.on_uart_message({"type": "hello", "role": "yolouno", "gate": "EXIT_OPEN"})
+    rig.core.on_uart_message({"type": "heartbeat"})
+    assert rig.core.status()["gate"] == "EXIT_OPEN"
+    assert rig.core.status()["gate_age_s"] == 0.0
+
+
+def test_gate_age_grows_while_uart_is_down_and_hello_resyncs(rig):
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "OPEN_WAIT"})
+    rig.uart.connected = False
+    rig.core.on_uart_state(False)
+    rig.clock.advance(12)
+    assert rig.core.status()["gate_age_s"] == 12.0
+    rig.uart.connected = True
+    rig.core.on_uart_state(True)
+    rig.core.on_uart_message({"type": "hello", "role": "yolouno", "gate": "CLOSED"})
+    assert rig.core.status()["gate"] == "CLOSED"
+    assert rig.coreiot.telemetry[-1]["gate_open"] is False
+
+
+def test_rejected_close_resends_gate_so_switch_reverts(rig):
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "PASSING"})
+    rig.core.on_rpc("9", "CLOSE")
+    cmd_id = rig.uart.of_type("command")[0]["command_id"]
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd_id, "result": "REJECTED", "code": "REJECTED_BLOCKED", "gate": "PASSING"}
+    )
+    assert rig.coreiot.responses[-1][1]["status"] == "REJECTED"
+    assert rig.coreiot.forced[-1] == ("gate", "gate_open", "gate_locked")
+    assert rig.coreiot.telemetry[-1]["gate_open"] is True
+
+
+def test_gate_locked_when_closed_and_no_free_slot(rig):
+    feed_status(rig, 1, "OOO")
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "CLOSED"})
+    assert rig.coreiot.telemetry[-1]["gate_locked"] is True
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "EXIT_OPEN"})  # đang mở: vẫn phải đóng được
+    assert rig.coreiot.telemetry[-1]["gate_locked"] is False
+    rig.core.on_uart_message({"type": "heartbeat", "gate": "CLOSED"})
+    feed_status(rig, 2, "OFO")
+    assert rig.coreiot.telemetry[-1]["gate_locked"] is False
+
+
 def test_rpc_timeout_is_answered(rig):
     rig.core.on_rpc("5", "OPEN")
     rig.clock.advance(4)
@@ -344,7 +403,7 @@ def test_gate_is_unknown_before_any_command(rig):
     assert rig.core.status()["gate"] == "UNKNOWN"
 
 
-def test_gate_updates_from_command_result_only(rig):
+def test_gate_updates_from_command_result(rig):
     cmd = rig.core.request_gate("OPEN", source="web")
     assert rig.core.status()["gate"] == "UNKNOWN"  # gửi lệnh chưa đổi trạng thái cổng
     rig.core.on_uart_message(
@@ -356,7 +415,8 @@ def test_gate_updates_from_command_result_only(rig):
         {"type": "command_result", "command_id": cmd.command_id, "result": "REJECTED", "gate": "OPEN_WAIT"}
     )
     assert rig.core.status()["gate"] == "OPEN_WAIT"  # kể cả khi lệnh bị từ chối, cổng theo gate YoloUNO báo
-    assert "gate" not in rig.coreiot.telemetry[-1]  # trạng thái cổng không gửi CoreIOT
+    assert rig.coreiot.telemetry[-1]["gate"] == "OPEN_WAIT"  # CoreIOT nhận trạng thái thật cho widget Switch
+    assert rig.coreiot.telemetry[-1]["gate_open"] is True
 
 
 def test_io_state_message_is_ignored_and_status_has_no_yolouno(rig):
@@ -399,7 +459,8 @@ def test_telemetry_has_design_keys(rig):
     keys = set(rig.coreiot.telemetry[-1])
     assert {"P1", "P2", "P3", "free", "occupied", "unknown", "data_quality", "parking_full"} <= keys
     assert {"P1_plate", "P2_plate", "P3_plate", "last_plate"} <= keys
-    assert not {"occupancy_pct", "sampled_at", "data_age_s", "gate", "uart_connected", "plate_service_ok"} & keys
+    assert {"gate", "gate_open"} <= keys  # widget Switch cổng đọc gate_open
+    assert not {"occupancy_pct", "sampled_at", "data_age_s", "uart_connected", "plate_service_ok"} & keys
     assert not {"available", "pending", "gate_mode", "gate_denied", "gate_sensor_fault", "espnow_sensor_online"} & keys
 
 

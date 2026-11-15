@@ -387,7 +387,8 @@ tbody tr:hover{background:var(--panel-2)}
       <div class="gate-actions">
         <button class="btn go lg" id="btnOpen">Mở cổng</button>
         <button class="btn stop lg" id="btnClose">Đóng cổng</button>
-      </div></div><div>
+      </div>
+      <div class="muted" style="font-size:12px;min-height:16px" id="gateHint"></div></div><div>
       <div class="mini-h"><span>Lệnh gần nhất</span><span class="mono" id="cmdId">—</span></div>
       <div class="timeline">
         <div class="st" id="tl1"><i></i>Tạo</div><div class="ln"></div>
@@ -473,6 +474,8 @@ const VI = {FREE: "Trống", OCCUPIED: "Có xe", UNKNOWN: "Chưa rõ", OPEN: "M�
   ALREADY: "Cổng đã ở trạng thái đó", REJECTED_FULL: "Hết chỗ", REJECTED_NO_DATA: "Chưa có dữ liệu ô",
   REJECTED_BLOCKED: "Có xe đang qua cổng", EXPIRED: "Lệnh quá hạn", BAD_COMMAND: "Lệnh sai định dạng", ERROR: "YoloUNO bận"};
 const GATE_OPEN = new Set(["OPEN", "OPEN_WAIT", "PASSING", "CLEARING", "EXIT_OPEN"]);
+const GATE_CLOSE_BLOCK = {CLOSED: "Cổng đang đóng.", CLOSING: "Cổng đang tự đóng.",
+  PASSING: "Có xe đang qua cổng: YoloUNO sẽ từ chối lệnh đóng (an toàn)."};
 const cmdText = (c) => vi(c.status) + (c.code && c.code !== "OK" ? ` · ${vi(c.code)}` : "");
 const vi = (k) => (k in VI ? VI[k] : k);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -546,7 +549,7 @@ function attention(s) {
   if (c.plate_service === false) items.push(["warn", "Dịch vụ đọc biển số lỗi", `Không gọi được ${cfg.plate_service_url ?? "dịch vụ AI"}. Chạy ai_service/run_plate_service.ps1.`]);
   if (c.coreiot_enabled && !c.coreiot) items.push(["warn", "Mất kết nối CoreIOT", `MQTT tới ${cfg.coreiot_host ?? "CoreIOT"} chưa thông. Kiểm tra mạng và COREIOT_TOKEN.`]);
   if ((s.stats.ocr_dropped || 0) > 0) items.push(["warn", `OCR đã bỏ ${s.stats.ocr_dropped} khung`, "Hàng đợi đầy: dịch vụ AI chậm hơn chu kỳ chụp. Tăng chu kỳ hoặc giảm ROI_SCALE."]);
-  if (!c.coreiot_enabled) items.push(["info", "CoreIOT chưa bật", "Điền COREIOT_TOKEN trong .env để đẩy telemetry và nhận RPC setGate."]);
+  if (!c.coreiot_enabled) items.push(["info", "CoreIOT chưa bật", "Điền COREIOT_TOKEN trong .env để đẩy telemetry và nhận RPC setGate/setStateGate."]);
   return items;
 }
 
@@ -668,9 +671,19 @@ function renderGate(s) {
   $("gateState").style.color = open ? "var(--ok)" : g === "CLOSED" ? "var(--text)" : "var(--muted)";
   $("arm").setAttribute("transform", open ? "rotate(-78 30 95)" : g === "CLOSING" ? "rotate(-40 30 95)" : "rotate(0 30 95)");
   $("arm").style.opacity = g === "UNKNOWN" ? ".45" : "1";
-  $("gateSrc").textContent = s.connections.uart ? "theo command_result" : "UART mất kết nối";
+  const age = s.gate_age_s == null ? "" : ` · ${fmtAge(s.gate_age_s)} trước`;
+  $("gateSrc").textContent = s.connections.uart
+    ? (s.gate_age_s == null ? "chờ YoloUNO báo trạng thái" : `đồng bộ từ YoloUNO${age}`)
+    : `UART mất · trạng thái cuối${age}`;
+  // Khóa nút Đóng khi việc đóng là vô nghĩa hoặc chắc chắn bị YoloUNO từ chối (gate_requestClose)
   const busy = state.cmd && state.cmd.status === "PENDING";
-  $("btnOpen").disabled = $("btnClose").disabled = !s.connections.uart || busy;
+  const offline = !s.connections.uart;
+  const closeBlock = GATE_CLOSE_BLOCK[g];
+  $("btnOpen").disabled = offline || busy;
+  $("btnClose").disabled = offline || busy || !!closeBlock;
+  $("btnClose").title = closeBlock || "";
+  $("gateHint").textContent = offline ? "Mất UART: không gửi được lệnh cổng."
+    : busy ? "Đang chờ YoloUNO trả kết quả lệnh…" : closeBlock || "";
   $("cmdTtl").textContent = state.config ? `${state.config.command_ttl_ms} ms` : "—";
 }
 
@@ -742,7 +755,7 @@ function renderHealth(s) {
       esc(cfg.plate_service_url ?? "—")),
     row(!c.coreiot_enabled ? "" : c.coreiot ? "ok" : "warn", "CoreIOT · MQTT",
       badge(!c.coreiot_enabled ? "mute" : c.coreiot ? "ok" : "warn", !c.coreiot_enabled ? "Tắt" : c.coreiot ? "Đã nối" : "Mất"),
-      `${esc(cfg.coreiot_host ?? "—")} · telemetry + RPC setGate`),
+      `${esc(cfg.coreiot_host ?? "—")} · telemetry + RPC setGate/getStateGate/setStateGate`),
   ].join("");
 
   const st = s.stats || {};

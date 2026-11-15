@@ -93,9 +93,19 @@ def _check_plate_result(msg):
     _check_conf(msg.get("conf"))
 
 
+def _check_link(msg):
+    """hello/heartbeat của YoloUNO có thể kèm "gate" (trạng thái cổng hiện tại).
+
+    gate sai kiểu thì chỉ bỏ trường đó: dòng vẫn giữ để không làm UART bị coi là mất kết nối.
+    """
+    gate = msg.get("gate")
+    if gate is not None and not (isinstance(gate, str) and gate):
+        del msg["gate"]
+
+
 _VALIDATORS = {
-    "hello": lambda msg: None,
-    "heartbeat": lambda msg: None,
+    "hello": _check_link,
+    "heartbeat": _check_link,
     "command": _check_command,
     "command_result": _check_command_result,
     "plate_result": _check_plate_result,

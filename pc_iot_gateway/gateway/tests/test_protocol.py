@@ -53,6 +53,12 @@ def test_parse_command_and_handshake_messages():
     assert parse_message(b'{"type":"heartbeat"}')["type"] == "heartbeat"
 
 
+def test_heartbeat_carries_gate_and_bad_gate_is_dropped_not_rejected():
+    assert parse_message(b'{"type":"heartbeat","gate":"OPEN_WAIT"}')["gate"] == "OPEN_WAIT"
+    msg = parse_message(b'{"type":"heartbeat","gate":5}')
+    assert "gate" not in msg
+
+
 @pytest.mark.parametrize(
     "line",
     [

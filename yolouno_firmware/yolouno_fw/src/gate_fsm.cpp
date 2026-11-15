@@ -3,6 +3,12 @@
 //   - Xe di het qua F_OUT        -> pending++ NGAY (khong cho snapshot 10 s)
 //   - pending bi xoa khi snapshot co t_cap >= t_entry + T_PARK_MS
 //   - Moi lan mo chi cho dung 1 xe (grant); dong sau khi duoi xe qua F_OUT
+//
+// Luat an toan: KHONG ha barrier khi xe co the dang o duoi barrier:
+//   - F_OUT bi chan, hoac dang PASSING
+//   - OPEN_WAIT: xe da toi F_IN (sawIn) -> chi dem gio tu luc xe roi F_IN, cho toi T_UNDER_MS
+//   - EXIT_OPEN: xe ra con o F_IN hoac F_OUT
+// Huong xe khi CLOSING bi chan F_OUT: da thay F_IN trong luc dong -> xe VAO (dem pending), nguoc lai -> xe RA.
 #include "gate_fsm.h"
 #include "config.h"
 #include "slot_manager.h"
@@ -41,7 +47,7 @@ static void addPending(uint32_t now) {
   s_pend[s_nPend++] = now;
   s_entries++;
 }
-static void startClosing() { servo_close(); setState(GATE_CLOSING); }
+static void startClosing() { s_sawIn = false; servo_close(); setState(GATE_CLOSING); }
 static void grant(bool inBlocked) { s_sawIn = inBlocked; servo_open(); setState(GATE_OPEN_WAIT); }
 
 void gate_init() {
@@ -88,14 +94,14 @@ void gate_tick() {
 
   case GATE_OPEN_WAIT:
     s_denied = false;
-    if (inB) s_sawIn = true;                              // chot: xe da toi F_IN
+    if (inB) { s_sawIn = true; s_tState = now; }          // xe con o F_IN: dem gio tu luc xe roi F_IN
     if (outB) {
       if (s_sawIn) setState(GATE_PASSING);                // F_IN roi F_OUT = xe VAO
       else { s_sawIn = false; setState(GATE_EXIT_OPEN); } // F_OUT truoc = xe RA
-    } else if ((uint32_t)(now - s_tState) > T_WAIT_MS) {
-      startClosing();                                     // khong co xe: khong doi bo dem
+    } else if (!inB && (uint32_t)(now - s_tState) > (s_sawIn ? T_UNDER_MS : T_WAIT_MS)) {
+      startClosing();                                     // khong co xe / xe da lui ra: khong doi bo dem
     }
-    // luu y: KHONG huy khi F_IN trong - xe dang chay giua F_IN va F_OUT
+    // xe da qua F_IN, chua toi F_OUT = dang duoi barrier: cho lau hon (T_UNDER_MS) truoc khi dong
     break;
 
   case GATE_PASSING:
@@ -113,15 +119,19 @@ void gate_tick() {
 
   case GATE_EXIT_OPEN:
     if (inB) s_sawIn = true;
-    if ((s_sawIn && !inB) || (uint32_t)(now - s_tState) > T_EXIT_MS) {
+    // con xe o F_IN/F_OUT thi khong dong (ke ca het T_EXIT): tranh dong xuong xe va dem nham xe ra thanh xe vao
+    if (!inB && !outB && (s_sawIn || (uint32_t)(now - s_tState) > T_EXIT_MS)) {
       if (s_sawIn) s_exits++;
       startClosing();
     }
     break;
 
   case GATE_CLOSING:
-    if (outB) {                                           // chong ket xe: mo lai, coi nhu xe vao (dem pending)
-      servo_open(); s_sawIn = true; setState(GATE_PASSING);
+    if (inB) s_sawIn = true;                              // co xe tu ngoai toi trong luc dong
+    if (outB) {                                           // chong ket xe: mo lai
+      servo_open();
+      if (s_sawIn) setState(GATE_PASSING);                // F_IN roi F_OUT = xe VAO (dem pending)
+      else setState(GATE_EXIT_OPEN);                      // tu trong ra: KHONG dem pending
     } else if (servo_atTarget()) {
       setState(GATE_CLOSED);
     }
@@ -149,7 +159,8 @@ void gate_setAutoMode(bool a) { Lock l; s_auto = a; LOG("[gate] che do: %s\n", a
 
 CmdResult gate_requestOpen(bool force) {
   Lock l;
-  if (s_state == GATE_CLOSED || s_state == GATE_CLOSING) {
+  // CLEARING: xe truoc da qua, cong sap dong -> lenh mo la cap luot moi cho xe ke tiep (van qua interlock)
+  if (s_state == GATE_CLOSED || s_state == GATE_CLOSING || s_state == GATE_CLEARING) {
     if (!force) {
       if (!slots_everValid())      return CMD_REJECTED_NO_DATA;  // chua co du lieu tu khi khoi dong
       if (availableLocked() <= 0)  return CMD_REJECTED_FULL;     // interlock het cho
@@ -165,7 +176,12 @@ CmdResult gate_requestClose() {
   Lock l;
   if (s_state == GATE_CLOSED) return CMD_ALREADY;
   if (s_state == GATE_CLOSING) return CMD_ALREADY;
-  if (s_state == GATE_PASSING || (gs_outBlocked() && !gs_outFault())) return CMD_REJECTED_BLOCKED;
+  bool inB  = gs_inBlocked()  && !gs_inFault();
+  bool outB = gs_outBlocked() && !gs_outFault();
+  bool underBarrier = s_state == GATE_PASSING || outB
+                   || (s_state == GATE_OPEN_WAIT && s_sawIn && !inB)   // xe giua F_IN va F_OUT
+                   || (s_state == GATE_EXIT_OPEN && inB);              // xe ra dang qua F_IN
+  if (underBarrier) return CMD_REJECTED_BLOCKED;
   startClosing();
   return CMD_OK;
 }

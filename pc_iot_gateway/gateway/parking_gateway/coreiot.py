@@ -13,6 +13,10 @@ logger = logging.getLogger(__name__)
 TELEMETRY_TOPIC = "v1/devices/me/telemetry"
 RPC_REQUEST_TOPIC = "v1/devices/me/rpc/request/+"
 RPC_RESPONSE_TOPIC = "v1/devices/me/rpc/response/{}"
+ATTRIBUTES_TOPIC = "v1/devices/me/attributes"
+GATE_ATTRIBUTE = "gate_state"  # như LAB1: client attribute <tên>_state, widget Switch đọc được
+# khóa telemetry -> client attribute cùng giá trị (widget Switch: Initial state = gate_state, Disabled state = gate_locked)
+ATTRIBUTE_MIRROR = {"gate_open": GATE_ATTRIBUTE, "gate_locked": "gate_locked"}
 # Gửi lại đủ mọi khóa sau chừng này giây để dashboard/alarm CoreIOT không coi thiết bị là im lặng
 FULL_SYNC_S = 60
 _MISSING = object()
@@ -64,7 +68,8 @@ class CoreIotClient:
         self._sent = {}  # giá trị CoreIOT đang giữ cho từng khóa
         self._last_full = None  # None: lần gửi tới phải đủ mọi khóa (mới kết nối/kết nối lại)
         self.on_rpc = None
-        self.get_gate_open = None  # () -> bool, trả lời getStateGate
+        self.get_gate_open = None  # () -> bool, trả lời getStateGate/setStateGate
+        self._switch_requests = {}  # request_id của setStateGate -> giá trị người dùng gạt (True = mở)
         self.connected = False
 
     def __repr__(self):
@@ -101,8 +106,8 @@ class CoreIotClient:
         """Đã kết nối và tới lúc gửi đủ mọi khóa (vừa kết nối lại hoặc quá FULL_SYNC_S)."""
         return self.connected and (self._last_full is None or self._clock() - self._last_full >= self._full_sync_s)
 
-    def publish_telemetry(self, values):
-        """Chỉ gửi khóa đổi giá trị so với lần gửi trước; trả False khi chưa gửi được.
+    def publish_telemetry(self, values, force=()):
+        """Chỉ gửi khóa đổi giá trị so với lần gửi trước (và các khóa trong force); trả False khi chưa gửi được.
 
         Bỏ khóa None: CoreIOT ngắt kết nối MQTT khi telemetry có null.
         """
@@ -110,17 +115,34 @@ class CoreIotClient:
             return False
         clean = {key: value for key, value in values.items() if value is not None}
         full = self.sync_due
-        payload = clean if full else {k: v for k, v in clean.items() if self._sent.get(k, _MISSING) != v}
+        payload = (
+            clean
+            if full
+            else {k: v for k, v in clean.items() if k in force or self._sent.get(k, _MISSING) != v}
+        )
         if not payload:
             return True
         if not self._publish(TELEMETRY_TOPIC, payload):
             return False
+        attrs = {attr: payload[key] for key, attr in ATTRIBUTE_MIRROR.items() if key in payload}
+        if attrs:  # đổi, bị ép gửi lại, hoặc đồng bộ đủ: cập nhật luôn attribute
+            self._publish(ATTRIBUTES_TOPIC, attrs)
         self._sent.update(payload)
         if full:
             self._last_full = self._clock()
         return True
 
     def respond(self, request_id, payload):
+        """Trả lời RPC. setStateGate nhận true/false là trạng thái THẬT của cổng sau lệnh (như LAB1),
+        nên Switch không báo mở khi YoloUNO từ chối; setGate vẫn nhận object chi tiết."""
+        if request_id in self._switch_requests:
+            wanted = self._switch_requests.pop(request_id)
+            payload = bool(self.get_gate_open and self.get_gate_open())
+            if payload != wanted:
+                # YoloUNO từ chối (hết chỗ, xe dưới barrier...): widget đã tự gạt sang 'wanted' nhưng
+                # ThingsBoard chỉ vẽ lại khi attribute ĐỔI giá trị -> gửi 'wanted' rồi giá trị thật
+                self._publish(ATTRIBUTES_TOPIC, {GATE_ATTRIBUTE: wanted})
+                self._publish(ATTRIBUTES_TOPIC, {GATE_ATTRIBUTE: payload})
         return self._publish(RPC_RESPONSE_TOPIC.format(request_id), payload)
 
     def _publish(self, topic, payload):
@@ -153,5 +175,7 @@ class CoreIotClient:
             # Switch hiểu true/false; chưa biết trạng thái thì coi như đang đóng
             self.respond(request_id, bool(self.get_gate_open and self.get_gate_open()))
             return
+        if method == SET_STATE_METHOD:
+            self._switch_requests[request_id] = action == "OPEN"
         if self.on_rpc:
             self.on_rpc(request_id, action)

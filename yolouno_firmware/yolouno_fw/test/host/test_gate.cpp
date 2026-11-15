@@ -51,8 +51,11 @@ int main() {
   gate_getInfo(&gi);                     CHECK(gi.pending == 0); CHECK(gi.exits == 1);
 
   printf("== T3: mo cong ma khong co xe -> dong, khong doi counter ==\n");
-  reset(); g_free = 2; g_in = true; run(100); g_in = false;
+  reset(); g_free = 2; CHECK(gate_requestOpen(false) == CMD_OK);   // mo bang lenh, chua co xe o F_IN
   run(11000);                            CHECK(is("CLOSED")); gate_getInfo(&gi); CHECK(gi.pending == 0);
+  reset(); g_free = 2; g_in = true; run(100); g_in = false;        // xe toi F_IN roi lui ra: cho T_UNDER
+  run(11000);                            CHECK(is("OPEN_WAIT"));
+  run(5000);                             CHECK(is("CLOSED")); gate_getInfo(&gi); CHECK(gi.pending == 0);
 
   printf("== T4: xe chay giua F_IN va F_OUT (F_IN troi) van duoc dem ==\n");
   reset(); g_free = 1; g_in = true; run(100); g_in = false; run(1500);   // khoang troi giua 2 cam bien
@@ -79,6 +82,37 @@ int main() {
   CHECK(cmd_execute(c, &dup) == CMD_OK && dup);                           // khong thuc thi lai
   strcpy(c.id, "x2"); c.rx_ms = g_now - 6000;
   CHECK(cmd_execute(c, &dup) == CMD_EXPIRED);
+
+  printf("== T7: xe dung giua F_IN va F_OUT lau hon T_WAIT -> KHONG dong xuong xe ==\n");
+  reset(); g_free = 1; g_in = true; run(2000); g_in = false;      // xe dung o F_IN 2 s roi vao duoi barrier
+  run(T_WAIT_MS + 2000);                 CHECK(is("OPEN_WAIT")); CHECK(g_srvOpen);
+  CHECK(gate_requestClose() == CMD_REJECTED_BLOCKED);             // lenh dong tay cung bi chan
+  g_out = true; run(100); g_out = false; run(100);                 CHECK(is("CLEARING"));
+  gate_getInfo(&gi);                     CHECK(gi.pending == 1);
+
+  printf("== T8: xe ra dung o F_OUT qua T_EXIT -> khong dong, khong dem nham thanh xe vao ==\n");
+  reset(); g_free = 0;
+  g_out = true; run(T_EXIT_MS + 2000);   CHECK(is("EXIT_OPEN")); CHECK(g_srvOpen);
+  g_out = false; g_in = true; run(200);  CHECK(gate_requestClose() == CMD_REJECTED_BLOCKED);
+  g_in = false; run(200);                CHECK(is("CLOSED"));
+  gate_getInfo(&gi);                     CHECK(gi.pending == 0); CHECK(gi.exits == 1);
+
+  printf("== T9: dang dong ma xe trong bai chan F_OUT -> mo lai la xe RA ==\n");
+  reset(); g_free = 1; CHECK(gate_requestOpen(false) == CMD_OK); CHECK(gate_requestClose() == CMD_OK);
+  CHECK(is("CLOSING"));
+  g_out = true; gate_tick();             CHECK(is("EXIT_OPEN")); CHECK(g_srvOpen);
+  g_out = false; run(T_EXIT_MS + 200);   CHECK(is("CLOSED")); gate_getInfo(&gi); CHECK(gi.pending == 0);
+  //   ...con neu da thay F_IN trong luc dong -> xe VAO (dem pending)
+  reset(); g_free = 1; CHECK(gate_requestOpen(false) == CMD_OK); CHECK(gate_requestClose() == CMD_OK);
+  g_in = true; g_out = true; gate_tick(); CHECK(is("PASSING"));   // xe bam duoi: F_IN va F_OUT cung chan
+  g_in = g_out = false; run(100);        gate_getInfo(&gi); CHECK(gi.pending == 1);
+
+  printf("== T10: lenh mo khi CLEARING = luot moi cho xe sau (van qua interlock) ==\n");
+  reset(); g_free = 2; g_in = true; run(100); g_out = true; run(100); g_in = g_out = false; run(50);
+  CHECK(is("CLEARING"));
+  CHECK(gate_requestOpen(false) == CMD_OK); CHECK(is("OPEN_WAIT"));  // available = 2 - 1 = 1
+  reset(); g_free = 1; g_in = true; run(100); g_out = true; run(100); g_in = g_out = false; run(50);
+  CHECK(gate_requestOpen(false) == CMD_REJECTED_FULL);               // available = 1 - 1 = 0
 
   printf(fails ? "\n%d LOI\n" : "\nTAT CA DAT\n", fails);
   return fails ? 1 : 0;

@@ -61,17 +61,36 @@ def make_jpeg(states, size=(800, 600)):
 
 
 class FakeYolo:
-    """Logic bản tin của YoloUNO: lệnh trùng mã hoặc hết hạn không được thực thi."""
+    """Logic bản tin của YoloUNO: lệnh trùng mã hoặc hết hạn không được thực thi.
 
-    def __init__(self):
+    Như gate_fsm.cpp, cổng mở mà không có xe thì tự đóng sau auto_close_s (T_WAIT_MS = 10 s);
+    hello/heartbeat mang "gate" để Gateway biết cả những lần cổng tự đổi trạng thái.
+    """
+
+    def __init__(self, auto_close_s=10.0, clock=time.monotonic):
         self.gate = "CLOSED"
         self.seen = set()
         self.plates = {}
+        self._auto_close_s = auto_close_s
+        self._clock = clock
+        self._opened_at = None
+
+    def tick(self):
+        """Tự đóng khi hết thời gian chờ xe; trả True khi cổng vừa đổi trạng thái."""
+        if self.gate != "OPEN" or not self._auto_close_s or self._opened_at is None:
+            return False
+        if self._clock() - self._opened_at < self._auto_close_s:
+            return False
+        self.gate, self._opened_at = "CLOSED", None
+        return True
+
+    def heartbeat(self):
+        return {"type": "heartbeat", "gate": self.gate}
 
     def handle(self, msg):
         kind = msg["type"]
         if kind == "hello":
-            return [{"type": "hello", "role": "yolouno"}]
+            return [{"type": "hello", "role": "yolouno", "gate": self.gate}]
         if kind == "plate_result":
             self.plates[msg["slot"]] = msg["plate"]
             return []
@@ -82,6 +101,7 @@ class FakeYolo:
             return [self._result(command_id, "REJECTED")]
         self.seen.add(command_id)
         self.gate = "OPEN" if msg["action"] == "OPEN" else "CLOSED"
+        self._opened_at = self._clock() if self.gate == "OPEN" else None
         return [self._result(command_id, "APPLIED")]
 
     def _result(self, command_id, result):
@@ -147,9 +167,16 @@ class UartServer:
                     logger.info("Biển số %s: %s", msg["slot"], msg["plate"])
 
     def _heartbeat_loop(self):
+        """heartbeat mỗi HEARTBEAT_S, và gửi ngay khi cổng tự đổi trạng thái (như uart_link.cpp)."""
+        last = time.monotonic()
         while True:
-            time.sleep(HEARTBEAT_S)
-            self.send({"type": "heartbeat"})
+            time.sleep(0.2)
+            changed = self._yolo.tick()
+            if changed:
+                logger.info("Cổng tự đóng sau khi hết thời gian chờ xe")
+            if changed or time.monotonic() - last >= HEARTBEAT_S:
+                last = time.monotonic()
+                self.send(self._yolo.heartbeat())
 
 
 def image_headers(frame_id, states, period, device_id="fake-sensor", token=""):
@@ -222,6 +249,9 @@ def main():
         "--drop-image", type=parse_seq_set, default=set(), help="các frame_seq không gửi ảnh (mất cả trạng thái ô đi kèm), ví dụ 8,12"
     )
     parser.add_argument("--cycles", type=int, default=0, help="số chu kỳ, 0 là chạy mãi; hết chu kỳ vẫn nhận lệnh")
+    parser.add_argument(
+        "--auto-close", type=float, default=10.0, help="cổng mở tự đóng sau số giây này như T_WAIT_MS; 0 là tắt"
+    )
     parser.add_argument("--node-id", type=int, default=1)
     parser.add_argument("--boot-id", type=int, default=7)
     parser.add_argument("--start-seq", type=int, default=1)
@@ -232,7 +262,7 @@ def main():
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    server = UartServer(args.port, FakeYolo())
+    server = UartServer(args.port, FakeYolo(auto_close_s=args.auto_close))
     server.start()
     logger.info("Chờ Gateway nối vào cổng %s", args.port)
     with httpx.Client(timeout=5, trust_env=False) as http:

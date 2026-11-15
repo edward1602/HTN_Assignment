@@ -148,6 +148,12 @@ def test_only_changed_keys_are_sent(timed):
     assert sent_payloads(timed) == [{"P1": "FREE", "P2": "FREE", "free": 2}, {"P2": "OCCUPIED", "free": 1}]
 
 
+def test_forced_keys_are_resent_even_when_unchanged(timed):
+    timed.client.publish_telemetry({"gate": "CLOSED", "gate_open": False, "free": 3})
+    timed.client.publish_telemetry({"gate": "CLOSED", "gate_open": False, "free": 3}, force=("gate", "gate_open"))
+    assert sent_payloads(timed) == [{"gate": "CLOSED", "gate_open": False, "free": 3}, {"gate": "CLOSED", "gate_open": False}]
+
+
 def test_full_snapshot_after_reconnect(timed):
     timed.client.publish_telemetry({"P1": "FREE", "free": 3})
     timed.client._on_disconnect(timed.fake, None, None, SUCCESS, None)
@@ -201,6 +207,43 @@ def test_switch_get_state_gate_answers_bool(rig, is_open):
     rpc(rig, "22", {"method": "getStateGate", "params": {}})
     assert rig.calls == []
     assert rig.fake.published == [("v1/devices/me/rpc/response/22", is_open)]
+
+
+def test_switch_set_state_gate_answers_real_bool_like_lab1(rig):
+    connect(rig)
+    rig.client.get_gate_open = lambda: True
+    rpc(rig, "31", {"method": "setStateGate", "params": True})
+    assert rig.fake.published == []  # chờ kết quả thật của YoloUNO
+    rig.client.respond("31", {"command_id": "c", "status": "APPLIED", "gate": "OPEN_WAIT", "code": "OK"})
+    assert rig.fake.published == [("v1/devices/me/rpc/response/31", True)]
+
+
+def test_rejected_switch_open_flips_attribute_so_widget_reverts(rig):
+    # Hết chỗ: YoloUNO REJECTED_FULL, cổng vẫn đóng. Widget đã tự gạt sang ON và chỉ vẽ lại khi attribute đổi.
+    connect(rig)
+    rig.client.get_gate_open = lambda: False
+    rpc(rig, "33", {"method": "setStateGate", "params": True})
+    rig.client.respond("33", {"command_id": "c", "status": "REJECTED", "gate": "CLOSED", "code": "REJECTED_FULL"})
+    assert rig.fake.published == [
+        ("v1/devices/me/attributes", {"gate_state": True}),
+        ("v1/devices/me/attributes", {"gate_state": False}),
+        ("v1/devices/me/rpc/response/33", False),
+    ]
+
+
+def test_set_gate_still_gets_detailed_object(rig):
+    connect(rig)
+    rpc(rig, "32", {"method": "setGate", "params": "OPEN"})
+    rig.client.respond("32", {"status": "APPLIED"})
+    assert rig.fake.published == [("v1/devices/me/rpc/response/32", {"status": "APPLIED"})]
+
+
+def test_gate_open_is_mirrored_to_gate_state_attribute(timed):
+    timed.client.publish_telemetry({"gate": "OPEN_WAIT", "gate_open": True, "free": 1})
+    timed.client.publish_telemetry({"gate": "OPEN_WAIT", "gate_open": True, "free": 0})  # cổng không đổi
+    timed.client.publish_telemetry({"gate": "CLOSED", "gate_open": False, "free": 0})
+    attrs = [payload for topic, payload in timed.fake.published if topic == "v1/devices/me/attributes"]
+    assert attrs == [{"gate_state": True}, {"gate_state": False}]
 
 
 def test_switch_get_state_gate_without_source_is_closed(rig):

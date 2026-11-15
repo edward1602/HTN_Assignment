@@ -1,7 +1,7 @@
 // UART JSON 115200 8N1, moi ban tin 1 dong ket thuc '\n' (toi da 511 ky tu + '\n'). KHONG truyen JPEG.
 // Schema theo protocol.py cua TV3 (Gateway).
 //   Luong nhan: UART ISR (driver ESP-IDF) -> event queue -> uart task -> tien xu ly -> control queue
-//   TV2 -> PC: hello, heartbeat, slots, io_state, command_result
+//   TV2 -> PC: hello, heartbeat, command_result (hello/heartbeat kem "gate" de PC dong bo trang thai cong)
 //   PC -> TV2: hello, heartbeat, plate_result, command
 //
 // Hai che do duong truyen toi PC (chon bang PC_LINK_USB trong config.h):
@@ -50,11 +50,14 @@ static void sendDoc(const JsonDocument& d) {
 static void sendHello() {
   StaticJsonDocument<128> d;
   d["type"] = "hello"; d["role"] = "yolouno"; d["uptime_ms"] = millis();
+  d["gate"] = gate_stateName();
   sendDoc(d);
 }
+// heartbeat mang trang thai cong: cong tu dong (het T_WAIT, xe qua, web local, cam bien) PC van biet
 static void sendHeartbeat() {
-  StaticJsonDocument<96> d;
+  StaticJsonDocument<128> d;
   d["type"] = "heartbeat"; d["uptime_ms"] = millis();
+  d["gate"] = gate_stateName();
   sendDoc(d);
 }
 
@@ -146,6 +149,7 @@ static void feed(const uint8_t* b, int n) {
 static void taskUart(void*) {
   uint8_t buf[128];
   uint32_t tHb = 0;
+  const char* lastGate = gate_stateName();       // kNames[] tinh: so con tro la du
   sendHello();
   for (;;) {
 #if PC_LINK_USB
@@ -183,7 +187,10 @@ static void taskUart(void*) {
 #endif
     clearPlatesOfLeftSlots();
     uint32_t now = millis();
-    if (now - tHb >= HEARTBEAT_MS) { tHb = now; sendHeartbeat(); }
+    const char* gate = gate_stateName();
+    if (gate != lastGate || now - tHb >= HEARTBEAT_MS) {   // cong doi trang thai -> bao PC ngay
+      lastGate = gate; tHb = now; sendHeartbeat();
+    }
   }
 }
 

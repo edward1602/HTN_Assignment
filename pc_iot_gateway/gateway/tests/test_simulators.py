@@ -64,6 +64,19 @@ def test_yolo_does_not_reapply_duplicate_id():
 def test_yolo_answers_hello_with_hello_only():
     replies = FakeYolo().handle({"type": "hello", "role": "gateway", "session": 1})
     assert [m["type"] for m in replies] == ["hello"]
+    assert replies[0]["gate"] == "CLOSED"
+
+
+def test_yolo_auto_closes_like_t_wait_and_heartbeat_reports_it():
+    now = [0.0]
+    yolo = FakeYolo(auto_close_s=10, clock=lambda: now[0])
+    yolo.handle({"type": "command", "command_id": "c1", "action": "OPEN", "ttl_ms": 3000})
+    now[0] = 9.9
+    assert yolo.tick() is False and yolo.heartbeat()["gate"] == "OPEN"
+    now[0] = 10
+    assert yolo.tick() is True
+    assert yolo.heartbeat() == {"type": "heartbeat", "gate": "CLOSED"}
+    assert yolo.tick() is False
 
 
 def test_yolo_records_plate_result():

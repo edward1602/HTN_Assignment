@@ -68,7 +68,7 @@ Kiểm chứng đầu cuối, tự chạy cả ba tiến trình với chu kỳ 1
 | `plates` | Cắt ROI, gọi `/api/plates`, ánh xạ §6.2, hàng đợi bỏ ảnh cũ nhất |
 | `storage` | SQLite và `data/frames` có giới hạn số file |
 | `uart` | `serial_for_url`, tự nối lại, heartbeat, `hello` |
-| `coreiot` | MQTT paho 2.x, telemetry, RPC `setGate` |
+| `coreiot` | MQTT paho 2.x, telemetry, RPC `setGate`, `getStateGate`, `setStateGate` |
 | `device` | Phiên đếm `boot_id` nội bộ, `X-Occupancy` thành trạng thái ô, lệnh chờ cho Sensor |
 | `core`, `web` | Điều phối, HTTP API, xác thực Sensor, trang giám sát |
 
@@ -100,11 +100,11 @@ Trả 200 với `{"result":"accepted"}`, `duplicate` hoặc `late` (hai giá tr�
 
 ### UART JSON (YoloUNO ↔ PC)
 
-Một dòng JSON UTF-8, kết thúc `\n`, tối đa 512 byte kể cả `\n`, 115200 8N1. UART chỉ mang đúng 5 loại bản tin: `hello`, `heartbeat` (cả hai chiều), `plate_result` và `command` (PC → YoloUNO), `command_result` (YoloUNO → PC). Trạng thái ô P1–P3 không đi qua UART mà chỉ đến từ `X-Occupancy` của Sensor; trạng thái cổng trên PC lấy từ trường `gate` của `command_result`. Loại bản tin khác (kể cả `slots` và `io_state` cũ) bị coi là dòng sai và đếm vào `bad_lines`.
+Một dòng JSON UTF-8, kết thúc `\n`, tối đa 512 byte kể cả `\n`, 115200 8N1. UART chỉ mang đúng 5 loại bản tin: `hello`, `heartbeat` (cả hai chiều), `plate_result` và `command` (PC → YoloUNO), `command_result` (YoloUNO → PC). Trạng thái ô P1–P3 không đi qua UART mà chỉ đến từ `X-Occupancy` của Sensor; trạng thái cổng trên PC lấy từ trường `gate` mà YoloUNO gửi kèm `hello`, `heartbeat` (mỗi 2 s và ngay khi cổng đổi trạng thái) và `command_result`, nên PC biết cả lúc cổng tự đóng/mở (hết thời gian chờ xe, xe qua, web local, cảm biến). Loại bản tin khác (kể cả `slots` và `io_state` cũ) bị coi là dòng sai và đếm vào `bad_lines`.
 
 ```json
 {"type":"hello","role":"gateway","session":1}
-{"type":"heartbeat"}
+{"type":"heartbeat","gate":"OPEN_WAIT"}
 {"type":"plate_result","frame_id":{"node_id":1,"boot_id":7,"frame_seq":42},"slot":"P2","plate":"51F-123.45","conf":0.88}
 {"type":"command","command_id":"a1b2c3","action":"OPEN","ttl_ms":3000}
 {"type":"command_result","command_id":"a1b2c3","result":"APPLIED","gate":"OPEN"}
@@ -120,21 +120,23 @@ Mọi đường dẫn trừ `/api/frames` và `/api/device/*` chỉ nhận yêu 
 
 ### CoreIOT
 
-Dùng `app.coreiot.io:1883`, access token làm username. Telemetry gồm `P1`–`P3`, `P1_plate`–`P3_plate` và `P1_plate_color`–`P3_plate_color` (biển số và màu biển `WHITE`/`BLUE`/`YELLOW`/`RED` đang đỗ ở từng ô; `""` khi ô trống hoặc chưa đọc được), `free`, `occupied`, `unknown`, `data_quality`, `last_plate`, `last_plate_slot`, `last_plate_color`, `parking_full`. Trạng thái cổng và tình trạng kết nối không gửi lên CoreIOT; chúng chỉ có trên dashboard PC.
+Dùng `app.coreiot.io:1883`, access token làm username. Telemetry gồm `P1`–`P3`, `P1_plate`–`P3_plate` và `P1_plate_color`–`P3_plate_color` (biển số và màu biển `WHITE`/`BLUE`/`YELLOW`/`RED` đang đỗ ở từng ô; `""` khi ô trống hoặc chưa đọc được), `free`, `occupied`, `unknown`, `data_quality`, `last_plate`, `last_plate_slot`, `last_plate_color`, `parking_full`, `gate` (trạng thái cổng của YoloUNO) và `gate_open` (`true` trừ `CLOSED`/`CLOSING`/`UNKNOWN`). Tình trạng kết nối không gửi lên CoreIOT; chỉ có trên dashboard PC.
 
 Cách gửi:
 - Chỉ gửi khóa đổi giá trị so với lần trước.
 - Gửi đủ mọi khóa khi vừa kết nối hoặc kết nối lại, và mỗi 60 s (`FULL_SYNC_S`).
 - Không bao giờ gửi `null`: CoreIOT ngắt kết nối MQTT khi telemetry có null. Khóa chưa có giá trị (ví dụ `last_plate` khi chưa đọc được biển nào) thì bỏ hẳn.
 
-RPC `setGate` nhận `params` là `"OPEN"`, `"CLOSE"` hoặc `{"action":"OPEN"}`. Phản hồi gửi sau khi có kết quả thật: `{"command_id","status","gate"}`.
+RPC `setGate` nhận `params` là `"OPEN"`, `"CLOSE"` hoặc `{"action":"OPEN"}`. Phản hồi gửi sau khi có kết quả thật: `{"command_id","status","gate","code"}`.
+
+Widget Switch: `getStateGate` trả `true`/`false`; `setStateGate` nhận `true` (mở) hoặc `false` (đóng), đi chung đường với `setGate`. Nên đặt "Initial state" của widget là time-series `gate_open` để Switch tự cập nhật khi cổng tự đổi. Sau mỗi lệnh, Gateway gửi lại `gate`/`gate_open` dù không đổi, để Switch quay về trạng thái thật khi YoloUNO từ chối (ví dụ `REJECTED_BLOCKED`, `REJECTED_FULL`).
 
 Logic cảnh báo nằm trong Gateway. `parking_full` có mặt trong mọi telemetry, nên alarm trên CoreIOT chỉ cần tạo khi `true`, xóa khi `false`, và notification gắn với sự kiện tạo alarm để không gửi lặp.
 
 ## Hành vi cần biết
 
 - Trạng thái ô chỉ đến từ `X-Occupancy` (theo §5.3–5.4 của tài liệu thiết kế): `E` → `FREE`, `F` → `OCCUPIED`, `conf` 1.0; thiếu header thì cả ba ô `UNKNOWN` trong khung đó. Trạng thái này mang đúng `frame_id` của ảnh, nên ghép khung, cảnh báo, Web UI và telemetry CoreIOT đều chạy từ một nguồn duy nhất. Không có tùy chọn bật/tắt nguồn này.
-- Trạng thái cổng trên PC lấy từ `gate` của `command_result`; trước lệnh đầu tiên là `UNKNOWN`. YoloUNO không gửi `io_state`, nên dashboard không có thông tin chế độ cổng, cảm biến F_IN/F_OUT hay bộ đếm xe.
+- Trạng thái cổng trên PC lấy từ `gate` của `hello`/`heartbeat`/`command_result`; trước khi YoloUNO nói lần đầu là `UNKNOWN`. Mất UART thì giữ trạng thái cuối, `/api/status` có `gate_age_s` cho biết đã cũ bao lâu. YoloUNO không gửi `io_state`, nên dashboard không có thông tin chế độ cổng, cảm biến F_IN/F_OUT hay bộ đếm xe; lệnh đóng bị chặn vì có xe dưới barrier sẽ về `REJECTED`/`REJECTED_BLOCKED`.
 - Phần đến muộn sau khi khung đã đóng trả về `late`, không mở lại khung; ảnh muộn không được lưu.
 - Cảnh báo được xét ngay khi ảnh kèm `X-Occupancy` được nhận, không chờ OCR.
 - Ảnh được OCR ngay khi nhận, cả ba ROI, không phụ thuộc trạng thái ô.

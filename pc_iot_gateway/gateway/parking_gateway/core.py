@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 # Trạng thái cổng của YoloUNO (INTERFACE_CONTRACT §B) coi là "đóng"; còn lại (OPEN_WAIT, PASSING...) là mở
 GATE_CLOSED_STATES = frozenset({"CLOSED", "CLOSING", "UNKNOWN"})
+GATE_KEYS = ("gate", "gate_open", "gate_locked")  # khóa telemetry CoreIOT của cổng, gửi lại sau mỗi lệnh
 
 @dataclass
 class ImagePart:
@@ -78,7 +79,8 @@ class GatewayCore:
         self._stats = Counter()
         self._alarm_events = deque(maxlen=20)
         self._current = None
-        self._gate = "UNKNOWN"  # chỉ cập nhật từ command_result của YoloUNO; chưa có lệnh nào thì UNKNOWN
+        self._gate = "UNKNOWN"  # từ heartbeat/hello/command_result của YoloUNO; chưa nghe gì thì UNKNOWN
+        self._gate_at = None  # đồng hồ clock() lúc YoloUNO báo trạng thái cổng gần nhất
         self._order = 0
         self._latest_image = None
         self._last_plate = None
@@ -189,16 +191,32 @@ class GatewayCore:
         return True
 
     def on_uart_message(self, msg):
-        """UART chỉ còn command_result cần xử lý; hello/heartbeat do UartLink lo."""
+        """command_result kết thúc lệnh; hello/heartbeat của YoloUNO kèm "gate" để đồng bộ cổng.
+
+        Cổng đổi trạng thái cả khi không có lệnh từ PC (hết thời gian chờ xe, xe qua, web local,
+        cảm biến), nên chỉ dựa vào command_result thì Gateway và CoreIOT sẽ lệch.
+        """
         with self._lock:
             if msg["type"] == "command_result":
                 self._commands.handle_result(msg)
+            elif msg["type"] in ("hello", "heartbeat") and msg.get("gate") and self._set_gate(msg["gate"]):
+                self._publish()
 
     def on_uart_state(self, connected):
+        # Mất UART: giữ trạng thái cổng cuối cùng (gate_age_s tăng dần); nối lại thì hello/heartbeat đồng bộ lại
         with self._lock:
             if not connected:
                 self._commands.on_link_down()
             self._publish()
+
+    def _set_gate(self, gate):
+        """Ghi trạng thái cổng YoloUNO vừa báo; trả True khi giá trị đổi."""
+        changed = gate != self._gate
+        self._gate = gate
+        self._gate_at = self._clock()
+        if changed:
+            logger.info("Cổng: %s", gate)
+        return changed
 
     def on_rpc(self, request_id, action):
         self.request_gate(action, source="coreiot", rpc_id=request_id)
@@ -356,8 +374,9 @@ class GatewayCore:
     def _on_command_finish(self, cmd):
         self._storage.save_command(cmd)
         if cmd.gate:
-            self._gate = cmd.gate
-        self._publish()
+            self._set_gate(cmd.gate)
+        # Gửi lại gate dù không đổi: Switch CoreIOT vừa bật/tắt sẽ quay về trạng thái thật khi lệnh bị từ chối
+        self._publish(force=GATE_KEYS)
         if cmd.rpc_id is not None:
             self._coreiot.respond(
                 cmd.rpc_id,
@@ -401,8 +420,8 @@ class GatewayCore:
             return "", ""
         return reading.plate, reading.color.value if reading.color else ""
 
-    def _publish(self):
-        """Đưa trạng thái cho CoreIotClient; client chỉ gửi khóa đổi giá trị và bỏ None."""
+    def _publish(self, force=()):
+        """Đưa trạng thái cho CoreIotClient; client chỉ gửi khóa đổi giá trị (trừ khóa trong force) và bỏ None."""
         self._published_quality = self._data_quality()
         slots = self._slot_view()
         summary = self._summary()
@@ -418,8 +437,12 @@ class GatewayCore:
             last_plate_slot=self._last_plate_slot,
             last_plate_color=self._last_plate_color,
             parking_full=self._alarm.active,
+            gate=self._gate,
+            gate_open=self._gate not in GATE_CLOSED_STATES,
+            # Cổng đóng và không còn ô FREE: YoloUNO sẽ từ chối mở (REJECTED_FULL/NO_DATA) -> khóa Switch
+            gate_locked=self._gate in GATE_CLOSED_STATES and summary["free"] == 0,
         )
-        self._coreiot.publish_telemetry(values)
+        self._coreiot.publish_telemetry(values, force=force)
 
     def _plate_view(self, slot, now):
         reading = self._tracker.latest.get(slot)
@@ -451,6 +474,7 @@ class GatewayCore:
                 "ocr_frame_id": self._ocr_frame.to_dict() if self._ocr_frame else None,
                 "alarm": {**self._alarm.snapshot(), "events": list(self._alarm_events)},
                 "gate": self._gate,
+                "gate_age_s": None if self._gate_at is None else round(self._clock() - self._gate_at, 1),
                 "sensor": {
                     "last": None
                     if self._last_sensor is None
