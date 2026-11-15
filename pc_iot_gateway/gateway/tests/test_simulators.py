@@ -4,8 +4,8 @@ import pytest
 from PIL import Image
 
 from parking_gateway.plates import PlateStatus, crop_rois, interpret_response, load_rois
-from parking_gateway.protocol import FrameId, encode_message, parse_message
-from simulators.fake_hardware import FakeYolo, build_slots_message, make_jpeg, parse_pattern
+from parking_gateway.protocol import FrameId
+from simulators.fake_hardware import FakeYolo, image_headers, make_jpeg, parse_pattern
 from simulators.fake_plate_service import PLATES, classify_image
 
 
@@ -20,10 +20,15 @@ def test_parse_pattern_rejects_bad_rows(bad):
         parse_pattern(bad)
 
 
-def test_slots_message_parses_with_gateway_protocol():
-    msg = build_slots_message(FrameId(1, 7, 3), ("FREE", "OCCUPIED", "UNKNOWN"))
-    parsed = parse_message(encode_message(msg).rstrip(b"\n"))
-    assert parsed["slots"]["P2"].state.value == "OCCUPIED"
+def test_image_headers_always_carry_occupancy():
+    headers = image_headers(FrameId(1, 7, 3), ("FREE", "OCCUPIED", "FREE"), 5)
+    assert headers["X-Occupancy"] == "EFE"
+    assert headers["X-Boot-Id"] == "7" and headers["X-Frame-Id"] == "3"
+
+
+def test_image_headers_omit_occupancy_when_a_slot_unknown():
+    headers = image_headers(FrameId(1, 7, 3), ("FREE", "UNKNOWN", "OCCUPIED"), 5)
+    assert "X-Occupancy" not in headers
 
 
 def test_fake_image_and_service_agree_through_example_rois():
@@ -45,8 +50,7 @@ def test_each_slot_gets_its_own_plate():
 def test_yolo_applies_command_and_reports():
     yolo = FakeYolo()
     replies = yolo.handle({"type": "command", "command_id": "c1", "action": "OPEN", "ttl_ms": 3000})
-    assert replies[0] == {"type": "command_result", "command_id": "c1", "result": "APPLIED", "gate": "OPEN"}
-    assert replies[1] == {"type": "io_state", "gate": "OPEN"}
+    assert replies == [{"type": "command_result", "command_id": "c1", "result": "APPLIED", "gate": "OPEN"}]
 
 
 def test_yolo_does_not_reapply_duplicate_id():
@@ -57,9 +61,9 @@ def test_yolo_does_not_reapply_duplicate_id():
     assert replies == [{"type": "command_result", "command_id": "c1", "result": "REJECTED", "gate": "CLOSED"}]
 
 
-def test_yolo_answers_hello_with_state():
+def test_yolo_answers_hello_with_hello_only():
     replies = FakeYolo().handle({"type": "hello", "role": "gateway", "session": 1})
-    assert [m["type"] for m in replies] == ["hello", "io_state"]
+    assert [m["type"] for m in replies] == ["hello"]
 
 
 def test_yolo_records_plate_result():

@@ -114,12 +114,99 @@ def test_publish_requires_connection(rig):
     assert rig.fake.published == [("v1/devices/me/telemetry", {"parking_full": True})]
 
 
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+@pytest.fixture
+def timed():
+    fake, clock = FakeMqtt(), Clock()
+    client = CoreIotClient("tok", client_factory=lambda: fake, clock=clock, full_sync_s=60)
+    client.start()
+    client._on_connect(fake, None, None, SUCCESS, None)
+    return SimpleNamespace(fake=fake, client=client, clock=clock)
+
+
+def sent_payloads(rig):
+    return [payload for topic, payload in rig.fake.published if topic == "v1/devices/me/telemetry"]
+
+
+def test_null_values_are_never_sent(timed):
+    # CoreIOT ngắt kết nối MQTT khi telemetry có null (đã thử trên app.coreiot.io)
+    assert timed.client.publish_telemetry({"P1": "FREE", "last_plate": None, "available": None}) is True
+    assert sent_payloads(timed) == [{"P1": "FREE"}]
+
+
+def test_only_changed_keys_are_sent(timed):
+    timed.client.publish_telemetry({"P1": "FREE", "P2": "FREE", "free": 2})
+    timed.client.publish_telemetry({"P1": "FREE", "P2": "OCCUPIED", "free": 1})
+    assert timed.client.publish_telemetry({"P1": "FREE", "P2": "OCCUPIED", "free": 1}) is True
+    assert sent_payloads(timed) == [{"P1": "FREE", "P2": "FREE", "free": 2}, {"P2": "OCCUPIED", "free": 1}]
+
+
+def test_full_snapshot_after_reconnect(timed):
+    timed.client.publish_telemetry({"P1": "FREE", "free": 3})
+    timed.client._on_disconnect(timed.fake, None, None, SUCCESS, None)
+    assert timed.client.publish_telemetry({"P1": "FREE", "free": 3}) is False
+    timed.client._on_connect(timed.fake, None, None, SUCCESS, None)
+    assert timed.client.sync_due is True
+    timed.client.publish_telemetry({"P1": "FREE", "free": 3})
+    assert sent_payloads(timed)[-1] == {"P1": "FREE", "free": 3}
+
+
+def test_full_snapshot_every_full_sync_period(timed):
+    timed.client.publish_telemetry({"P1": "FREE", "free": 3})
+    timed.clock.t = 59
+    assert timed.client.sync_due is False
+    timed.clock.t = 60
+    assert timed.client.sync_due is True
+    timed.client.publish_telemetry({"P1": "FREE", "free": 3})
+    assert sent_payloads(timed) == [{"P1": "FREE", "free": 3}] * 2
+    assert timed.client.sync_due is False
+
+
+def test_sync_due_false_while_disconnected():
+    client = CoreIotClient("tok", client_factory=FakeMqtt)
+    client.start()
+    assert client.sync_due is False
+
+
 @pytest.mark.parametrize("params", ["OPEN", {"action": "OPEN"}])
 def test_set_gate_rpc_is_forwarded_without_replying(rig, params):
     connect(rig)
     rpc(rig, "12", {"method": "setGate", "params": params})
     assert rig.calls == [("12", "OPEN")]
     assert rig.fake.published == []
+
+
+@pytest.mark.parametrize(
+    "params, action",
+    [(True, "OPEN"), (False, "CLOSE"), ("true", "OPEN"), ({"value": False}, "CLOSE")],
+)
+def test_switch_set_state_gate_maps_bool_to_action(rig, params, action):
+    connect(rig)
+    rpc(rig, "21", {"method": "setStateGate", "params": params})
+    assert rig.calls == [("21", action)]
+    assert rig.fake.published == []
+
+
+@pytest.mark.parametrize("is_open", [True, False])
+def test_switch_get_state_gate_answers_bool(rig, is_open):
+    connect(rig)
+    rig.client.get_gate_open = lambda: is_open
+    rpc(rig, "22", {"method": "getStateGate", "params": {}})
+    assert rig.calls == []
+    assert rig.fake.published == [("v1/devices/me/rpc/response/22", is_open)]
+
+
+def test_switch_get_state_gate_without_source_is_closed(rig):
+    connect(rig)
+    rpc(rig, "23", {"method": "getStateGate"})
+    assert rig.fake.published == [("v1/devices/me/rpc/response/23", False)]
 
 
 def test_respond_uses_request_id_topic(rig):
@@ -134,6 +221,8 @@ def test_respond_uses_request_id_topic(rig):
         {"method": "reboot", "params": {}},
         {"method": "setGate", "params": "TOGGLE"},
         {"method": "setGate"},
+        {"method": "setStateGate", "params": "TOGGLE"},
+        {"method": "setStateGate"},
     ],
 )
 def test_invalid_rpc_gets_error_response(rig, body):

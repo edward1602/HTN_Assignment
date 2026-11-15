@@ -45,6 +45,7 @@ class FakeUart:
 class FakeCoreIot:
     enabled = True
     connected = True
+    sync_due = False
 
     def __init__(self):
         self.telemetry = []
@@ -77,13 +78,21 @@ class FakePlates:
         return self.reading
 
 
-def slots_msg(seq, pattern="OOO", boot=7, age_ms=0):
+OCCUPANCY = {"F": "E", "O": "F"}  # mẫu F/O (trống/có xe) -> X-Occupancy E/F của Sensor
+
+
+def occupancy(pattern):
+    """Mẫu F/O của test thành header X-Occupancy; None là thiếu header (cả ba ô UNKNOWN)."""
+    return None if pattern is None else "".join(OCCUPANCY[c] for c in pattern)
+
+
+def slots_msg(seq, pattern="OOO", boot=7, age_ms=0, conf=0.9):
+    """Trạng thái ô mức thấp, dùng khi cần ô UNKNOWN riêng lẻ hoặc conf mà X-Occupancy không biểu diễn được."""
     names = ("P1", "P2", "P3")
     return {
-        "type": "slots",
         "frame_id": FrameId(1, boot, seq),
         "age_ms": age_ms,
-        "slots": {n: SlotReading(MAP[c], 0.9) for n, c in zip(names, pattern)},
+        "slots": {n: SlotReading(MAP[c], conf) for n, c in zip(names, pattern)},
     }
 
 
@@ -93,50 +102,87 @@ def rig(tmp_path, clock):
     uart = FakeUart()
     coreiot = FakeCoreIot()
     plates = FakePlates(PlateReading(PlateStatus.READ, "51F-123.45", 0.9, 0.8))
-    config = Config(data_dir=tmp_path, ocr_queue_size=2, period_s=10.0)  # feed_status cách nhau 10 s
+    # feed_status cách nhau 10 s; trạng thái ô chỉ đến từ X-Occupancy của ảnh
+    config = Config(data_dir=tmp_path, ocr_queue_size=2, period_s=10.0)
     core = GatewayCore(config, storage, uart, coreiot, plates, ROIS, clock=clock, wall=clock)
     yield SimpleNamespace(core=core, storage=storage, uart=uart, coreiot=coreiot, plates=plates, clock=clock)
     storage.close()
 
 
-def feed_status(rig, seq, pattern="OOO", dt=10.0, **kw):
+def feed_status(rig, seq, pattern="OOO", dt=10.0, boot=7, age_ms=0, period_s=None):
+    """Sensor gửi ảnh khung seq kèm X-Occupancy (pattern F/O, None = thiếu header); trả về kết quả nhận ảnh."""
     rig.clock.advance(dt)
-    rig.core.on_uart_message(slots_msg(seq, pattern, **kw))
+    return rig.core.ingest_sensor_frame(
+        "cam", seq, jpeg(), boot_id=boot, occupancy=occupancy(pattern), age_ms=age_ms, period_s=period_s
+    )
 
 
-def test_image_and_status_are_matched_and_stored(rig):
+def feed_slots(rig, seq, pattern, dt=10.0, **kw):
+    """Đưa thẳng trạng thái ô vào luồng ghép khung, không qua HTTP."""
+    rig.clock.advance(dt)
+    rig.core._on_slots(slots_msg(seq, pattern, **kw))
+
+
+def test_image_and_occupancy_are_matched_and_stored(rig):
     fid = FrameId(1, 7, 1)
-    assert rig.core.ingest_frame(fid, jpeg(), age_ms=100, period_s=10.0) == "accepted"
-    rig.core.on_uart_message(slots_msg(1))
+    assert feed_status(rig, 1, "OFO") == "accepted"
     row = rig.storage.get_frame(fid)
-    assert row["quality"] == "COMPLETE"
-    assert row["slots"]["P1"]["state"] == "OCCUPIED"
+    assert row["quality"] == "COMPLETE"  # ảnh và X-Occupancy cùng một khung nên ghép ngay
+    assert [row["slots"][n]["state"] for n in ("P1", "P2", "P3")] == ["OCCUPIED", "FREE", "OCCUPIED"]
     assert row["image_path"].endswith("1_7_1.jpg")
 
 
-def test_duplicate_and_late_image_are_reported(rig):
+def test_duplicate_image_is_reported_and_not_counted_twice(rig):
+    assert feed_status(rig, 1) == "accepted"
+    assert feed_status(rig, 1, dt=0) == "duplicate"
+    stats = rig.core.status()["stats"]
+    assert stats["status_accepted"] == 1
+    assert stats.get("status_duplicate", 0) == 0  # ảnh trùng không đưa trạng thái vào lần hai
+
+
+def test_missing_occupancy_header_means_all_slots_unknown(rig):
+    assert feed_status(rig, 1, None) == "accepted"
+    status = rig.core.status()
+    assert [status["slots"][n]["state"] for n in ("P1", "P2", "P3")] == ["UNKNOWN"] * 3
+    assert status["data_quality"] == "UNKNOWN"
+    assert status["summary"]["unknown"] == 3
+    assert rig.storage.get_frame(FrameId(1, 7, 1))["quality"] == "COMPLETE"
+    assert rig.coreiot.telemetry[-1]["P1"] == "UNKNOWN"
+
+
+def test_occupancy_comes_only_from_http_header(rig):
+    """Bản tin trạng thái ô kiểu cũ trên UART không còn tác dụng; X-Occupancy là nguồn duy nhất."""
+    legacy = {"type": "slots", "frame_id": FrameId(1, 7, 1), "age_ms": 0, "slots": slots_msg(1, "OOO")["slots"]}
+    rig.core.on_uart_message(legacy)
+    assert rig.core.status()["data_quality"] == "NO_DATA"
+    feed_status(rig, 1, "OFO")
+    rig.core.on_uart_message(legacy)  # tới sau cùng khung: không ghi đè, không đếm lần hai
+    status = rig.core.status()
+    assert [status["slots"][n]["state"] for n in ("P1", "P2", "P3")] == ["OCCUPIED", "FREE", "OCCUPIED"]
+    assert status["stats"]["status_accepted"] == 1
+
+
+def test_missing_status_stored_after_ttl(rig):
     fid = FrameId(1, 7, 1)
-    rig.core.ingest_frame(fid, jpeg(), 0, 10.0)
-    assert rig.core.ingest_frame(fid, jpeg(), 0, 10.0) == "duplicate"
+    rig.core.ingest_frame(fid, jpeg(), 0, 10.0)  # ảnh không kèm trạng thái ô
+    rig.clock.advance(15.1)
+    rig.core.tick()
+    assert rig.storage.get_frame(fid)["quality"] == "MISSING_STATUS"
+
+
+def test_status_without_image_stored_as_missing_image_and_late_image_reported(rig):
+    """Mức thấp: trạng thái ô tới mà ảnh không tới (matcher), ảnh tới muộn sau khi khung đã đóng."""
     other = FrameId(1, 7, 2)
-    rig.core.on_uart_message(slots_msg(2))
+    feed_slots(rig, 2, "OOO", dt=0)
     rig.clock.advance(16)
     rig.core.tick()
     assert rig.core.ingest_frame(other, jpeg(), 0, 10.0) == "late"
     assert rig.storage.get_frame(other)["quality"] == "MISSING_IMAGE"
 
 
-def test_missing_status_stored_after_ttl(rig):
-    fid = FrameId(1, 7, 1)
-    rig.core.ingest_frame(fid, jpeg(), 0, 10.0)
-    rig.clock.advance(15.1)
-    rig.core.tick()
-    assert rig.storage.get_frame(fid)["quality"] == "MISSING_STATUS"
-
-
 def test_alarm_activates_once_and_duplicate_does_not_count(rig):
     feed_status(rig, 1)
-    rig.core.on_uart_message(slots_msg(1))
+    feed_status(rig, 1, dt=0)  # ảnh trùng khung
     assert rig.core.status()["alarm"]["active"] is False
     feed_status(rig, 2)
     feed_status(rig, 3)
@@ -158,9 +204,8 @@ def test_alarm_clears_after_two_low(rig):
 
 
 def test_header_period_feeds_alarm_gap_limit(rig):
-    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 1.0)
-    feed_status(rig, 1, dt=0)
-    feed_status(rig, 2, dt=1.6)
+    feed_status(rig, 1, dt=0, period_s=1.0)
+    feed_status(rig, 2, dt=1.6, period_s=1.0)
     assert rig.core.status()["alarm"]["active"] is False
 
 
@@ -173,12 +218,13 @@ def test_old_slots_do_not_overwrite_current(rig):
 
 
 def test_status_summary_and_staleness(rig):
-    feed_status(rig, 1, "OFU")
+    feed_slots(rig, 1, "OFU", conf=0.4)  # ô UNKNOWN riêng lẻ không có trong X-Occupancy nên đưa thẳng vào luồng ghép
     status = rig.core.status()
     assert status["summary"] == {"free": 1, "occupied": 1, "unknown": 1, "occupancy_pct": pytest.approx(33.3, abs=0.1)}
     assert status["data_quality"] == "UNKNOWN"
     feed_status(rig, 2, "OFF")
     assert rig.core.status()["data_quality"] == "OK"
+    assert rig.core.status()["slots"]["P1"]["conf"] == 1.0  # X-Occupancy chỉ có E/F nên conf cố định 1.0
     rig.clock.advance(30.1)
     rig.core.tick()
     status = rig.core.status()
@@ -219,9 +265,8 @@ def test_no_plate_is_saved_but_not_sent(rig):
 
 def test_service_failure_marks_unavailable_and_status_still_works(rig):
     rig.plates.reading = PlateReading(PlateStatus.OCR_UNAVAILABLE)
-    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    feed_status(rig, 1)
     rig.core.ocr_step()
-    rig.core.on_uart_message(slots_msg(1))
     assert {r["status"] for r in rig.storage.history(10)["plates"]} == {"OCR_UNAVAILABLE"}
     assert rig.core.status()["connections"]["plate_service"] is False
     assert rig.core.status()["slots"]["P1"]["state"] == "OCCUPIED"
@@ -263,6 +308,16 @@ def test_rpc_response_waits_for_real_result(rig):
     assert rig.coreiot.responses == [("5", {"command_id": cmd_id, "status": "APPLIED", "gate": "OPEN", "code": None})]
 
 
+def test_gate_open_follows_yolouno_result(rig):
+    assert rig.coreiot.get_gate_open() is False  # chưa có lệnh nào: UNKNOWN coi như đóng
+    rig.core.on_rpc("6", "OPEN")
+    cmd_id = rig.uart.of_type("command")[0]["command_id"]
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd_id, "result": "APPLIED", "gate": "OPEN_WAIT"}
+    )
+    assert rig.coreiot.get_gate_open() is True
+
+
 def test_rpc_timeout_is_answered(rig):
     rig.core.on_rpc("5", "OPEN")
     rig.clock.advance(4)
@@ -285,54 +340,41 @@ def test_uart_loss_finishes_pending_command(rig):
     assert rig.core.status()["connections"]["uart"] is False
 
 
-def test_io_state_updates_gate(rig):
-    rig.core.on_uart_message({"type": "io_state", "gate": "OPEN"})
+def test_gate_is_unknown_before_any_command(rig):
+    assert rig.core.status()["gate"] == "UNKNOWN"
+
+
+def test_gate_updates_from_command_result_only(rig):
+    cmd = rig.core.request_gate("OPEN", source="web")
+    assert rig.core.status()["gate"] == "UNKNOWN"  # gửi lệnh chưa đổi trạng thái cổng
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd.command_id, "result": "APPLIED", "gate": "OPEN"}
+    )
     assert rig.core.status()["gate"] == "OPEN"
-    assert rig.coreiot.telemetry[-1]["gate"] == "OPEN"
+    cmd = rig.core.request_gate("CLOSE", source="web")
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd.command_id, "result": "REJECTED", "gate": "OPEN_WAIT"}
+    )
+    assert rig.core.status()["gate"] == "OPEN_WAIT"  # kể cả khi lệnh bị từ chối, cổng theo gate YoloUNO báo
+    assert "gate" not in rig.coreiot.telemetry[-1]  # trạng thái cổng không gửi CoreIOT
 
 
-# io_state đúng như YoloUNO (TV2, status.cpp) gửi
-TV2_IO_STATE = {
-    "type": "io_state",
-    "gate": "OPEN_WAIT",
-    "servo": "MOVING",
-    "mode": "AUTO",
-    "free": 2,
-    "pending": 1,
-    "available": 1,
-    "denied": False,
-    "f_in": True,
-    "f_out": False,
-    "f_in_fault": False,
-    "f_out_fault": True,
-    "entries": 4,
-    "exits": 3,
-    "sensor_online": True,
-    "pc_online": True,
-    "uptime_s": 60,
-    "mock": False,
-    "leds": ["ON", "OFF", "BLINK"],
-}
+def test_io_state_message_is_ignored_and_status_has_no_yolouno(rig):
+    rig.core.on_uart_message({"type": "io_state", "gate": "OPEN", "mode": "AUTO", "uptime_s": 60})
+    status = rig.core.status()
+    assert status["gate"] == "UNKNOWN"
+    assert "yolouno" not in status
 
 
-def test_io_state_keeps_yolouno_fields(rig):
-    rig.core.on_uart_message(dict(TV2_IO_STATE, available="1", entries=True))
-    io = rig.core.status()["yolouno"]
-    assert io["mode"] == "AUTO" and io["pending"] == 1 and io["f_out_fault"] is True
-    assert "available" not in io and "entries" not in io  # sai kiểu thì bỏ
-    assert "leds" not in io and "pc_online" not in io
-    rig.core.on_uart_message(TV2_IO_STATE)
-    tele = rig.coreiot.telemetry[-1]
-    assert (tele["available"], tele["pending"], tele["gate_mode"], tele["gate"]) == (1, 1, "AUTO", "OPEN_WAIT")
-    assert (tele["gate_denied"], tele["gate_sensor_fault"], tele["espnow_sensor_online"]) == (False, True, True)
-
-
-def test_io_state_cleared_when_uart_lost(rig):
-    rig.core.on_uart_message(TV2_IO_STATE)
+def test_gate_survives_uart_loss(rig):
+    cmd = rig.core.request_gate("OPEN", source="web")
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": cmd.command_id, "result": "APPLIED", "gate": "OPEN"}
+    )
     rig.uart.connected = False
     rig.core.on_uart_state(False)
-    assert rig.core.status()["yolouno"] is None
-    assert rig.coreiot.telemetry[-1]["available"] is None
+    status = rig.core.status()
+    assert status["gate"] == "OPEN" and status["connections"]["uart"] is False
 
 
 def test_command_result_code_is_kept(rig):
@@ -353,10 +395,39 @@ def test_command_result_code_is_kept(rig):
 
 
 def test_telemetry_has_design_keys(rig):
-    feed_status(rig, 1, "OFU")
+    feed_status(rig, 1, "OFO")
     keys = set(rig.coreiot.telemetry[-1])
-    assert {"P1", "P2", "P3", "free", "occupied", "unknown", "occupancy_pct", "data_quality", "data_age_s"} <= keys
-    assert {"last_plate", "gate", "uart_connected", "parking_full"} <= keys
+    assert {"P1", "P2", "P3", "free", "occupied", "unknown", "data_quality", "parking_full"} <= keys
+    assert {"P1_plate", "P2_plate", "P3_plate", "last_plate"} <= keys
+    assert not {"occupancy_pct", "sampled_at", "data_age_s", "gate", "uart_connected", "plate_service_ok"} & keys
+    assert not {"available", "pending", "gate_mode", "gate_denied", "gate_sensor_fault", "espnow_sensor_online"} & keys
+
+
+def test_each_slot_plate_is_published(rig):
+    feed_status(rig, 1, "OFO")
+    tele = rig.coreiot.telemetry[-1]
+    assert (tele["P1_plate"], tele["P2_plate"], tele["P3_plate"]) == ("", "", "")  # chưa OCR
+    rig.core.ocr_step()
+    tele = rig.coreiot.telemetry[-1]
+    assert (tele["P1_plate"], tele["P2_plate"], tele["P3_plate"]) == ("51F-123.45", "", "51F-123.45")
+
+
+def test_slot_plate_cleared_when_slot_becomes_free(rig):
+    feed_status(rig, 1, "OOO")
+    rig.core.ocr_step()
+    assert rig.coreiot.telemetry[-1]["P2_plate"] == "51F-123.45"
+    feed_status(rig, 2, "OFO")
+    assert rig.coreiot.telemetry[-1]["P2_plate"] == ""
+
+
+def test_tick_publishes_when_coreiot_wants_full_sync(rig):
+    feed_status(rig, 1, "OFO")
+    sent = len(rig.coreiot.telemetry)
+    rig.core.tick()
+    assert len(rig.coreiot.telemetry) == sent
+    rig.coreiot.sync_due = True
+    rig.core.tick()
+    assert len(rig.coreiot.telemetry) == sent + 1
 
 
 def test_config_reads_env_and_hides_token(monkeypatch):
@@ -380,8 +451,7 @@ def test_config_roi_scale_defaults_to_one_and_is_bounded(monkeypatch):
 
 
 def test_free_slots_skip_ocr_when_state_of_same_frame_is_known(rig):
-    rig.core.on_uart_message(slots_msg(1, "FOF"))
-    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    feed_status(rig, 1, "FOF")
     rig.core.ocr_step()
     assert rig.plates.calls == 1
     rows = {r["slot"]: r["status"] for r in rig.storage.history(10)["plates"]}
@@ -390,15 +460,20 @@ def test_free_slots_skip_ocr_when_state_of_same_frame_is_known(rig):
 
 
 def test_all_slots_read_when_state_is_from_another_frame(rig):
-    rig.core.on_uart_message(slots_msg(1, "FFF"))
-    rig.core.ingest_frame(FrameId(1, 7, 2), jpeg(), 0, 10.0)
+    feed_status(rig, 1, "FFF")
+    feed_status(rig, 2, "FFF")  # trạng thái hiện tại đã sang khung 2 khi OCR mới tới khung 1
+    rig.core.ocr_step()  # khung 1
+    assert rig.plates.calls == 3
+
+
+def test_all_slots_read_when_occupancy_header_missing(rig):
+    feed_status(rig, 1, None)
     rig.core.ocr_step()
     assert rig.plates.calls == 3
 
 
 def test_all_free_frame_does_not_touch_plate_service_health(rig):
-    rig.core.on_uart_message(slots_msg(1, "FFF"))
-    rig.core.ingest_frame(FrameId(1, 7, 1), jpeg(), 0, 10.0)
+    feed_status(rig, 1, "FFF")
     rig.core.ocr_step()
     assert rig.plates.calls == 0
     assert rig.core.status()["connections"]["plate_service"] is None
@@ -415,8 +490,32 @@ def test_plate_color_reaches_status_and_telemetry(rig):
     assert {r["color"] for r in rig.storage.history(10)["plates"]} == {"BLUE"}
 
 
+def test_each_slot_plate_color_is_published(rig):
+    from parking_gateway.plates import PlateColor
+
+    feed_status(rig, 1, "OFO")
+    tele = rig.coreiot.telemetry[-1]
+    assert (tele["P1_plate_color"], tele["P2_plate_color"], tele["P3_plate_color"]) == ("", "", "")
+    rig.plates.reading = PlateReading(PlateStatus.READ, "27A-73905", 0.9, 0.95, PlateColor.BLUE)
+    rig.core.ocr_step()
+    tele = rig.coreiot.telemetry[-1]
+    assert (tele["P1_plate_color"], tele["P2_plate_color"], tele["P3_plate_color"]) == ("BLUE", "", "BLUE")
+    feed_status(rig, 2, "FFO")
+    assert rig.coreiot.telemetry[-1]["P1_plate_color"] == ""
+
+
 def test_status_reports_last_ocr_frame(rig):
     assert rig.core.status()["ocr_frame_id"] is None
     rig.core.ingest_frame(FrameId(1, 7, 5), jpeg(), 0, 10.0)
     rig.core.ocr_step()
     assert rig.core.status()["ocr_frame_id"] == FrameId(1, 7, 5).to_dict()
+
+
+def test_config_has_no_occupancy_source_switch(monkeypatch, tmp_path):
+    monkeypatch.setenv("OCCUPANCY_FROM_HTTP", "0")  # biến cũ bị bỏ qua, X-Occupancy luôn là nguồn trạng thái ô
+    config = Config.from_env(env_file=None)
+    assert not hasattr(config, "occupancy_from_http")
+    storage = Storage(tmp_path, max_files=5)
+    core = GatewayCore(config, storage, FakeUart(), FakeCoreIot(), None, ROIS)
+    assert "occupancy_from_http" not in core.settings()
+    storage.close()

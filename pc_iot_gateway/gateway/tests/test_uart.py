@@ -82,10 +82,26 @@ def test_sends_hello_on_connect_and_heartbeats(peer, link):
 
 def test_delivers_valid_messages_and_counts_bad_lines(peer, link):
     peer.accept()
-    peer.send(b'{"type":"heartbeat"}\nnot json\n{"type":"io_state","gate":"OPEN"}\n')
+    peer.send(
+        b'{"type":"heartbeat"}\nnot json\n'
+        b'{"type":"command_result","command_id":"c1","result":"APPLIED","gate":"OPEN"}\n'
+    )
     assert wait_until(lambda: len(link.received) == 2)
-    assert [m["type"] for m in link.received] == ["heartbeat", "io_state"]
+    assert [m["type"] for m in link.received] == ["heartbeat", "command_result"]
     assert link.bad_lines == 1
+
+
+def test_slots_and_io_state_lines_are_bad_lines(peer, link):
+    """UART chỉ còn 5 loại bản tin; slots và io_state bị tính là dòng sai và không tới Gateway."""
+    peer.accept()
+    slots = (
+        b'{"type":"slots","frame_id":{"node_id":1,"boot_id":7,"frame_seq":1},"age_ms":1,'
+        b'"slots":{"P1":{"state":"FREE","conf":1},"P2":{"state":"FREE","conf":1},"P3":{"state":"FREE","conf":1}}}\n'
+    )
+    peer.send(slots + b'{"type":"io_state","gate":"OPEN"}\n{"type":"heartbeat"}\n')
+    assert wait_until(lambda: len(link.received) == 1)
+    assert [m["type"] for m in link.received] == ["heartbeat"]
+    assert link.bad_lines == 2
 
 
 def test_overlong_line_is_dropped_and_stream_recovers(peer, link):

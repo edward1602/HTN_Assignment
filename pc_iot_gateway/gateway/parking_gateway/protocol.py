@@ -1,4 +1,8 @@
-"""Định danh khung hình và giao thức UART JSON giữa Gateway và YoloUNO."""
+"""Định danh khung hình và giao thức UART JSON giữa Gateway và YoloUNO.
+
+UART chỉ mang hello, heartbeat, plate_result, command, command_result. Trạng thái ô P1-P3
+đến Gateway qua header X-Occupancy của Sensor (HTTP), không đi qua UART.
+"""
 
 import json
 from dataclasses import asdict, dataclass, is_dataclass
@@ -66,27 +70,6 @@ def _check_conf(value):
         raise ProtocolError(f"conf không hợp lệ: {value}")
 
 
-def _check_slots(msg):
-    msg["frame_id"] = FrameId.from_dict(msg.get("frame_id"))
-    if not _is_uint(msg.get("age_ms")):
-        raise ProtocolError("age_ms không hợp lệ")
-    slots = msg.get("slots")
-    if not isinstance(slots, dict) or set(slots) != set(SLOT_NAMES):
-        raise ProtocolError("slots phải có đủ P1, P2, P3")
-    parsed = {}
-    for name in SLOT_NAMES:
-        entry = slots[name]
-        if not isinstance(entry, dict):
-            raise ProtocolError(f"{name} phải là object")
-        try:
-            state = SlotState(entry.get("state"))
-        except ValueError as exc:
-            raise ProtocolError(f"state không hợp lệ ở {name}") from exc
-        _check_conf(entry.get("conf"))
-        parsed[name] = SlotReading(state, entry["conf"])
-    msg["slots"] = parsed
-
-
 def _check_command(msg):
     _require_text(msg, "command_id")
     if msg.get("action") not in ACTIONS:
@@ -113,8 +96,6 @@ def _check_plate_result(msg):
 _VALIDATORS = {
     "hello": lambda msg: None,
     "heartbeat": lambda msg: None,
-    "io_state": lambda msg: _require_text(msg, "gate"),
-    "slots": _check_slots,
     "command": _check_command,
     "command_result": _check_command_result,
     "plate_result": _check_plate_result,

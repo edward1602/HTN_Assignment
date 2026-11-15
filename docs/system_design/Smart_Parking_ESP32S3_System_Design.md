@@ -27,8 +27,8 @@ flowchart LR
     CAM["Camera OV2640"] -->|"DVP / SCCB"| S["ESP32-S3 Sensor Node<br/>Chụp mỗi 5 giây<br/>3 ROI + TinyML"]
     S -->|"ESP-NOW: P1–P3 + frame_id<br/>mỗi 5 giây"| Y["ESP32-S3 YoloUNO<br/>Webserver local<br/>Quản lý trạng thái và ngoại vi"]
     Y -->|"ESP-NOW: APP_ACK"| S
-    S -->|"Wi-Fi / HTTP POST<br/>JPEG + cùng frame_id<br/>mỗi 5 giây"| P["PC IoT Gateway<br/>AI biển số + OCR<br/>Database + Web UI"]
-    Y <-->|"UART qua USB–UART<br/>Trạng thái / biển số / lệnh / phản hồi"| P
+    S -->|"Wi-Fi / HTTPS POST<br/>JPEG + X-Occupancy (P1–P3) + cùng frame_id<br/>mỗi 5 giây"| P["PC IoT Gateway<br/>AI biển số + OCR<br/>Database + Web UI"]
+    Y <-->|"UART qua cổng USB của bo<br/>Lệnh cổng / phản hồi / biển số"| P
     P <-->|"MQTT telemetry / RPC"| C["CoreIOT<br/>Dashboard và điều khiển từ xa"]
     C -->|"Notification vượt ngưỡng"| N["Người vận hành"]
     Y <-->|"Giám sát / điều khiển local"| W["Webserver trên YoloUNO"]
@@ -41,12 +41,12 @@ flowchart LR
 
 | Module | Trách nhiệm chính | Đầu ra |
 | --- | --- | --- |
-| OV2640 + ESP32-S3 Sensor Node | Chụp ảnh, cắt ROI, suy luận TinyML; gửi trạng thái qua ESP-NOW và JPEG trực tiếp đến PC | Trạng thái P1–P3 và ảnh có chung mã khung hình |
-| ESP32-S3 YoloUNO | Nhận trạng thái, trả ACK, phục vụ web local, điều khiển servo/LED/OLED; trao đổi dữ liệu với PC | Giao diện local, tín hiệu điều khiển ngoại vi, trạng thái qua UART |
-| PC IoT Gateway | Nhận JPEG, nhận trạng thái qua UART, chạy AI biển số, lưu dữ liệu, phục vụ Web UI và kết nối CoreIOT | Kết quả OCR, lịch sử, telemetry, lệnh và phản hồi điều khiển |
+| OV2640 + ESP32-S3 Sensor Node | Chụp ảnh, cắt ROI, suy luận TinyML; gửi trạng thái qua ESP-NOW; gửi JPEG kèm trạng thái ô (header `X-Occupancy`) trực tiếp đến PC | Trạng thái P1–P3 và ảnh có chung mã khung hình |
+| ESP32-S3 YoloUNO | Nhận trạng thái, trả ACK, phục vụ web local, điều khiển servo/LED/OLED; nhận lệnh cổng và biển số từ PC qua UART, trả kết quả lệnh | Giao diện local, tín hiệu điều khiển ngoại vi, `command_result` gửi PC qua UART |
+| PC IoT Gateway | Nhận JPEG kèm trạng thái ô qua HTTP (header `X-Occupancy`), chạy AI biển số, lưu dữ liệu, phục vụ Web UI và kết nối CoreIOT | Kết quả OCR, lịch sử, telemetry, lệnh và phản hồi điều khiển |
 | CoreIOT | Hiển thị dashboard, nhận telemetry, gửi RPC và notification | Giám sát từ xa, lệnh điều khiển và cảnh báo |
 
-Trạng thái ô đỗ được suy luận tại Sensor Node và chuyển qua YoloUNO đến PC. JPEG đi trực tiếp từ Sensor Node đến PC. YoloUNO chỉ trao đổi dữ liệu nhỏ, không tiếp nhận hoặc chuyển tiếp ảnh. PC ghép hai luồng theo `frame_id`; việc nhận dạng biển số không thay thế kết quả phân loại ô đỗ.
+Trạng thái ô đỗ được suy luận tại Sensor Node và đến nơi theo hai đường: ESP-NOW tới YoloUNO để hiển thị local, và header `X-Occupancy` đi cùng JPEG trong HTTP POST tới PC. YoloUNO không chuyển tiếp trạng thái ô hay ảnh đến PC; liên kết UART giữa YoloUNO và PC chỉ mang lệnh điều khiển cổng, phản hồi lệnh và kết quả biển số, dữ liệu nhỏ. PC nhận ảnh và trạng thái ô trong cùng một request, gắn theo `frame_id`; việc nhận dạng biển số không thay thế kết quả phân loại ô đỗ.
 
 Sensor Node và YoloUNO kết nối cùng mạng Wi-Fi 2,4 GHz, dùng kênh tương thích để Wi-Fi và ESP-NOW cùng hoạt động. PC nằm trong mạng LAN có thể truy cập từ Sensor; kết nối Internet của PC phục vụ CoreIOT. Router/AP cung cấp hạ tầng mạng.
 
@@ -60,7 +60,6 @@ Sensor Node và YoloUNO kết nối cùng mạng Wi-Fi 2,4 GHz, dùng kênh tư�
 | Camera OV2640 | 1 | Chụp JPEG phục vụ phân loại ô và nhận diện biển số |
 | ESP32-S3 YoloUNO | 1 | Webserver local và điều khiển ngoại vi |
 | PC | 1 | IoT Gateway, AI, database và Web UI |
-| Bộ chuyển USB–UART mức logic 3,3 V | 1 | Kết nối UART giữa PC và YoloUNO |
 | Router/AP Wi-Fi 2,4 GHz | 1 | Mạng LAN cho các thiết bị |
 | Servo và cơ cấu barrier | 1 bộ | Đóng/mở cổng |
 | LED xanh và điện trở hạn dòng | 3 bộ | Báo trạng thái từng ô P1–P3 |
@@ -86,7 +85,7 @@ Kích thước mặt bằng dự kiến là 60 × 30 cm. Kích thước ô, chi�
 | YoloUNO → servo | PWM | Hiệu chuẩn góc mở/đóng theo hành trình cơ khí |
 | YoloUNO → LED P1–P3 | GPIO | Mỗi LED có điện trở hạn dòng và chân điều khiển riêng |
 | YoloUNO ↔ OLED | I2C | Xác nhận controller, địa chỉ và mức logic của màn hình |
-| YoloUNO ↔ PC | UART qua USB–UART | TX nối RX, RX nối TX, GND chung; mức logic 3,3 V |
+| YoloUNO ↔ PC | UART qua cổng USB của bo | 115200 baud, 8N1, JSON theo dòng; đóng Serial Monitor khi Gateway chạy |
 
 Servo sử dụng đường cấp nguồn phù hợp với dòng tải, có GND chung với mạch điều khiển. Chân GPIO chỉ cung cấp tín hiệu điều khiển. Bảng phân bổ GPIO, sơ đồ nguồn và sơ đồ đấu nối được hoàn thành trong giai đoạn thiết kế phần cứng trước khi lắp ráp; tránh xung đột chân camera, ngoại vi và chân khởi động.
 
@@ -97,12 +96,12 @@ Servo sử dụng đường cấp nguồn phù hợp với dòng tải, có GND 
 1. Sensor Node chụp một ảnh JPEG mỗi 5 giây và gán `frame_id` cho lần chụp.
 2. Sensor giải mã ảnh, trích ba ROI tương ứng P1–P3 và đưa vào mô hình TinyML.
 3. Kết quả phân loại của từng ô gồm trạng thái và độ tin cậy. Kết quả không đủ tin cậy được biểu diễn là `UNKNOWN`.
-4. Mỗi chu kỳ 5 giây, Sensor gửi toàn bộ trạng thái P1–P3 qua ESP-NOW đến YoloUNO và gửi JPEG cùng `frame_id` trực tiếp đến PC bằng HTTP POST.
-5. YoloUNO kiểm tra gói tin, trả `APP_ACK`, cập nhật LED/OLED/web và chuyển trạng thái đến PC qua UART.
-6. PC tiếp nhận ảnh, chạy phát hiện biển số và OCR; ghép dữ liệu cùng `frame_id`, lưu kết quả và cập nhật Web UI/CoreIOT.
+4. Mỗi chu kỳ 5 giây, Sensor gửi toàn bộ trạng thái P1–P3 qua ESP-NOW đến YoloUNO và gửi JPEG cùng `frame_id` trực tiếp đến PC bằng HTTP POST; trạng thái P1–P3 đi cùng request này trong header `X-Occupancy` (3 ký tự E/F). Nếu không suy luận chắc chắn, Sensor bỏ header này.
+5. YoloUNO kiểm tra gói tin, trả `APP_ACK` và cập nhật LED/OLED/web local; YoloUNO không chuyển trạng thái ô đến PC.
+6. PC tiếp nhận ảnh cùng trạng thái ô từ `X-Occupancy`, chạy phát hiện biển số và OCR; ghép dữ liệu cùng `frame_id`, lưu kết quả và cập nhật Web UI/CoreIOT. Khi thiếu `X-Occupancy`, PC đánh dấu cả ba ô `UNKNOWN`.
 7. PC gửi kết quả biển số về YoloUNO qua UART để hiển thị thông tin nhận dạng.
 
-Hai đường truyền trạng thái và ảnh hoạt động độc lập. PC xử lý được ảnh đến trước hoặc sau trạng thái; dữ liệu thiếu một phần được đánh dấu rõ, không ghép với khung hình khác. Lịch chụp giữ mốc 5 giây; khi xử lý trễ, bỏ mốc đã qua thay vì chụp dồn để bù. Chu kỳ 5 giây là mục tiêu phát, không bảo đảm mọi ảnh đều đến PC nếu HTTPS chậm hoặc mất kết nối.
+Đường ESP-NOW (tới YoloUNO) và đường HTTP (tới PC) hoạt động độc lập. Dữ liệu thiếu một phần được đánh dấu rõ, không ghép với khung hình khác. Lịch chụp giữ mốc 5 giây; khi xử lý trễ, bỏ mốc đã qua thay vì chụp dồn để bù. Chu kỳ 5 giây là mục tiêu phát, không bảo đảm mọi ảnh đều đến PC nếu HTTPS chậm hoặc mất kết nối.
 
 ### 4.2. Trạng thái ô và hiển thị
 
@@ -115,6 +114,8 @@ Hai đường truyền trạng thái và ảnh hoạt động độc lập. PC x
 OLED hiển thị số ô trống trên tổng ba ô, ô đề xuất và trạng thái điều khiển cổng. Ô đề xuất là ô `FREE` còn hạn đầu tiên theo thứ tự P1, P2, P3. Khi không có ô đáp ứng điều kiện, màn hình không đề xuất vị trí. Các thông báo mất kết nối hoặc dữ liệu quá hạn được hiển thị khi cần.
 
 YoloUNO dùng cùng một bộ trạng thái cho LED, OLED và web local. Sau 30 giây tính từ thời điểm quan sát mà không có kết quả mới hợp lệ, trạng thái tương ứng chuyển thành `UNKNOWN`. Gói gửi lại không làm mới tuổi của quan sát.
+
+Phía PC, trạng thái ô lấy từ header `X-Occupancy` chỉ gồm E/F cho từng ô, không có `UNKNOWN` riêng từng ô và không có độ tin cậy (Gateway đặt độ tin cậy bằng 1,0). Nếu Sensor không đủ tin cậy ở bất kỳ ô nào, Sensor bỏ header và PC đánh dấu cả ba ô `UNKNOWN` cho khung hình đó. Đây là hạn chế đã biết; YoloUNO vẫn có trạng thái và độ tin cậy từng ô từ ESP-NOW.
 
 ### 4.3. Điều khiển cổng
 
@@ -134,8 +135,8 @@ Trạng thái phản hồi biểu thị lệnh điều khiển đã áp dụng; 
 | --- | --- |
 | PC ngừng hoạt động | Sensor và YoloUNO tiếp tục cập nhật trạng thái qua ESP-NOW; LED/OLED/web local và điều khiển local vẫn hoạt động |
 | Sensor hoặc ESP-NOW mất kết nối | YoloUNO chuyển ô sang UNKNOWN khi quá hạn; không báo ô đó còn trống |
-| HTTP gửi ảnh thất bại | Luồng trạng thái vẫn hoạt động; PC đánh dấu ảnh/OCR thiếu hoặc cũ |
-| UART mất kết nối | YoloUNO tiếp tục vận hành local; PC đánh dấu trạng thái quá hạn và lệnh chưa hoàn tất |
+| HTTP gửi ảnh thất bại | PC mất cả ảnh/OCR lẫn trạng thái ô của khung hình đó (đánh dấu thiếu hoặc cũ); LED/OLED/web local của YoloUNO vẫn cập nhật qua ESP-NOW |
+| UART mất kết nối | YoloUNO tiếp tục vận hành local; chỉ điều khiển cổng từ PC/CoreIOT và việc hiển thị biển số trên YoloUNO bị ảnh hưởng (lệnh chưa hoàn tất); trạng thái ô trên PC không bị ảnh hưởng |
 | Internet/CoreIOT mất kết nối | PC và hệ thống local tiếp tục hoạt động; dữ liệu lưu tại PC, kết nối cloud được phục hồi khi mạng trở lại |
 
 ## 5. Kế hoạch giao thức và dữ liệu
@@ -159,26 +160,24 @@ YoloUNO trả ACK sau khi chấp nhận snapshot hợp lệ; bản gửi lại �
 
 ### 5.3. HTTP: Sensor Node → PC
 
-PC cung cấp endpoint nhận ảnh `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân mỗi chu kỳ 5 giây. Thân request là JPEG; metadata nằm trong các HTTP header: `X-Device-Id`, `X-Boot-Id`, `X-Frame-Id`, `X-Command-Id`, `X-Image-Age-Ms`, `X-Capture-Period-Ms` và `X-Occupancy` (khi suy luận E/F thành công). `X-Image-Age-Ms` là khoảng thời gian từ lúc camera lấy frame đến khi Sensor bắt đầu upload, không phải thời gian lịch. PC lưu thời điểm nhận theo đồng hồ của PC.
+PC cung cấp endpoint nhận ảnh `POST /api/frames`. Sensor chủ động gửi JPEG dạng nhị phân mỗi chu kỳ 5 giây. Thân request là JPEG; metadata nằm trong các HTTP header: `X-Device-Id`, `X-Boot-Id`, `X-Frame-Id`, `X-Command-Id`, `X-Image-Age-Ms`, `X-Capture-Period-Ms` và `X-Occupancy` (khi suy luận E/F thành công). `X-Occupancy` gồm 3 ký tự E/F cho P1, P2, P3 và là đường duy nhất đưa trạng thái ô đến PC (Gateway đặt `OCCUPANCY_FROM_HTTP=1`); PC không nhận trạng thái ô từ YoloUNO. Khi Sensor không suy luận chắc chắn, header bị bỏ và PC đánh dấu cả ba ô `UNKNOWN`. Endpoint chạy HTTPS cổng 8443, xác thực bằng header `X-Device-Token`. `X-Image-Age-Ms` là khoảng thời gian từ lúc camera lấy frame đến khi Sensor bắt đầu upload, không phải thời gian lịch. PC lưu thời điểm nhận theo đồng hồ của PC.
 
 PC kiểm tra metadata, kích thước và tính đầy đủ của ảnh trước khi tiếp nhận. Phản hồi HTTP thành công xác nhận ảnh đã được nhận để xử lý; kết quả OCR được tạo sau đó. Khung hình trùng mã không tạo bản ghi xử lý trùng.
 
-Tác vụ gửi ảnh có timeout và hàng đợi giới hạn để không chặn TinyML/ESP-NOW. Khi PC không nhận được ảnh, Sensor ưu tiên chu kỳ mới và không tích lũy ảnh không giới hạn. PC có bộ đệm ghép ảnh–trạng thái theo `frame_id` với thời hạn chờ; dữ liệu không ghép đủ được lưu với trạng thái thiếu thông tin.
+Tác vụ gửi ảnh có timeout và hàng đợi giới hạn để không chặn TinyML/ESP-NOW. Khi PC không nhận được ảnh, Sensor ưu tiên chu kỳ mới và không tích lũy ảnh không giới hạn. Trạng thái ô và ảnh đến PC trong cùng một request nên được lưu theo cùng `frame_id`; khung hình thiếu `X-Occupancy` được lưu với trạng thái thiếu thông tin (cả ba ô `UNKNOWN`).
 
 ### 5.4. UART: YoloUNO ↔ PC
 
-Liên kết sử dụng UART qua USB–UART, cấu hình ban đầu 115200 baud, 8N1. Bản tin được biểu diễn bằng JSON UTF-8, mỗi bản tin kết thúc bằng ký tự xuống dòng. Bộ nhận giới hạn độ dài bản tin và loại bỏ dữ liệu sai định dạng. Thông tin chẩn đoán sử dụng kênh riêng để không làm hỏng luồng giao thức.
+Liên kết sử dụng UART qua cổng USB của bo YoloUNO, cấu hình ban đầu 115200 baud, 8N1. Bản tin được biểu diễn bằng JSON UTF-8, mỗi bản tin kết thúc bằng ký tự xuống dòng. Bộ nhận giới hạn độ dài bản tin và loại bỏ dữ liệu sai định dạng. Thông tin chẩn đoán sử dụng kênh riêng để không làm hỏng luồng giao thức.
 
 | Bản tin | Hướng | Mục đích |
 | --- | --- | --- |
 | `hello`, `heartbeat` | Hai chiều | Nhận biết phiên hoạt động và tình trạng kết nối |
-| `slots` | YoloUNO → PC | Chuyển trạng thái P1–P3, frame_id và tuổi mẫu |
-| `io_state` | YoloUNO → PC | Cập nhật trạng thái điều khiển ngoại vi |
 | `plate_result` | PC → YoloUNO | Chuyển kết quả biển số, độ tin cậy và frame_id |
 | `command` | PC → YoloUNO | Yêu cầu mở/đóng cổng, mã lệnh và thời hạn |
 | `command_result` | YoloUNO → PC | Phản hồi xử lý lệnh |
 
-UART không truyền JPEG. Khi kết nối phục hồi, hai bên trao đổi trạng thái hiện tại; lệnh đã hết hạn không được phát lại.
+UART không truyền JPEG và không truyền trạng thái ô; PC nhận trạng thái ô từ `X-Occupancy` (mục 5.3). Khi kết nối phục hồi, hai bên trao đổi trạng thái hiện tại; lệnh đã hết hạn không được phát lại.
 
 ### 5.5. MQTT: PC ↔ CoreIOT
 
@@ -198,17 +197,17 @@ Ba ROI cố định được hiệu chuẩn theo vị trí camera. Quá trình �
 
 PC sử dụng lại thành phần đọc biển số của dự án mã nguồn mở [AI-Traffic-Analysis](https://github.com/tungedng2710/AI-Traffic-Analysis): YOLOv8n phát hiện biển số và PaddleOCR nhận dạng ký tự. Dịch vụ `scripts/parking_services.py` chạy thành tiến trình riêng trên PC, chỉ lắng nghe tại `127.0.0.1`; Gateway gọi `POST /api/plates`. Cách tách này giúp lỗi AI không làm dừng Gateway. Bộ phát hiện xe, tracking và web app của dự án nguồn không được sử dụng vì vị trí xe đã được giới hạn bởi ROI.
 
-Chuỗi xử lý mỗi khung hình: nhận JPEG UXGA 1600×1200 → cắt ba ROI, mỗi ROI chứa trọn biển của ô kể cả khi xe đỗ sát mép ảnh → gửi từng ROI dạng PNG đến dịch vụ → phát hiện và cắt vùng biển số → OCR → đánh giá độ tin cậy. Dịch vụ đưa ảnh về kích thước đầu vào 640 px cho bộ phát hiện nhưng OCR chạy trên vùng biển cắt từ ảnh gửi đến, nên cắt ROI giữ được độ phân giải của biển số; gửi PNG tránh nén JPEG lần hai. Gateway có tùy chọn `ROI_SCALE` phóng ROI trước khi gửi, mặc định 1; chỉ cần đặt 2 cho biển hai dòng nhỏ, vì PaddleOCR coi hai hộp chữ lệch nhau dưới 10 px là cùng dòng. Khi một ROI có nhiều vùng biển số, hệ thống chọn vùng có độ tin cậy phát hiện cao nhất.
+Chuỗi xử lý mỗi khung hình: nhận JPEG UXGA 1600×1200 → cắt ba ROI, mỗi ROI chứa trọn biển của ô kể cả khi xe đỗ sát mép ảnh; bỏ qua OCR ở ô `FREE` trong khung hình đó → gửi từng ROI còn lại dạng PNG đến dịch vụ → phát hiện và cắt vùng biển số → OCR → đánh giá độ tin cậy. Dịch vụ đưa ảnh về kích thước đầu vào 640 px cho bộ phát hiện nhưng OCR chạy trên vùng biển cắt từ ảnh gửi đến, nên cắt ROI giữ được độ phân giải của biển số; gửi PNG tránh nén JPEG lần hai. Gateway có tùy chọn `ROI_SCALE` phóng ROI trước khi gửi, mặc định 1; chỉ cần đặt 2 cho biển hai dòng nhỏ, vì PaddleOCR coi hai hộp chữ lệch nhau dưới 10 px là cùng dòng. Khi một ROI có nhiều vùng biển số, hệ thống chọn vùng có độ tin cậy phát hiện cao nhất.
 
 | Phản hồi của dịch vụ | Trạng thái | Xử lý |
 | --- | --- | --- |
 | `plate_count = 0` | `NO_PLATE` | Lưu trạng thái, không cập nhật biển số gần nhất |
 | Có vùng biển số, `ocr_text` rỗng, `is_legit = false` hoặc sai định dạng biển Việt Nam | `UNREADABLE` | Lưu ảnh và độ tin cậy để đánh giá |
-| Có `ocr_text`, `is_legit = true` và đúng định dạng biển Việt Nam | `READ` | Lưu kết quả, cập nhật Web UI/CoreIOT và gửi `plate_result` đến YoloUNO |
+| Có `ocr_text`, `is_legit = true` và đúng định dạng biển Việt Nam | `READ` | Lưu kết quả, cập nhật Web UI/CoreIOT và gửi `plate_result` kèm ô (P1–P3) đến YoloUNO |
 
 Định dạng biển Việt Nam do Gateway kiểm tra, vì `is_legit` của dự án nguồn chấp nhận cả chuỗi thừa ký tự như `g15A626.07`. Sau khi bỏ `-`, `.` và khoảng trắng, chuỗi phải gồm 2 chữ số mã tỉnh, sê-ri 1–2 chữ cái hoặc một chữ cái kèm một chữ số, rồi 4–5 chữ số. Ví dụ hợp lệ: `51F-123.45`, `51F-1234`, `29-B1 123.45`.
 
-Kết quả gồm chuỗi biển số, độ tin cậy, trạng thái nhận dạng, mã khung hình và ô của ROI tương ứng. Biển số được gắn với ô theo ROI; `frame_id` chỉ đối chiếu ảnh với trạng thái ô của cùng lần chụp. Kết quả biển số không làm thay đổi trạng thái ô, vốn do TinyML xác định. Giao diện hiển thị tuổi kết quả; OCR của ảnh cũ không ghi đè kết quả mới hơn của cùng ô.
+Kết quả gồm chuỗi biển số, độ tin cậy, trạng thái nhận dạng, mã khung hình và ô của ROI tương ứng. Biển số được gắn với ô theo ROI; `frame_id` chỉ đối chiếu ảnh với trạng thái ô của cùng lần chụp. Kết quả biển số không làm thay đổi trạng thái ô, vốn do TinyML xác định. Giao diện hiển thị tuổi kết quả; OCR của ảnh cũ không ghi đè kết quả mới hơn của cùng ô. Gateway còn xác định màu nền biển (trắng, xanh, vàng, đỏ) từ vùng biển số mà dịch vụ trả về, lưu cùng kết quả và gửi lên CoreIOT với khóa `last_plate_color`; dải vàng và đỏ chưa có mẫu ảnh thật để hiệu chỉnh.
 
 Xe mô hình dùng biển một dòng theo định dạng Việt Nam, ví dụ `49A-16289`, gồm 20 biển nền trắng và 20 biển nền xanh; mỗi biển cao khoảng 110 px trong ảnh UXGA. Trên 320 ảnh OV2640 của `parking_dataset` (`pc_iot_gateway/ai_service/README.md`), Gateway đọc đúng 479/480 ô có xe và không báo biển ở ô trống nào trong 480 ô trống; ca sai còn lại là nhãn dữ liệu ghi nhầm, OCR đọc đúng biển trong ảnh. Kết quả đúng như nhau ở P1, P2, P3 và với cả hai màu nền. Một khung ba ROI xử lý trên CPU mất trung vị khoảng 1 giây, p95 1,6 giây, nằm trong chu kỳ 5 giây. Vì vậy không huấn luyện lại bộ phát hiện hay OCR; khi đổi vị trí camera, ánh sáng hoặc biển, đo lại bằng cùng bộ script.
 
@@ -219,7 +218,7 @@ Dịch vụ được cấu hình bằng các biến môi trường `PLATE_DEVICE
 Database trên PC lưu các nhóm dữ liệu:
 
 - Khung hình: mã, thời điểm nhận, tuổi ảnh và vị trí lưu ảnh.
-- Trạng thái ô: P1–P3, độ tin cậy, chất lượng dữ liệu và mã khung hình.
+- Trạng thái ô: P1–P3 (E/F từ `X-Occupancy`, hoặc cả ba `UNKNOWN` khi thiếu header), chất lượng dữ liệu và mã khung hình.
 - Nhận diện biển số: kết quả OCR, độ tin cậy và liên kết ảnh.
 - Điều khiển: mã lệnh, nguồn lệnh, thời điểm và kết quả xử lý.
 
@@ -239,7 +238,7 @@ CoreIOT sử dụng template dashboard để thể hiện ba ô P1–P3, số ch
 
 ### 7.2. Notification vượt ngưỡng
 
-Tỷ lệ lấp đầy được tính bằng `100 × số ô OCCUPIED / 3`. Một quan sát được dùng để xét cảnh báo khi cả ba ô đều có trạng thái xác định và dữ liệu còn hạn.
+Tỷ lệ lấp đầy được tính bằng `100 × số ô OCCUPIED / 3`. Một quan sát được dùng để xét cảnh báo khi cả ba ô đều có trạng thái xác định và dữ liệu còn hạn. Quan sát mới là khung hình mới có header `X-Occupancy` đến cùng ảnh qua HTTP; khung hình không có header được tính là `UNKNOWN` và đặt lại chuỗi xác nhận.
 
 | Điều kiện | Hành động |
 | --- | --- |
@@ -301,7 +300,7 @@ Mỗi thành viên phát triển mã nguồn, cấu hình và tài liệu chạy
 3. Quản lý trạng thái P1–P3, tuổi dữ liệu, timeout và lựa chọn ô đề xuất.
 4. Lập trình LED, giao diện OLED và điều khiển PWM servo; hiệu chuẩn hành trình barrier.
 5. Xây dựng webserver trên bo để giám sát và mở/đóng cổng độc lập với PC.
-6. Xây dựng UART hai chiều, chuyển trạng thái lên PC, nhận biển số/lệnh và trả kết quả.
+6. Xây dựng UART hai chiều với PC (JSON theo dòng): nhận biển số/lệnh và trả `command_result`; không chuyển trạng thái ô lên PC.
 7. Kiểm tra nguồn khi servo hoạt động, xử lý khởi động và vận hành khi PC/Sensor mất kết nối.
 8. Hỗ trợ TV3 kiểm tra widget CoreIOT và đối chiếu thao tác từ xa với hành vi ngoại vi.
 
@@ -312,8 +311,8 @@ Mỗi thành viên phát triển mã nguồn, cấu hình và tài liệu chạy
 **Công việc:**
 
 1. Xây dựng HTTP server nhận JPEG, kiểm tra metadata, chống trùng và quản lý lưu ảnh.
-2. Xây dựng kết nối UART, nhận snapshot, theo dõi kết nối và gửi lệnh có mã/thời hạn.
-3. Ghép ảnh và trạng thái theo frame_id, xử lý đảo thứ tự đến và dữ liệu thiếu/quá hạn.
+2. Xây dựng kết nối UART tới YoloUNO (cổng COM), nhận `command_result`, theo dõi kết nối và gửi lệnh có mã/thời hạn; nhận trạng thái ô từ header `X-Occupancy` của HTTP.
+3. Lưu ảnh và trạng thái ô (từ `X-Occupancy`) theo frame_id, xử lý khung hình trùng và dữ liệu thiếu/quá hạn.
 4. Triển khai pipeline phát hiện biển số/OCR, trả kết quả về YoloUNO; đánh giá cùng TV1.
 5. Thiết kế database và truy vấn lịch sử ảnh, trạng thái, nhận dạng và điều khiển.
 6. Xây dựng Web UI giám sát, tra cứu và điều khiển cổng.
@@ -364,7 +363,7 @@ Các điểm tích hợp trọng tâm:
 | Camera và chu kỳ | Chụp theo mốc 5 giây, không chụp dồn; lỗi camera không tạo quan sát giả | TV1 |
 | TinyML | Thử từng ô và các tổ hợp trống/có xe; báo cáo độ chính xác, nhầm FREE, độ trễ và bộ nhớ trên tập kiểm thử riêng | TV1, TV2 |
 | ESP-NOW/ACK | Truyền đủ P1–P3, ACK khớp; mất ACK được xử lý; gói trùng/cũ không đổi kết quả mới | TV1, TV2 |
-| HTTP và ghép dữ liệu | JPEG gửi thẳng PC; nhận đảo thứ tự ảnh/trạng thái vẫn ghép đúng frame_id; thiếu dữ liệu không ghép nhầm | TV1, TV3 |
+| HTTP và trạng thái ô | JPEG kèm `X-Occupancy` gửi thẳng PC; trạng thái ô gắn đúng frame_id; thiếu header thì cả ba ô `UNKNOWN`, không ghép nhầm khung hình | TV1, TV3 |
 | Ngoại vi và local | LED/OLED/web nhất quán; servo đúng hành trình; web local hoạt động khi PC tắt | TV2 |
 | UART và điều khiển | Ba nguồn giao diện mở/đóng được cổng; có phản hồi; lệnh trùng/hết hạn không thực thi lại | TV2, TV3 |
 | OCR | Đánh giá biển số nhìn rõ ở P1/P2/P3; báo cáo tỷ lệ đọc đúng và không đọc được; kết quả cũ không ghi đè mới | TV3, TV1 |

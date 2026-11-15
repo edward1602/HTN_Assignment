@@ -1,8 +1,9 @@
-"""TCP server đóng vai YoloUNO (UART) và gửi JPEG như Sensor Node.
+"""TCP server đóng vai YoloUNO (UART) và gửi JPEG như Sensor Node, đúng thiết kế phần cứng.
 
-Gateway nối vào bằng UART_PORT=socket://127.0.0.1:7777. Mỗi chu kỳ gửi một bản
-tin slots và một ảnh cùng frame_id, luân phiên thứ tự đến. frame_seq tăng theo
-mốc lịch nên mốc bị bỏ sẽ tạo khoảng trống.
+Gateway nối vào bằng UART_PORT=socket://127.0.0.1:7777. UART chỉ mang hello, heartbeat,
+plate_result, command và command_result; YoloUNO không gửi slots hay io_state.
+Trạng thái ô P1-P3 đi trong header X-Occupancy của mỗi ảnh POST /api/frames
+(bỏ header khi có ô UNKNOWN). frame_seq tăng theo mốc lịch nên mốc bị bỏ sẽ tạo khoảng trống.
 """
 
 import argparse
@@ -59,18 +60,6 @@ def make_jpeg(states, size=(800, 600)):
     return out.getvalue()
 
 
-def build_slots_message(frame_id, states, age_ms=350):
-    return {
-        "type": "slots",
-        "frame_id": frame_id.to_dict(),
-        "age_ms": age_ms,
-        "slots": {
-            name: {"state": state, "conf": 0.4 if state == "UNKNOWN" else 0.97}
-            for name, state in zip(SLOT_NAMES, states)
-        },
-    }
-
-
 class FakeYolo:
     """Logic bản tin của YoloUNO: lệnh trùng mã hoặc hết hạn không được thực thi."""
 
@@ -82,7 +71,7 @@ class FakeYolo:
     def handle(self, msg):
         kind = msg["type"]
         if kind == "hello":
-            return [{"type": "hello", "role": "yolouno"}, {"type": "io_state", "gate": self.gate}]
+            return [{"type": "hello", "role": "yolouno"}]
         if kind == "plate_result":
             self.plates[msg["slot"]] = msg["plate"]
             return []
@@ -93,7 +82,7 @@ class FakeYolo:
             return [self._result(command_id, "REJECTED")]
         self.seen.add(command_id)
         self.gate = "OPEN" if msg["action"] == "OPEN" else "CLOSED"
-        return [self._result(command_id, "APPLIED"), {"type": "io_state", "gate": self.gate}]
+        return [self._result(command_id, "APPLIED")]
 
     def _result(self, command_id, result):
         return {"type": "command_result", "command_id": command_id, "result": result, "gate": self.gate}
@@ -163,10 +152,10 @@ class UartServer:
             self.send({"type": "heartbeat"})
 
 
-def image_headers(frame_id, states, period, device_id="fake-sensor", token="", http_occupancy=False):
+def image_headers(frame_id, states, period, device_id="fake-sensor", token=""):
     """Header như gateway_client.c của firmware Sensor; period tính bằng giây.
 
-    Khi http_occupancy bật thì gửi thêm X-Occupancy như Sensor thật (bỏ khi có ô UNKNOWN)."""
+    Luôn gửi X-Occupancy như Sensor thật, bỏ header khi có ô UNKNOWN (Gateway coi cả ba ô UNKNOWN)."""
     headers = {
         "Content-Type": "image/jpeg",
         "X-Device-Id": device_id,
@@ -178,7 +167,7 @@ def image_headers(frame_id, states, period, device_id="fake-sensor", token="", h
     }
     if token:
         headers["X-Device-Token"] = token
-    if http_occupancy and "UNKNOWN" not in states:
+    if "UNKNOWN" not in states:
         headers["X-Occupancy"] = "".join("F" if state == "OCCUPIED" else "E" for state in states)
     return headers
 
@@ -204,7 +193,7 @@ def wait_for_gateway(http, gateway, server, timeout=30.0):
     return False
 
 
-def run_cycles(args, server, http):
+def run_cycles(args, http):
     rows = parse_pattern(args.pattern)
     start = time.monotonic()
     next_cycle = 0
@@ -219,18 +208,8 @@ def run_cycles(args, server, http):
         seq = args.start_seq + cycle
         states = rows[cycle % len(rows)]
         frame_id = FrameId(args.node_id, args.boot_id, seq)
-        options = {"device_id": args.device_id, "token": args.token, "http_occupancy": args.http_occupancy}
-
-        def send_status():
-            if not (args.http_occupancy or seq in args.drop_status):
-                server.send(build_slots_message(frame_id, states))
-
-        def send_image():
-            if seq not in args.drop_image:
-                post_image(http, args.gateway, frame_id, states, args.period, **options)
-
-        for step in (send_status, send_image) if seq % 2 == 0 else (send_image, send_status):
-            step()
+        if seq not in args.drop_image:
+            post_image(http, args.gateway, frame_id, states, args.period, device_id=args.device_id, token=args.token)
 
 
 def main():
@@ -240,9 +219,8 @@ def main():
     parser.add_argument("--period", type=float, default=10.0)
     parser.add_argument("--pattern", default="FOF,OOO,OOO,OOF", help="F/O/U cho từng ô, phân cách bằng dấu phẩy")
     parser.add_argument(
-        "--drop-image", type=parse_seq_set, default=set(), help="các frame_seq không gửi ảnh, ví dụ 8,12"
+        "--drop-image", type=parse_seq_set, default=set(), help="các frame_seq không gửi ảnh (mất cả trạng thái ô đi kèm), ví dụ 8,12"
     )
-    parser.add_argument("--drop-status", type=parse_seq_set, default=set(), help="các frame_seq không gửi trạng thái")
     parser.add_argument("--cycles", type=int, default=0, help="số chu kỳ, 0 là chạy mãi; hết chu kỳ vẫn nhận lệnh")
     parser.add_argument("--node-id", type=int, default=1)
     parser.add_argument("--boot-id", type=int, default=7)
@@ -250,11 +228,6 @@ def main():
     parser.add_argument("--device-id", default="fake-sensor")
     parser.add_argument(
         "--token", default=os.environ.get("DEVICE_TOKEN", ""), help="X-Device-Token, mặc định lấy DEVICE_TOKEN"
-    )
-    parser.add_argument(
-        "--http-occupancy",
-        action="store_true",
-        help="giống Sensor thật: trạng thái ô đi trong X-Occupancy, không gửi slots qua UART, không gửi X-Boot-Id",
     )
     args = parser.parse_args()
 
@@ -265,7 +238,7 @@ def main():
     with httpx.Client(timeout=5, trust_env=False) as http:
         if not wait_for_gateway(http, args.gateway, server):
             raise SystemExit("Gateway không sẵn sàng")
-        run_cycles(args, server, http)
+        run_cycles(args, http)
     logger.info("Hết chu kỳ, vẫn giữ UART để nhận lệnh")
     while True:
         time.sleep(1)

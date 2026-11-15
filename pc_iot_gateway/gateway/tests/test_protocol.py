@@ -7,8 +7,6 @@ from parking_gateway.protocol import (
     FrameId,
     LineBuffer,
     ProtocolError,
-    SlotReading,
-    SlotState,
     encode_message,
     parse_message,
 )
@@ -18,19 +16,19 @@ SLOTS_BODY = (
     '"P1":{"state":"FREE","conf":0.97},"P2":{"state":"OCCUPIED","conf":0.9},"P3":{"state":"UNKNOWN","conf":0.4}'
 )
 SLOTS_LINE = f'{{"type":"slots",{FID},"age_ms":350,"slots":{{{SLOTS_BODY}}}}}'.encode()
+IO_STATE_LINE = b'{"type":"io_state","gate":"CLOSED","mode":"AUTO","uptime_s":60}'
+PLATE_LINE = f'{{"type":"plate_result",{FID},"slot":"P2","plate":"51F-123.45","conf":0.8}}'.encode()
 
 
-def test_parse_slots_example_from_interface_draft():
-    msg = parse_message(SLOTS_LINE)
-    assert msg["type"] == "slots"
-    assert msg["frame_id"] == FrameId(1, 7, 42)
-    assert msg["age_ms"] == 350
-    assert msg["slots"]["P1"] == SlotReading(SlotState.FREE, 0.97)
-    assert msg["slots"]["P3"].state is SlotState.UNKNOWN
+@pytest.mark.parametrize("line", [SLOTS_LINE, IO_STATE_LINE])
+def test_slots_and_io_state_are_not_uart_messages_anymore(line):
+    """Trạng thái ô đi qua X-Occupancy (HTTP), trạng thái cổng đi qua command_result; UART không còn hai loại này."""
+    with pytest.raises(ProtocolError, match="type không hỗ trợ"):
+        parse_message(line)
 
 
-def test_encode_then_parse_preserves_slots():
-    msg = parse_message(SLOTS_LINE)
+def test_encode_then_parse_preserves_plate_result():
+    msg = parse_message(PLATE_LINE)
     line = encode_message(msg)
     assert line.endswith(b"\n")
     assert parse_message(line.rstrip(b"\n")) == msg
@@ -53,7 +51,6 @@ def test_parse_command_and_handshake_messages():
     assert cmd["ttl_ms"] == 3000
     assert parse_message(b'{"type":"hello"}')["type"] == "hello"
     assert parse_message(b'{"type":"heartbeat"}')["type"] == "heartbeat"
-    assert parse_message(b'{"type":"io_state","gate":"CLOSED"}')["gate"] == "CLOSED"
 
 
 @pytest.mark.parametrize(
@@ -64,23 +61,22 @@ def test_parse_command_and_handshake_messages():
         b"\xff\xfe",
         b'{"type":"nope"}',
         b'{"no_type":1}',
-        b'{"type":"io_state"}',
         b'{"type":"command","command_id":"c","action":"TOGGLE","ttl_ms":1}',
         b'{"type":"command","command_id":"c","action":"OPEN","ttl_ms":0}',
         b'{"type":"command","command_id":"","action":"OPEN","ttl_ms":1}',
         b'{"type":"command_result","command_id":"c","result":"MAYBE","gate":"OPEN"}',
-        # thieu P3
-        f'{{"type":"slots",{FID},"age_ms":1,"slots":{{"P1":{{"state":"FREE","conf":1}},"P2":{{"state":"FREE","conf":1}}}}}}'.encode(),
-        # state sai
-        f'{{"type":"slots",{FID},"age_ms":1,"slots":{{{SLOTS_BODY.replace("FREE", "EMPTY")}}}}}'.encode(),
-        # conf ngoai 0..1
-        f'{{"type":"slots",{FID},"age_ms":1,"slots":{{{SLOTS_BODY.replace("0.97", "1.5")}}}}}'.encode(),
-        f'{{"type":"slots",{FID},"age_ms":1,"slots":{{{SLOTS_BODY.replace("0.97", "NaN")}}}}}'.encode(),
-        # age am
-        f'{{"type":"slots",{FID},"age_ms":-1,"slots":{{{SLOTS_BODY}}}}}'.encode(),
-        # frame_id la bool / vuot u32
-        b'{"type":"slots","frame_id":{"node_id":true,"boot_id":7,"frame_seq":42},"age_ms":1,"slots":{}}',
-        b'{"type":"slots","frame_id":{"node_id":1,"boot_id":7,"frame_seq":4294967296},"age_ms":1,"slots":{}}',
+        # slots / io_state không còn là loại bản tin hợp lệ
+        SLOTS_LINE,
+        IO_STATE_LINE,
+        # plate_result: conf ngoài 0..1, NaN
+        PLATE_LINE.replace(b'"conf":0.8', b'"conf":1.5'),
+        PLATE_LINE.replace(b'"conf":0.8', b'"conf":NaN'),
+        # plate_result: ô lạ, biển rỗng
+        PLATE_LINE.replace(b'"slot":"P2"', b'"slot":"P9"'),
+        PLATE_LINE.replace(b'"plate":"51F-123.45"', b'"plate":""'),
+        # frame_id là bool / vượt u32
+        PLATE_LINE.replace(b'"node_id":1', b'"node_id":true'),
+        PLATE_LINE.replace(b'"frame_seq":42', b'"frame_seq":4294967296'),
     ],
 )
 def test_parse_rejects_malformed(line):

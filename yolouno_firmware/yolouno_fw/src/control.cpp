@@ -72,7 +72,7 @@ static void onSnapshot(const SnapEv& e) {
   SnapResult r = slots_onSnapshot(e.msg, e.rxMs);
   if (r == SNAP_ACCEPTED) {
     gate_onSnapshot(e.rxMs - e.msg.age_ms);               // t_cap: xoa pending da duoc snapshot "nhin thay"
-    uart_sendSlots();
+    // Thiet ke 5.4: UART khong chuyen trang thai o len PC (PC lay tu X-Occupancy cua Sensor).
     LOG("[control] snapshot seq=%lu P1=%u P2=%u P3=%u\n", (unsigned long)e.msg.frame_seq,
         e.msg.state[0], e.msg.state[1], e.msg.state[2]);
   } else {
@@ -99,7 +99,7 @@ static void taskControl(void*) {
         case EV_SNAPSHOT: onSnapshot(ev.snap); break;
         case EV_COMMAND:  onCommand(ev); break;
         case EV_PLATE:    uart_setPlate(ev.plate); break;
-        case EV_PC_HELLO: uart_sendSlots(); uart_sendIoState(); break;
+        case EV_PC_HELLO: break;                         // PC noi lai: chi can hello (thiet ke 5.4), khong gui slots/io_state
       }
     }
     uint32_t now = millis();

@@ -23,6 +23,9 @@ static void taskUi(void*) {                   // 100 ms: LED + OLED (+ OTA khi a
 }
  
 void setup() {
+  // HWCDC mac dinh chi 256 B TX: io_state ~300 B se khong bao gio gui duoc. Phai dat TRUOC begin().
+  Serial.setTxBufferSize(1024);
+  Serial.setTxTimeoutMs(20);                  // PC khong doc thi write() chi cho toi da ~20 ms
   Serial.begin(115200);                       // log chan doan (USB), khong phai UART toi PC
   delay(300);
   LOG("\n=== YoloUNO Smart Parking (TV2) ===\n");

@@ -16,15 +16,6 @@ def _roi_scale(value):
     return scale
 
 
-def _flag(value):
-    text = value.strip().lower()
-    if text in ("1", "true", "yes", "on"):
-        return True
-    if text in ("0", "false", "no", "off"):
-        return False
-    raise ValueError(f"giá trị bật/tắt không hợp lệ: {value!r}")
-
-
 def _node_id(value):
     node = int(value)
     if not 0 <= node <= 0xFFFFFFFF:
@@ -52,7 +43,6 @@ class Config:
     node_id: int = 1
     device_token: str = field(default="", repr=False)
     device_command_ttl_s: float = 30.0
-    occupancy_from_http: bool = True
     tls_cert: Path | None = None
     tls_key: Path | None = None
     match_ttl_s: float = 15.0
@@ -84,7 +74,6 @@ class Config:
             "node_id": ("NODE_ID", _node_id),
             "device_token": ("DEVICE_TOKEN", str),
             "device_command_ttl_s": ("DEVICE_COMMAND_TTL_S", float),
-            "occupancy_from_http": ("OCCUPANCY_FROM_HTTP", _flag),
             "tls_cert": ("TLS_CERT", _path),
             "tls_key": ("TLS_KEY", _path),
             "ocr_queue_size": ("OCR_QUEUE_SIZE", int),

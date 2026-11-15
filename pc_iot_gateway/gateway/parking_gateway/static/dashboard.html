@@ -398,14 +398,6 @@ tbody tr:hover{background:var(--panel-2)}
         <dt>Thời gian phản hồi</dt><dd id="cmdLat">—</dd>
         <dt>Hạn lệnh (TTL)</dt><dd id="cmdTtl">—</dd>
       </dl>
-      <div class="mini-h" style="margin-top:14px"><span>YoloUNO (io_state)</span><span class="mono" id="ioUp">—</span></div>
-      <dl class="kv">
-        <dt>Chế độ cổng</dt><dd id="ioMode">—</dd>
-        <dt>Còn được vào</dt><dd id="ioAvail">—</dd>
-        <dt>Cảm biến F_IN / F_OUT</dt><dd id="ioFio">—</dd>
-        <dt>Xe vào / ra</dt><dd id="ioCount">—</dd>
-        <dt>Camera (ESP-NOW)</dt><dd id="ioSensor">—</dd>
-      </dl>
     </div></div>
   </section>
 </div>
@@ -547,8 +539,7 @@ function attention(s) {
   const sen = sensorState(s);
   if (!s.sensor.last) items.push(["crit", "Sensor chưa kết nối", "Chưa nhận ảnh nào tại POST /api/frames. Kiểm tra nguồn, Wi-Fi, URL Gateway và DEVICE_TOKEN."]);
   else if (sen.level !== "ok") items.push([sen.level, `Sensor ${sen.label.toLowerCase()} (${fmtAge(s.sensor.last.age_s)})`, "Kiểm tra ESP32-S3: nguồn, Wi-Fi, chứng chỉ HTTPS, DEVICE_TOKEN."]);
-  if (s.data_quality === "NO_DATA") items.push(["crit", "Chưa có dữ liệu trạng thái ô", cfg.occupancy_from_http
-    ? "Sensor chưa gửi X-Occupancy hợp lệ." : "YoloUNO chưa gửi bản tin slots qua UART."]);
+  if (s.data_quality === "NO_DATA") items.push(["crit", "Chưa có dữ liệu trạng thái ô", "Sensor chưa gửi ảnh kèm X-Occupancy."]);
   if (s.data_quality === "STALE") items.push(["crit", `Dữ liệu trạng thái ô cũ ${fmtAge(s.data_age_s)}`, `Quá ngưỡng ${cfg.stale_s ?? 30} s, cảnh báo bãi đầy tạm dừng.`]);
   if (s.data_quality === "UNKNOWN") items.push(["warn", "Có ô chưa xác định trạng thái", "Kiểm tra ánh sáng, góc camera hoặc mô hình TinyML."]);
   if (!c.uart) items.push(["warn", "UART tới YoloUNO bị mất", `Không điều khiển được barrier. Kiểm tra cáp và UART_PORT=${cfg.uart_port ?? "?"}.`]);
@@ -677,20 +668,10 @@ function renderGate(s) {
   $("gateState").style.color = open ? "var(--ok)" : g === "CLOSED" ? "var(--text)" : "var(--muted)";
   $("arm").setAttribute("transform", open ? "rotate(-78 30 95)" : g === "CLOSING" ? "rotate(-40 30 95)" : "rotate(0 30 95)");
   $("arm").style.opacity = g === "UNKNOWN" ? ".45" : "1";
-  $("gateSrc").textContent = s.connections.uart ? "theo io_state / command_result" : "UART mất kết nối";
+  $("gateSrc").textContent = s.connections.uart ? "theo command_result" : "UART mất kết nối";
   const busy = state.cmd && state.cmd.status === "PENDING";
   $("btnOpen").disabled = $("btnClose").disabled = !s.connections.uart || busy;
   $("cmdTtl").textContent = state.config ? `${state.config.command_ttl_ms} ms` : "—";
-  const io = s.yolouno;
-  $("ioUp").textContent = io && io.uptime_s != null ? `chạy ${fmtAge(io.uptime_s)}` : "chưa có io_state";
-  $("ioMode").textContent = io && io.mode ? vi(io.mode) + (io.servo ? ` · servo ${vi(io.servo)}` : "") : "—";
-  $("ioAvail").innerHTML = !io || io.available == null ? "—"
-    : `<b>${io.available}</b> chỗ (trống ${io.free ?? "—"}, chờ ghi nhận ${io.pending ?? "—"})` +
-      (io.denied ? ` ${badge("REJECTED", "Hết chỗ, xe đang chờ")}` : "");
-  const fs = (b, f) => (f ? badge("REJECTED", "Lỗi") : b == null ? "—" : b ? "bị chặn" : "trống");
-  $("ioFio").innerHTML = io ? `${fs(io.f_in, io.f_in_fault)} / ${fs(io.f_out, io.f_out_fault)}` : "—";
-  $("ioCount").textContent = io && io.entries != null ? `${io.entries} / ${io.exits ?? "—"}` : "—";
-  $("ioSensor").textContent = io ? (io.sensor_online == null ? "—" : io.sensor_online ? "đang gửi snapshot" : "mất snapshot") : "—";
 }
 
 function renderCommand() {
@@ -755,7 +736,7 @@ function renderHealth(s) {
     row(sen.level, "Sensor ESP32-S3", badge(sen.level, sen.label),
       s.sensor.last ? `${esc(s.sensor.last.device_id)} · ảnh cuối ${fmtAge(s.sensor.last.age_s)} trước · chu kỳ ${s.period_s ?? "—"} s` : "chưa nhận ảnh"),
     row(c.uart ? "ok" : "crit", "UART · YoloUNO", badge(c.uart ? "ok" : "crit", c.uart ? "Đã nối" : "Mất"),
-      `${esc(cfg.uart_port ?? "—")} · trạng thái ô qua ${cfg.occupancy_from_http ? "X-Occupancy (HTTP)" : "UART"}`),
+      `${esc(cfg.uart_port ?? "—")} · trạng thái ô qua X-Occupancy (HTTP)`),
     row(c.plate_service === null ? "" : c.plate_service ? "ok" : "warn", "Dịch vụ đọc biển số",
       badge(c.plate_service === null ? "mute" : c.plate_service ? "ok" : "warn", c.plate_service === null ? "Chưa gọi" : c.plate_service ? "Tốt" : "Lỗi"),
       esc(cfg.plate_service_url ?? "—")),
@@ -1092,7 +1073,7 @@ async function loadConfig() {
   $("lgHi").textContent = c.alarm.high_pct; $("lgLo").textContent = c.alarm.low_pct;
   $("footer").innerHTML = [
     ["Chu kỳ chụp mặc định", `${c.period_s} s`], ["Ngưỡng dữ liệu cũ", `${c.stale_s} s`], ["Chờ ghép khung", `${c.match_ttl_s} s`],
-    ["Nguồn trạng thái ô", c.occupancy_from_http ? "X-Occupancy (HTTP)" : "UART"], ["UART", c.uart_port],
+    ["Nguồn trạng thái ô", "X-Occupancy (HTTP)"], ["UART", c.uart_port],
     ["Dịch vụ biển số", c.plate_service_url], ["CoreIOT", c.coreiot_enabled ? c.coreiot_host : "tắt"],
     ["Cảnh báo", `bật > ${c.alarm.high_pct}% · tắt < ${c.alarm.low_pct}% · ${c.alarm.required_observations} khung liên tiếp`],
   ].map(([k, v]) => `<span><b>${k}:</b> ${esc(v)}</span>`).join("");

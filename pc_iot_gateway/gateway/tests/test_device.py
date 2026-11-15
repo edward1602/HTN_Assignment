@@ -85,23 +85,19 @@ def test_device_command_id_never_zero(clock):
 def test_config_defaults_follow_5s_design():
     config = Config()
     assert (config.period_s, config.max_image_bytes) == (5.0, 4 * 1024 * 1024)
-    assert (config.node_id, config.occupancy_from_http, config.device_token) == (1, True, "")
+    assert (config.node_id, config.device_token) == (1, "")
     assert (config.tls_cert, config.tls_key) == (None, None)
 
 
 def test_config_reads_device_settings(monkeypatch):
     monkeypatch.setenv("DEVICE_TOKEN", "dev-secret")
     monkeypatch.setenv("NODE_ID", "4")
-    monkeypatch.setenv("OCCUPANCY_FROM_HTTP", "off")
     monkeypatch.setenv("TLS_CERT", "certs/gateway.crt")
     monkeypatch.setenv("TLS_KEY", "certs/gateway.key")
     config = Config.from_env(env_file=None)
-    assert (config.device_token, config.node_id, config.occupancy_from_http) == ("dev-secret", 4, False)
+    assert (config.device_token, config.node_id) == ("dev-secret", 4)
     assert config.tls_cert == BASE_DIR / "certs/gateway.crt"
     assert "dev-secret" not in repr(config)
-    monkeypatch.setenv("OCCUPANCY_FROM_HTTP", "maybe")
-    with pytest.raises(ValueError):
-        Config.from_env(env_file=None)
 
 
 def test_tls_options(tmp_path):
@@ -118,7 +114,7 @@ def test_tls_options(tmp_path):
 
 def test_fake_sensor_headers_match_firmware():
     frame_id = FrameId(1, 7, 12)
-    real = image_headers(frame_id, ("FREE", "OCCUPIED", "FREE"), 1, token="t", http_occupancy=True)
+    real = image_headers(frame_id, ("FREE", "OCCUPIED", "FREE"), 1, token="t")
     assert real == {
         "Content-Type": "image/jpeg",
         "X-Device-Id": "fake-sensor",
@@ -130,7 +126,7 @@ def test_fake_sensor_headers_match_firmware():
         "X-Device-Token": "t",
         "X-Occupancy": "EFE",
     }
-    assert "X-Occupancy" not in image_headers(frame_id, ("FREE", "UNKNOWN", "FREE"), 1, http_occupancy=True)
-    uart_mode = image_headers(frame_id, ("FREE",) * 3, 2.5)
-    assert uart_mode["X-Capture-Period-Ms"] == "2500"
-    assert "X-Occupancy" not in uart_mode and "X-Device-Token" not in uart_mode
+    assert "X-Occupancy" not in image_headers(frame_id, ("FREE", "UNKNOWN", "FREE"), 1)
+    no_token = image_headers(frame_id, ("FREE",) * 3, 2.5)
+    assert no_token["X-Capture-Period-Ms"] == "2500"
+    assert no_token["X-Occupancy"] == "EEE" and "X-Device-Token" not in no_token

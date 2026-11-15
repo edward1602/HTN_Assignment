@@ -38,8 +38,10 @@ static void sendDoc(const JsonDocument& d) {
   out[n++] = '\n';
   xSemaphoreTake(s_tx, portMAX_DELAY);                     // moi dong 1 lan, khong xen ke giua cac task
 #if PC_LINK_USB
-  // Chua co PC mo cong (DTR chua len) hoac bo dem day -> bo qua, KHONG cho (tranh treo control task).
-  if (Serial && Serial.availableForWrite() >= (int)n) Serial.write((const uint8_t*)out, n);
+  // Luon goi write() khi co PC: HWCDC chi bat lai ngat gui (IN_EMPTY) trong write(). Neu bo qua
+  // khi bo dem "day" thi bo dem khong bao gio duoc xa -> im lang vinh vien toi khi RST.
+  // write() bi gioi han boi setTxTimeoutMs() trong main.cpp nen khong treo control task.
+  if (Serial) Serial.write((const uint8_t*)out, n);
 #else
   uart_write_bytes(UART_PORT, out, n);
 #endif
@@ -56,35 +58,8 @@ static void sendHeartbeat() {
   sendDoc(d);
 }
 
-// slots: {"type","frame_id":{node_id,boot_id,frame_seq},"age_ms","slots":{"P1":{"state","conf"},...}}
-// conf theo thang 0..1. Chua co snapshot nao -> KHONG gui (TV3 bat buoc frame_id + age_ms).
-void uart_sendSlots() {
-  FrameId f; uint32_t age;
-  if (!slots_lastFrame(&f, &age)) return;
-  StaticJsonDocument<768> d;
-  d["type"] = "slots";
-  JsonObject fo = d.createNestedObject("frame_id");
-  fo["node_id"] = f.node; fo["boot_id"] = f.boot; fo["frame_seq"] = f.seq;
-  d["age_ms"] = age;
-  JsonObject so = d.createNestedObject("slots");
-  static const char* kName[SLOT_COUNT] = {"P1", "P2", "P3"};
-  for (int i = 0; i < SLOT_COUNT; i++) {
-    JsonObject e = so.createNestedObject(kName[i]);
-    e["state"] = slots_stateName(slots_state(i));
-    e["conf"] = slots_conf(i) / 100.0;
-  }
-  d["free"] = slots_countFree();                           // truong them, TV3 bo qua
-  sendDoc(d);
-}
-
-// io_state: cac truong o CAP TREN CUNG (TV3 bat buoc "gate")
-void uart_sendIoState() {
-  StaticJsonDocument<1024> d;
-  JsonObject root = d.to<JsonObject>();
-  root["type"] = "io_state";
-  status_fill(root, false);
-  sendDoc(d);
-}
+// Thiet ke 5.4: YoloUNO -> PC chi gui hello, heartbeat va command_result.
+// Trang thai o (slots) va io_state KHONG gui qua UART; PC lay trang thai o tu X-Occupancy cua Sensor.
 
 bool uart_pcOnline() { return s_pcSeen && (uint32_t)(millis() - s_lastPcRx) < PC_TIMEOUT_MS; }
 bool uart_getPlate(PlateInfo* p) {
@@ -122,9 +97,8 @@ static void replyCommand(const char* id, CmdResult r, bool dup) {
   o["result"] = (r == CMD_OK || r == CMD_ALREADY) ? "APPLIED" : "REJECTED";
   o["code"] = cmd_resultName(r);
   o["duplicate"] = dup;
-  o["gate"] = gate_stateName();
+  o["gate"] = gate_stateName();                 // PC lay trang thai cong tu truong nay (khong co io_state)
   sendDoc(o);
-  uart_sendIoState();
 }
 
 static void handleLine(const char* line, size_t n) {
@@ -169,15 +143,9 @@ static void feed(const uint8_t* b, int n) {
   }
 }
 
-static uint32_t ioSig() {
-  GateInfo g; gate_getInfo(&g);
-  return (uint32_t)g.state | (g.pending << 4) | (g.available << 8) | (g.inBlocked << 12) | (g.outBlocked << 13)
-       | (g.denied << 14) | (g.autoMode << 15) | (g.inFault << 16) | (g.outFault << 17);
-}
-
 static void taskUart(void*) {
   uint8_t buf[128];
-  uint32_t tHb = 0, tIo = 0, lastSig = ioSig();
+  uint32_t tHb = 0;
   sendHello();
   for (;;) {
 #if PC_LINK_USB
@@ -216,8 +184,6 @@ static void taskUart(void*) {
     clearPlatesOfLeftSlots();
     uint32_t now = millis();
     if (now - tHb >= HEARTBEAT_MS) { tHb = now; sendHeartbeat(); }
-    uint32_t sig = ioSig();
-    if (sig != lastSig || now - tIo >= 2000) { lastSig = sig; tIo = now; uart_sendIoState(); }
   }
 }
 

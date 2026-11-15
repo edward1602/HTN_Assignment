@@ -10,7 +10,7 @@ from test_core import ROIS, FakeCoreIot, FakePlates, FakeUart
 from parking_gateway.config import Config
 from parking_gateway.core import GatewayCore
 from parking_gateway.plates import PlateReading, PlateStatus
-from parking_gateway.protocol import FrameId, SlotReading, SlotState
+from parking_gateway.protocol import FrameId
 from parking_gateway.storage import Storage
 from parking_gateway.web import create_app
 
@@ -102,14 +102,6 @@ def test_missing_occupancy_marks_all_slots_unknown(rig):
     body = status(rig)
     assert {slot["state"] for slot in body["slots"].values()} == {"UNKNOWN"}
     assert body["data_quality"] == "UNKNOWN"
-
-
-def test_occupancy_from_http_can_be_disabled(make_rig):
-    rig = make_rig(occupancy_from_http=False)
-    assert post(rig).status_code == 200
-    body = status(rig)
-    assert body["frame_id"] is None
-    assert body["stats"]["pending_frames"] == 1  # ảnh chờ trạng thái từ UART
 
 
 def test_occupancy_feeds_alarm_and_telemetry(rig):
@@ -268,17 +260,20 @@ def test_unknown_sensor_command_is_rejected(rig):
 
 
 def test_status_endpoint(rig):
-    rig.core.on_uart_message(
-        {
-            "type": "slots",
-            "frame_id": FrameId(1, 7, 42),
-            "age_ms": 10,
-            "slots": {n: SlotReading(SlotState.FREE, 0.9) for n in ("P1", "P2", "P3")},
-        }
-    )
+    post(rig, **{"X-Occupancy": "EEE"})  # trạng thái ô chỉ đến từ X-Occupancy
     body = status(rig)
     assert body["slots"]["P2"]["state"] == "FREE"
     assert set(body["connections"]) >= {"uart", "coreiot", "coreiot_enabled", "plate_service"}
+    assert body["gate"] == "UNKNOWN"  # chưa có lệnh nào nên chưa có command_result
+    assert "yolouno" not in body
+
+
+def test_gate_in_status_follows_command_result(rig):
+    command_id = rig.client.post("/api/gate", json={"action": "OPEN"}).json()["command_id"]
+    rig.core.on_uart_message(
+        {"type": "command_result", "command_id": command_id, "result": "APPLIED", "gate": "OPEN"}
+    )
+    assert status(rig)["gate"] == "OPEN"
 
 
 def test_gate_flow(rig):
