@@ -1,130 +1,44 @@
 #pragma once
 #include <pgmspace.h>
-// Local web page (embedded in firmware). No external network/CDN. UI text is English, uppercase.
-// The MOCK panel is only shown when the firmware is built with ENABLE_MOCK (status.mock = true).
+
+// Trang dieu khien local nhung trong firmware, khong dung CDN.
 static const char INDEX_HTML[] PROGMEM = R"HTML(<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMART PARKING - YOLOUNO</title>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f1ec"><meta name="description" content="Bang dieu khien bai do xe YoloUNO">
+<title>Bai do xe YoloUNO</title>
 <style>
-:root{--bg:#eef1ec;--ink:#1d2a24;--mut:#5d6b63;--line:#d3dad2;--panel:#fff;
---free:#1f8a4c;--occ:#b3382c;--unk:#b9851a;--bar:#2b3a33;--acc:#1f6f4a}
-@media(prefers-color-scheme:dark){:root{--bg:#141a16;--ink:#e6ece7;--mut:#93a39a;--line:#2c3830;--panel:#1c241f;
---free:#4cc07a;--occ:#e0685b;--unk:#e0ae43;--bar:#e6ece7;--acc:#4cc07a}}
-*{box-sizing:border-box}
-body{text-transform:uppercase;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;letter-spacing:.02em}
-main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
-h1{font-size:1.2rem;margin:0;font-weight:700}
-.sub{color:var(--mut);font-size:.72rem;margin:2px 0 0}
-.badge{font-size:.72rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mut);white-space:nowrap}
-.warn{display:none;background:var(--occ);color:#fff;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:.8rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-h2{font-size:.78rem;margin:0;color:var(--mut);font-weight:700;letter-spacing:.08em}
-.big{display:flex;gap:14px;align-items:baseline;margin:4px 0 2px}
-.big .n{font-size:3rem;font-weight:800;line-height:1}.big .t{color:var(--mut);font-size:.85rem}
-.lot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.slot{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--unk);border-radius:10px;padding:14px 6px 12px;text-align:center}
-.slot.FREE{border-top-color:var(--free)}.slot.OCCUPIED{border-top-color:var(--occ)}
-.slot b{display:block;font-size:1.5rem}
-.dot{width:12px;height:12px;border-radius:50%;margin:8px auto 6px;background:var(--unk)}
-.FREE .dot{background:var(--free)}.OCCUPIED .dot{background:var(--occ)}
-.UNKNOWN .dot{animation:bl 1s steps(2) infinite}
-@keyframes bl{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.UNKNOWN .dot{animation:none}}
-.st{font-size:.75rem;font-weight:700;letter-spacing:.06em}
-.FREE .st{color:var(--free)}.OCCUPIED .st{color:var(--occ)}.UNKNOWN .st{color:var(--unk)}
-.pl{margin-top:8px;min-height:1.5em;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
-dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0}
-dt{color:var(--mut);font-size:.78rem}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:.85rem}
-.pill{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bar);color:var(--bg)}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button,select,input[type=text]{font:inherit;font-size:.85rem;font-weight:600;padding:11px 14px;border-radius:8px;border:1.5px solid var(--bar);background:var(--panel);color:var(--ink);cursor:pointer;text-transform:uppercase}
-button:active{transform:translateY(1px)}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.dng{border-color:var(--occ);color:var(--occ)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--unk);outline-offset:2px}
-.hint{color:var(--mut);font-size:.7rem;margin:10px 0 0}
-#msg{min-height:1.3em;margin-top:8px;color:var(--mut);font-size:.78rem}
-#mock{display:none;border:1.5px dashed var(--unk);background:transparent;box-shadow:none}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.row label{font-size:.8rem}
-input[type=text]{width:9.5em;cursor:text}
-@media(max-width:420px){.btns{grid-template-columns:1fr}}
-</style></head><body><main>
-<header><div><h1>SMART PARKING LOT</h1><p class="sub">LOCAL WEB SERVER ON YOLOUNO - RUNS WITHOUT THE PC</p></div>
-<span class="badge" id="mbadge">-</span></header>
-<div class="warn" id="w1"></div>
-
-<div class="big"><span class="n" id="free">-</span><span class="t">FREE OF 3 &middot; SUGGESTED: <b id="sg">-</b></span></div>
-<div class="lot" id="lot"></div>
-
-<section class="card" aria-label="Status">
-<div class="chead"><h2>STATUS</h2></div>
-<dl>
-<dt>GATE</dt><dd id="gate">-</dd>
-<dt>AVAILABLE</dt><dd id="avail">-</dd>
-<dt>PENDING (ENTERED, WAITING FOR SNAPSHOT)</dt><dd id="pend">-</dd>
-<dt>SENSORS F_IN / F_OUT</dt><dd id="fio">-</dd>
-<dt>LAST PLATE</dt><dd id="plate">-</dd>
-<dt>SENSOR DATA</dt><dd id="age">-</dd>
-</dl></section>
-
-<section class="card" aria-label="Gate control">
-<div class="chead"><h2>GATE CONTROL</h2><span class="pill" id="gpill">-</span></div>
-<div class="btns">
-<button id="bo" class="pri">OPEN GATE</button><button id="bc">CLOSE GATE</button>
-<button id="bf" class="dng">FORCE OPEN</button><button id="bm">SWITCH MODE</button>
-</div>
-<p class="hint">FORCE OPEN OPENS THE GATE EVEN WHEN THE LOT IS FULL.</p>
-<div id="msg" role="status" aria-live="polite"></div>
-</section>
-
-<section class="card" id="mock" aria-label="Simulation">
-<div class="chead"><h2>SIMULATION (MOCK) - TEST BUILD ONLY</h2></div>
-<p class="hint" style="margin:0 0 6px">FAKE SNAPSHOTS AND PLATES GO THROUGH THE SAME PATH AS REAL DATA.</p>
-<div class="row">
-<label>P1 <select id="m1"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
-<label>P2 <select id="m2"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
-<label>P3 <select id="m3"><option value="0">FREE</option><option value="1">OCCUPIED</option><option value="2">UNKNOWN</option></select></label>
-</div>
-<div class="row">
-<button id="ms">SEND SNAPSHOT NOW</button>
-<label><input type="checkbox" id="ma" checked> AUTO SEND EVERY 5 S</label>
-</div>
-<div class="row">
-<label>PLATE <input type="text" id="mt" value="51A-12345" maxlength="15"></label>
-<label>SLOT <select id="mslot"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option></select></label>
-<button id="mp">SEND PLATE</button>
-</div></section>
-</main><script>
-const $=i=>document.getElementById(i);let cur={};
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function poll(){try{const r=await fetch('/api/status');const s=await r.json();cur=s;
-$('free').textContent=s.free;$('sg').textContent=s.suggested?('P'+s.suggested):'NONE';
-// Each OCCUPIED slot shows the plate TV3 sent for THAT slot (status.plates[i]); FREE/UNKNOWN never show a plate.
-const pls=s.plates||[];
-$('lot').innerHTML=s.slots.map((x,i)=>`<div class="slot ${x}"><b>P${i+1}</b><div class="dot"></div><div class="st">${x}</div><div class="pl">${(x==='OCCUPIED'&&pls[i]&&pls[i].text)?esc(pls[i].text):'&nbsp;'}</div></div>`).join('');
-$('gate').textContent=s.gate+' ('+s.servo+')'+(s.denied?' - LOT FULL, CAR WAITING':'');
-$('gpill').textContent=s.gate;
-$('mbadge').textContent='MODE: '+(s.mode==='AUTO'?'AUTO':'MANUAL');
-$('avail').textContent=s.available;$('pend').textContent=s.pending;
-$('fio').textContent=(s.f_in?'BLOCKED':'CLEAR')+' / '+(s.f_out?'BLOCKED':'CLEAR')+((s.f_in_fault||s.f_out_fault)?' - SENSOR FAULT':'');
-$('plate').textContent=s.plate?`${s.plate.slot?s.plate.slot+': ':''}${s.plate.text||'UNREADABLE'} (${s.plate.age_s}S AGO)`:'NONE (PC OFFLINE OR NOT RECOGNIZED YET)';
-$('age').textContent=s.data_age_s!==undefined?(s.data_age_s+' S AGO'):'NOT RECEIVED';
-$('mock').style.display=s.mock?'block':'none';
-const w=[];if(!s.sensor_online)w.push('SENSOR OFFLINE - SLOTS MAY SHOW UNKNOWN.');
-if(!s.pc_online)w.push('PC OFFLINE - NO PLATE RECOGNITION / COREIOT.');
-$('w1').style.display=w.length?'block':'none';$('w1').textContent=w.join(' ');
-}catch(e){$('w1').style.display='block';$('w1').textContent='CANNOT CONNECT TO YOLOUNO.'}}
-async function act(url){try{const r=await fetch(url,{method:'POST'});const j=await r.json();
-$('msg').textContent='RESULT: '+j.result+(j.gate?' - GATE: '+j.gate:'');poll()}catch(e){$('msg').textContent='COMMAND FAILED.'}}
-$('bo').onclick=()=>act('/api/gate?cmd=open');
-$('bc').onclick=()=>act('/api/gate?cmd=close');
-$('bf').onclick=()=>{if(confirm('OPEN THE GATE EVEN THOUGH THE LOT IS FULL?'))act('/api/gate?cmd=open&force=1')};
-$('bm').onclick=()=>act('/api/mode?m='+(cur.mode==='AUTO'?'manual':'auto'));
-$('ms').onclick=()=>act('/api/mock/slots?s='+[$('m1').value,$('m2').value,$('m3').value].join(','));
-$('ma').onchange=()=>act('/api/mock/auto?on='+($('ma').checked?1:0));
-$('mp').onclick=()=>act('/api/mock/plate?text='+encodeURIComponent($('mt').value||'51A-12345')+'&conf=0.93&slot='+$('mslot').value);
-poll();setInterval(poll,1000);
+:root{--paper:#f2f1ec;--surface:#fbfaf6;--ink:#17201b;--muted:#69736d;--line:#d7d9d2;--road:#252d29;--free:#278259;--occupied:#bb4a3e;--unknown:#b77d24;--focus:#256a4e;--soft-green:#dcece3;--soft-red:#f2dfdc;--soft-amber:#f2e8d5;--shadow:0 18px 45px rgba(35,49,41,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.45}button,select,input{font:inherit}button{transition:transform .18s ease,background .18s ease,border-color .18s ease,opacity .18s ease}button:hover:not(:disabled){transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(1px) scale(.99)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(37,106,78,.3);outline-offset:2px}button:disabled{cursor:wait;opacity:.55}
+.skip{position:fixed;left:1rem;top:-4rem;z-index:20;background:var(--ink);color:#fff;padding:.7rem 1rem}.skip:focus{top:1rem}.shell{width:min(1240px,100%);margin:auto;padding:clamp(1rem,3vw,2.4rem)}.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}.eyebrow{margin:0 0 .2rem;color:var(--focus);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}h1{margin:0;font-size:clamp(1.55rem,3vw,2.3rem);letter-spacing:-.035em;line-height:1.1}.subtitle{color:var(--muted);margin:.45rem 0 0;max-width:58ch}.connection{display:flex;align-items:center;gap:.55rem;padding:.55rem .75rem;border:1px solid var(--line);background:var(--surface);font-size:.75rem;font-weight:650;white-space:nowrap}.connection i{width:.62rem;height:.62rem;border-radius:50%;background:var(--unknown);box-shadow:0 0 0 4px var(--soft-amber)}.connection.online i{background:var(--free);box-shadow:0 0 0 4px var(--soft-green)}.connection.offline i{background:var(--occupied);box-shadow:0 0 0 4px var(--soft-red)}
+.alert{display:none;margin:0 0 1rem;padding:.8rem 1rem;border-left:4px solid var(--unknown);background:var(--soft-amber);font-size:.84rem}.alert.show{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.75fr);gap:1rem;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}.lot-panel{padding:clamp(.85rem,2vw,1.25rem)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.9rem}.section-head h2{margin:0;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase}.summary{display:flex;align-items:baseline;gap:.38rem;color:var(--muted);font-size:.75rem}.summary strong{font:750 1.7rem/1 Consolas,"Courier New",monospace;color:var(--ink)}
+.parking-map{position:relative;overflow:hidden;min-height:420px;padding:1rem 5.8rem 5.6rem 1rem;background:#e7e6df;border:1px solid #cccec7}.parking-map:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(rgba(36,44,39,.18) .6px,transparent .7px);background-size:6px 6px}.slot-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:285px}.parking-slot{position:relative;min-width:0;border-left:3px solid #fff;border-top:3px solid #fff;padding:.8rem .65rem;display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.16)}.parking-slot:last-child{border-right:3px solid #fff}.slot-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.35rem}.slot-id{font:800 1.08rem/1 Consolas,"Courier New",monospace}.state-light{width:.72rem;height:.72rem;border-radius:50%;background:var(--unknown);box-shadow:0 0 0 5px rgba(183,125,36,.13)}.parking-slot.FREE .state-light{background:var(--free);box-shadow:0 0 0 5px rgba(39,130,89,.13)}.parking-slot.OCCUPIED .state-light{background:var(--occupied);box-shadow:0 0 0 5px rgba(187,74,62,.13)}.parking-slot.UNKNOWN .state-light{animation:pulse 1.35s ease-in-out infinite}.state-name{margin:.7rem 0 0;font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--unknown)}.parking-slot.FREE .state-name{color:var(--free)}.parking-slot.OCCUPIED .state-name{color:var(--occupied)}
+.vehicle{display:none;position:absolute;left:18%;right:18%;top:35%;bottom:10%;border-radius:20px 20px 9px;background:#59625d;border:2px solid #38413c}.OCCUPIED .vehicle{display:block}.vehicle:before{content:"";position:absolute;left:16%;right:16%;top:13%;height:29%;border-radius:9px 9px 3px 3px;background:#aeb7b2}.vehicle:after{content:"";position:absolute;left:-7px;right:-7px;bottom:18%;height:28%;border-left:7px solid #1d2420;border-right:7px solid #1d2420}.plate{position:absolute;z-index:2;left:50%;bottom:8%;transform:translateX(-50%);max-width:90%;padding:.24rem .42rem;background:#f8f7ec;border:1px solid #8d9189;color:#111;font:750 .73rem/1.15 Consolas,"Courier New",monospace;white-space:nowrap}.empty-mark{margin:auto;color:#8b948e;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}.OCCUPIED .empty-mark{display:none}
+.lane{position:absolute;z-index:1;left:0;right:0;bottom:0;height:5rem;background:var(--road);color:#cbd1cd;display:flex;align-items:center;justify-content:center;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase}.lane:before{content:"";position:absolute;left:7%;right:14%;top:50%;border-top:2px dashed rgba(255,255,255,.42)}.lane span{position:relative;background:var(--road);padding:0 .8rem}.gate-zone{position:absolute;z-index:3;right:.7rem;top:4.7rem;width:4.2rem;height:15rem;border-left:2px solid rgba(51,62,56,.28)}.gate-label{position:absolute;right:-.1rem;top:-2.4rem;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.gate-post{position:absolute;right:.35rem;bottom:0;width:1.25rem;height:3rem;background:#37423c;border:4px solid #f4f3ee}.gate-arm{position:absolute;right:1rem;bottom:2.25rem;width:8.2rem;height:.72rem;transform-origin:calc(100% - .2rem) 50%;background:repeating-linear-gradient(90deg,#f7f6ef 0 1.1rem,#be554a 1.1rem 2.2rem);border:2px solid #f7f6ef;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.gate-model.OPEN .gate-arm,.gate-model.OPENING .gate-arm{transform:rotate(-78deg)}.gate-state{position:absolute;right:-.15rem;bottom:-2rem;width:5rem;text-align:center;font:700 .62rem/1.2 Consolas,monospace;color:var(--muted)}
+.side{display:grid;gap:1rem}.control,.system,.mock{padding:1.05rem}.mode{padding:.32rem .55rem;background:var(--ink);color:var(--surface);font-size:.66rem;font-weight:700;letter-spacing:.07em}.gate-readout{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:end;padding:.8rem 0 1rem;border-bottom:1px solid var(--line)}.gate-readout small{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}.gate-readout strong{font:800 1.45rem/1.1 Consolas,"Courier New",monospace}.mini-led{width:.8rem;height:.8rem;border-radius:50%;background:var(--unknown);margin-bottom:.2rem}.actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:1rem}.actions button{min-height:2.8rem;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.actions .primary{background:var(--ink);border-color:var(--ink);color:#fff}.actions .danger{color:var(--occupied);border-color:#d9aaa4}.actions .danger.armed{background:var(--occupied);color:#fff}.result{min-height:1.4em;margin:.7rem 0 0;color:var(--muted);font-size:.73rem}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.metric{padding:.8rem .3rem;text-align:center;border-right:1px solid var(--line)}.metric:last-child{border:0}.metric strong{display:block;font:750 1.18rem/1 Consolas,monospace}.metric span{color:var(--muted);font-size:.59rem;text-transform:uppercase}.system-list{display:grid;margin:.4rem 0 0}.system-row{display:grid;grid-template-columns:1fr auto;gap:1rem;padding:.58rem 0;border-bottom:1px solid var(--line);align-items:center}.system-row:last-child{border:0}.system-row dt{color:var(--muted);font-size:.72rem}.system-row dd{margin:0;text-align:right;font:650 .74rem/1.2 Consolas,monospace}.ok{color:var(--free)}.bad{color:var(--occupied)}.caution{color:var(--unknown)}
+.mock{display:none;border-style:dashed}.mock.show{display:block}.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.mock label{font-size:.68rem;color:var(--muted)}.mock select,.mock input{width:100%;margin-top:.25rem;padding:.5rem;border:1px solid var(--line);background:#fff}.mock-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.mock button{padding:.55rem .7rem;border:1px solid var(--line);background:transparent}
+@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.state-light{animation:none!important}}@media(max-width:880px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.mock{grid-column:1/-1}}@media(max-width:620px){.shell{padding:.9rem}.topbar{align-items:flex-start}.subtitle{display:none}.connection{padding:.45rem .55rem}.parking-map{min-height:335px;padding:.7rem 3.6rem 4.5rem .7rem}.slot-grid{height:225px}.parking-slot{padding:.55rem .3rem}.slot-id{font-size:.9rem}.state-name{font-size:.56rem}.plate{font-size:.56rem}.gate-zone{right:.25rem;top:3.7rem;width:3rem;height:12rem}.gate-arm{width:5.6rem;height:.6rem}.lane{height:4rem}.side{grid-template-columns:1fr}.section-head{margin-bottom:.7rem}}
+</style></head>
+<body><a class="skip" href="#main">Bo qua den noi dung</a><main class="shell" id="main">
+<header class="topbar"><div><p class="eyebrow">YoloUNO / dieu khien cuc bo</p><h1>Bai do xe thong minh</h1><p class="subtitle">So do truc tiep cua ba o do, bien so va barrier. Du lieu cap nhat moi giay.</p></div><div class="connection" id="connection"><i></i><span>Dang ket noi</span></div></header>
+<div class="alert" id="alert" role="alert"></div>
+<div class="layout">
+<section class="panel lot-panel" aria-labelledby="lot-title"><div class="section-head"><h2 id="lot-title">So do bai do</h2><div class="summary"><strong id="free">-</strong><span>/ 3 o trong · Goi y <b id="suggested">-</b></span></div></div>
+<div class="parking-map"><div class="slot-grid" id="lot"><article class="parking-slot UNKNOWN"><div class="slot-top"><span class="slot-id">P1</span><i class="state-light"></i></div><p class="state-name">Dang tai</p><span class="empty-mark">Chua co du lieu</span></article><article class="parking-slot UNKNOWN"><div class="slot-top"><span class="slot-id">P2</span><i class="state-light"></i></div><p class="state-name">Dang tai</p><span class="empty-mark">Chua co du lieu</span></article><article class="parking-slot UNKNOWN"><div class="slot-top"><span class="slot-id">P3</span><i class="state-light"></i></div><p class="state-name">Dang tai</p><span class="empty-mark">Chua co du lieu</span></article></div><div class="lane"><span>Lan xe ra / vao</span></div><div class="gate-zone"><span class="gate-label">Barrier</span><div class="gate-model" id="gateModel"><div class="gate-arm"></div><div class="gate-post"></div><span class="gate-state" id="gateMap">-</span></div></div></div></section>
+<aside class="side" aria-label="Dieu khien va trang thai">
+<section class="panel control"><div class="section-head"><h2>Dieu khien cong</h2><span class="mode" id="mode">-</span></div><div class="gate-readout"><div><small>Trang thai hien tai</small><strong id="gate">-</strong></div><i class="mini-led" id="gateLed"></i></div><div class="actions"><button class="primary" id="open">Mo cong</button><button id="close">Dong cong</button><button id="toggleMode">Chuyen che do</button><button class="danger" id="force">Mo khan cap</button></div><p class="result" id="result" role="status" aria-live="polite"></p></section>
+<section class="panel system"><div class="section-head"><h2>Tong quan</h2><span id="age" class="summary">-</span></div><div class="metrics"><div class="metric"><strong id="available">-</strong><span>Kha dung</span></div><div class="metric"><strong id="pending">-</strong><span>Dang cho</span></div><div class="metric"><strong id="flow">-</strong><span>Vao / ra</span></div></div><dl class="system-list"><div class="system-row"><dt>Camera / ESP-NOW</dt><dd id="sensor">-</dd></div><div class="system-row"><dt>PC Gateway</dt><dd id="pc">-</dd></div><div class="system-row"><dt>Cam bien F_IN</dt><dd id="fin">-</dd></div><div class="system-row"><dt>Cam bien F_OUT</dt><dd id="fout">-</dd></div><div class="system-row"><dt>Bien so gan nhat</dt><dd id="lastPlate">-</dd></div></dl></section>
+<section class="panel mock" id="mock"><div class="section-head"><h2>Gia lap kiem thu</h2><span class="summary">Ban mock</span></div><div class="mock-grid"><label>P1<select id="m1"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label><label>P2<select id="m2"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label><label>P3<select id="m3"><option value="0">Trong</option><option value="1">Co xe</option><option value="2">Chua ro</option></select></label></div><div class="mock-actions"><button id="sendMock">Gui trang thai</button><button id="autoMock">Bat / tat tu dong</button></div><div class="mock-grid" style="margin-top:.7rem"><label>Bien so<input id="mockPlate" maxlength="15" value="51A-12345"></label><label>O<select id="mockSlot"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option></select></label><label>&nbsp;<button id="sendPlate" style="width:100%;margin-top:.25rem">Gui bien</button></label></div></section>
+</aside></div></main>
+<script>
+const $=id=>document.getElementById(id),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stateLabel={FREE:'Trong',OCCUPIED:'Co xe',UNKNOWN:'Chua ro'},gateLabel={OPEN:'Dang mo',CLOSED:'Da dong',OPENING:'Dang mo',CLOSING:'Dang dong',ERROR:'Loi'};let current={},polling=false,busy=false,forceArmedUntil=0;
+function cls(ok,warn=false){return ok?'ok':warn?'caution':'bad'}function connection(kind,text){const el=$('connection');el.className='connection '+kind;el.querySelector('span').textContent=text}
+function slotHtml(state,index,plate){const safe=['FREE','OCCUPIED','UNKNOWN'].includes(state)?state:'UNKNOWN',hasPlate=safe==='OCCUPIED'&&plate&&plate.text;return `<article class="parking-slot ${safe}" aria-label="P${index+1}: ${stateLabel[safe]}"><div class="slot-top"><span class="slot-id">P${index+1}</span><i class="state-light"></i></div><p class="state-name">${stateLabel[safe]}</p><span class="empty-mark">${safe==='FREE'?'San sang':safe==='UNKNOWN'?'Chua co du lieu':''}</span><div class="vehicle">${hasPlate?`<span class="plate">${esc(plate.text)}</span>`:''}</div></article>`}
+function render(s){current=s;const slots=Array.isArray(s.slots)?s.slots:['UNKNOWN','UNKNOWN','UNKNOWN'],plates=Array.isArray(s.plates)?s.plates:[];$('lot').innerHTML=slots.map((state,i)=>slotHtml(state,i,plates[i])).join('');$('free').textContent=Number.isFinite(s.free)?s.free:'-';$('suggested').textContent=s.suggested?`P${s.suggested}`:'-';const gate=s.gate||'ERROR';$('gate').textContent=gateLabel[gate]||gate;$('gateMap').textContent=gateLabel[gate]||gate;$('gateModel').className='gate-model '+gate;$('gateLed').style.background=gate==='OPEN'?'var(--free)':gate==='CLOSED'?'var(--ink)':'var(--unknown)';$('mode').textContent=s.mode==='AUTO'?'Tu dong':'Thu cong';$('available').textContent=s.available??'-';$('pending').textContent=s.pending??'-';$('flow').textContent=`${s.entries??0} / ${s.exits??0}`;$('age').textContent=s.data_age_s!==undefined?`${s.data_age_s}s truoc`:'Chua co du lieu';$('sensor').textContent=s.sensor_online?'Truc tuyen':'Mat ket noi';$('sensor').className=cls(s.sensor_online);$('pc').textContent=s.pc_online?'Truc tuyen':'Ngoai tuyen';$('pc').className=cls(s.pc_online);$('fin').textContent=s.f_in_fault?'Loi':s.f_in?'Dang chan':'Thong thoang';$('fin').className=cls(!s.f_in_fault,s.f_in&&!s.f_in_fault);$('fout').textContent=s.f_out_fault?'Loi':s.f_out?'Dang chan':'Thong thoang';$('fout').className=cls(!s.f_out_fault,s.f_out&&!s.f_out_fault);$('lastPlate').textContent=s.plate&&s.plate.text?`${s.plate.slot?s.plate.slot+' · ':''}${s.plate.text}`:'Chua co';$('mock').classList.toggle('show',!!s.mock);const warnings=[];if(!s.sensor_online)warnings.push('Khong nhan duoc snapshot tu camera.');if(s.f_in_fault||s.f_out_fault)warnings.push('Cam bien cong dang loi.');if(s.denied)warnings.push('Bai da day, xe dang cho.');const alert=$('alert');alert.textContent=warnings.join(' ');alert.classList.toggle('show',warnings.length>0)}
+async function poll(){if(polling)return;polling=true;try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw new Error(`HTTP ${r.status}`);render(await r.json());connection('online','Dang cap nhat')}catch(e){connection('offline','Mat ket noi');const a=$('alert');a.textContent='Khong the ket noi webserver YoloUNO. Kiem tra lai Wi-Fi AP.';a.classList.add('show')}finally{polling=false}}
+function lock(value){busy=value;document.querySelectorAll('.actions button,.mock button').forEach(b=>b.disabled=value)}async function action(url,message='Dang gui lenh'){if(busy)return;lock(true);$('result').textContent=message+'...';try{const r=await fetch(url,{method:'POST'}),data=await r.json();if(!r.ok)throw new Error(data.result||`HTTP ${r.status}`);$('result').textContent=`Ket qua: ${data.result}${data.gate?' · '+(gateLabel[data.gate]||data.gate):''}`;await poll()}catch(e){$('result').textContent='Lenh that bai: '+e.message}finally{lock(false)}}
+$('open').onclick=()=>action('/api/gate?cmd=open','Dang mo cong');$('close').onclick=()=>action('/api/gate?cmd=close','Dang dong cong');$('toggleMode').onclick=()=>action('/api/mode?m='+(current.mode==='AUTO'?'manual':'auto'),'Dang chuyen che do');$('force').onclick=()=>{const b=$('force');if(Date.now()>forceArmedUntil){forceArmedUntil=Date.now()+3500;b.textContent='Nhan lai de xac nhan';b.classList.add('armed');$('result').textContent='Mo khan cap bo qua kiem tra bai day.';setTimeout(()=>{if(Date.now()>=forceArmedUntil){b.textContent='Mo khan cap';b.classList.remove('armed')}},3600);return}forceArmedUntil=0;b.textContent='Mo khan cap';b.classList.remove('armed');action('/api/gate?cmd=open&force=1','Dang mo khan cap')};
+$('sendMock').onclick=()=>action('/api/mock/slots?s='+[$('m1').value,$('m2').value,$('m3').value].join(','),'Dang gui mau');$('autoMock').onclick=()=>action('/api/mock/auto?on='+(current.mock_auto?0:1),'Dang doi che do mock');$('sendPlate').onclick=()=>action('/api/mock/plate?text='+encodeURIComponent($('mockPlate').value||'51A-12345')+'&conf=0.93&slot='+$('mockSlot').value,'Dang gui bien so');poll();setInterval(poll,1000);
 </script></body></html>)HTML";
