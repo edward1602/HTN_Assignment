@@ -23,8 +23,8 @@
 #define FLYFISH_ACTIVE_LOW 1 // module Flying Fish thuong xuong LOW khi co vat can
 
 // ---- Servo barrier (hieu chuan tren mo hinh that) ----
-#define SERVO_CLOSED_DEG 0
-#define SERVO_OPEN_DEG   90
+#define SERVO_CLOSED_DEG 135
+#define SERVO_OPEN_DEG   45
 #define SERVO_STEP_DEG   3     // moi buoc
 #define SERVO_STEP_MS    15    // chu ky buoc -> quay muot, giam dong dinh
 

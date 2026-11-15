@@ -28,6 +28,10 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--sans)}
+/* Mỗi tab vừa đúng một màn hình: body cao bằng khung nhìn, phần nội dung tab co giãn theo phần còn lại.
+   Màn hình hẹp/thấp (xem @media cuối file) quay về cuộn trang bình thường. */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+@media (min-width:901px) and (min-height:600px){body{height:100vh;height:100dvh;overflow:hidden}}
 button,select,input{font:inherit;color:inherit}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}.dim{color:var(--dim)}
@@ -54,6 +58,18 @@ button,select,input{font:inherit;color:inherit}
 .meta span b{color:var(--text);font-weight:600}
 .iconbtn{border:1px solid var(--line-2);background:var(--panel-2);border-radius:8px;padding:6px 9px;cursor:pointer;line-height:0}
 .iconbtn:hover{border-color:var(--accent)}
+.health{cursor:pointer}
+
+/* ---------- Tab chính ---------- */
+.nav{display:flex;gap:2px;align-self:stretch;margin:-10px 0;overflow-x:auto;scrollbar-width:none}
+.nav button{border:0;background:none;padding:0 14px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap;
+  border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px}
+.nav button:hover{color:var(--text)}
+.nav button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.nav button svg{flex:none;opacity:.8}
+.pip{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 11px/18px var(--mono);text-align:center}
+.pip.warn{display:inline-block;background:var(--warn-bg);color:var(--warn)}
+.pip.crit{display:inline-block;background:var(--crit-bg);color:var(--crit)}
 
 /* ---------- Banner ---------- */
 .banner{display:none;align-items:center;gap:12px;margin:14px 20px 0;padding:10px 14px;border-radius:10px;border:1px solid;font-weight:600;flex-wrap:wrap}
@@ -63,15 +79,17 @@ button,select,input{font:inherit;color:inherit}
 .banner small{font-weight:400;color:var(--muted)}
 
 /* ---------- Layout ---------- */
-main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;max-width:1680px;margin:0 auto}
-.section-title{grid-column:1/-1;margin:8px 0 -4px;font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;
-  display:flex;align-items:center;gap:10px}
-.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column}
-.card-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+main{flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:14px 20px}
+.panel{height:100%;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:14px}
+#p-live{grid-template-rows:auto minmax(0,1fr)}
+#p-sys{grid-template-rows:minmax(0,1fr) auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0;min-height:0;display:flex;flex-direction:column}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
 .card-h h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.2px}
 .card-h .sub{color:var(--muted);font-size:12px}
-.card-b{padding:14px;flex:1;min-width:0}
+/* Nếu nội dung một thẻ dài hơn chỗ được chia thì chỉ thẻ đó cuộn, trang không cuộn */
+.card-b{padding:14px;flex:1;min-width:0;min-height:0;overflow:auto}
+.card-b.col{display:flex;flex-direction:column}
 .s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 
@@ -106,6 +124,11 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
   border:1px solid var(--line);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .cam.has{aspect-ratio:auto;display:block}
 .cam img{display:block;width:100%;height:auto}
+/* Camera trong tab Giám sát: khung ảnh lớn nhất vừa cả chiều ngang lẫn chiều cao còn lại, giữ đúng tỉ lệ ảnh (--ar, cập nhật khi ảnh tải)
+   để lớp ROI phủ khớp ảnh. */
+.cam-fit{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.cam-fit .cam{--ar:1.3333;aspect-ratio:auto;width:min(100cqw,100cqh * var(--ar));height:min(100cqh,100cqw / var(--ar))}
+.cam-fit .cam img{height:100%}
 .cam .empty{color:var(--muted);text-align:center;padding:20px}
 .roi-layer{position:absolute;inset:0;pointer-events:none}
 .roi{position:absolute;border:2px solid var(--unk);border-radius:4px;background:color-mix(in srgb,var(--unk) 10%,transparent)}
@@ -122,7 +145,7 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .overlay-chip[hidden]{display:none}
 .overlay-chip .live{width:7px;height:7px;border-radius:50%;background:#2fbf71}
 .overlay-chip.stale .live{background:#f2a93b}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;flex:none}
 .btn{border:1px solid var(--line-2);background:var(--panel-2);padding:7px 13px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;
   display:inline-flex;align-items:center;gap:7px}
 .btn:hover:not(:disabled){border-color:var(--accent)}
@@ -134,8 +157,8 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .check{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;cursor:pointer;margin-left:auto}
 
 /* ---------- Slots ---------- */
-.slots{display:flex;flex-direction:column;gap:10px}
-.slot{border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;grid-template-columns:54px 1fr auto;gap:6px 12px;align-items:center;
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:grid;grid-template-columns:54px 1fr auto;gap:6px 12px;align-items:center;
   background:var(--panel-2);border-left:4px solid var(--unk)}
 .slot.pending .plate{opacity:.45}
 .slot.FREE{border-left-color:var(--free)}.slot.OCCUPIED{border-left-color:var(--occ)}
@@ -153,7 +176,7 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .bar i{display:block;height:100%;background:var(--accent)}
 
 /* ---------- Chart ---------- */
-.chart-wrap{position:relative}
+.chart-wrap{position:relative;flex:1;min-height:200px;overflow:hidden}
 .chart-wrap svg{display:block;width:100%;cursor:crosshair}
 .chart-wrap text{font:11px var(--mono);fill:var(--dim)}
 .tooltip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;font-size:12px;
@@ -208,7 +231,8 @@ main{padding:14px 20px 28px;display:grid;grid-template-columns:repeat(12,minmax(
 .filters{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .filters input,.filters select{background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;font-size:13px}
 .filters input{min-width:220px;flex:0 1 320px}
-.tbl-wrap{max-height:420px;overflow:auto}
+.tbl-wrap{flex:1;min-height:0;overflow:auto}
+.tabs,.filters{flex:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
   font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
@@ -219,8 +243,8 @@ tbody tr:hover{background:var(--panel-2)}
 .empty-row td{color:var(--dim);text-align:center;padding:26px}
 
 /* ---------- Footer / modal / toast ---------- */
-footer{max-width:1680px;margin:0 auto;padding:0 20px 24px;color:var(--dim);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px}
-footer b{color:var(--muted);font-weight:600}
+.cfg{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:12px}
+.cfg b{color:var(--muted);font-weight:600}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.show{display:flex}
 .modal .box{background:var(--panel);border:1px solid var(--line-2);border-radius:12px;max-width:900px;width:100%;max-height:92vh;overflow:auto}
@@ -231,12 +255,32 @@ footer b{color:var(--muted);font-weight:600}
 @keyframes in{from{transform:translateY(8px);opacity:0}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-@media (max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.s4{grid-column:span 6}.s5,.s7,.s8,.wide-md{grid-column:1/-1}
-  .gate-body{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}}
+@media (max-width:1500px){.meta .opt{display:none}}
+@media (max-width:1280px){#p-gate .s8{grid-column:span 7}#p-gate .s4{grid-column:span 5}}
+@media (max-width:1180px){
+  .topbar{flex-wrap:wrap;row-gap:0}
+  .nav{order:10;flex-basis:100%;margin:8px -20px -10px;padding:0 12px;border-top:1px solid var(--line)}
+  .nav button{padding:10px 14px}
+}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Màn hình hẹp hoặc thấp: không ép vừa một khung nữa, quay về cuộn trang */
+@media (max-width:900px),(max-height:599px){
+  .panel{height:auto;grid-template-rows:none!important}
+  .card-b{overflow:visible}
+  .s4,.s5,.s7,.s8,#p-gate .s4,#p-gate .s8{grid-column:1/-1}
+  .cam-fit{container-type:normal;display:block}
+  .cam-fit .cam{width:auto;height:auto;aspect-ratio:var(--ar)}
+  .cam-fit .cam.has{aspect-ratio:auto}
+  .cam-fit .cam img{height:auto}
+  .chart-wrap{flex:none;height:240px}
+  .tbl-wrap{max-height:65vh}
+  .gate-body{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+}
 @media (max-width:760px){
-  main{padding:12px 16px 24px;gap:12px}.topbar{padding:10px 16px;flex-wrap:wrap}.meta{display:none}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.s4{grid-column:1/-1}.banner{margin:12px 16px 0}
-  .counters{grid-template-columns:repeat(2,1fr)}.gate-body{display:block}.filters input{min-width:0;flex:1 1 100%}footer{padding:0 16px 20px}
+  main{padding:12px 16px 24px}.panel{gap:12px}.topbar{padding:10px 16px}.meta{display:none}
+  .nav{margin:8px -16px -10px;padding:0 8px}.nav button{padding:10px 10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{margin:12px 16px 0}
+  .counters{grid-template-columns:repeat(2,1fr)}.gate-body{display:block}.filters input{min-width:0;flex:1 1 100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -248,12 +292,22 @@ footer b{color:var(--muted);font-weight:600}
       <path d="M11 24V8h6.2a5 5 0 0 1 0 10H11" fill="none" stroke="#04121c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b>Smart Parking · Gateway</b><small id="subtitle">PC IoT Gateway · đang kết nối…</small></div>
   </div>
-  <div class="health" id="health" role="status" aria-live="polite"><span class="dot"></span><span id="healthText">Đang tải</span></div>
+  <div class="health" id="health" role="status" aria-live="polite" title="Xem chi tiết ở tab Hệ thống"><span class="dot"></span><span id="healthText">Đang tải</span></div>
+  <nav class="nav" id="nav" role="tablist" aria-label="Các màn hình">
+    <button role="tab" id="t-live" data-panel="live" aria-controls="p-live" title="Giám sát (phím 1)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Giám sát<span class="pip" id="pipLive"></span></button>
+    <button role="tab" id="t-gate" data-panel="gate" aria-controls="p-gate" title="Barrier &amp; xu hướng (phím 2)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V9M3 21h4M5 11l16-5"/></svg>Barrier &amp; xu hướng<span class="pip" id="pipGate"></span></button>
+    <button role="tab" id="t-sys" data-panel="sys" aria-controls="p-sys" title="Hệ thống (phím 3)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Hệ thống<span class="pip" id="pipSys"></span></button>
+    <button role="tab" id="t-log" data-panel="log" aria-controls="p-log" title="Nhật ký (phím 4)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Nhật ký</button>
+  </nav>
   <div class="spacer"></div>
   <div class="meta">
     <span>Cập nhật <b id="lastUpdate" class="mono">—</b> trước</span>
-    <span>Hoạt động <b id="uptime" class="mono">—</b></span>
-    <span><b id="clock" class="mono">—</b></span>
+    <span class="opt">Hoạt động <b id="uptime" class="mono">—</b></span>
+    <span class="opt"><b id="clock" class="mono">—</b></span>
   </div>
   <button class="iconbtn" id="themeBtn" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -263,7 +317,8 @@ footer b{color:var(--muted);font-weight:600}
 <div class="banner" id="banner" role="alert"><span id="bannerText"></span><small id="bannerSub"></small></div>
 
 <main>
-  <div class="section-title">Tổng quan</div>
+<!-- ===== Tab 1: Giám sát — KPI + camera + ô đỗ ===== -->
+<div class="panel" id="p-live" role="tabpanel" aria-labelledby="t-live">
   <div class="kpis">
     <div class="card kpi dq" id="kFree"><div class="label">Chỗ trống</div><div class="value" id="vFree">—</div><div class="foot" id="fFree">—</div></div>
     <div class="card kpi dq" id="kOcc"><div class="label">Tỷ lệ lấp đầy</div><div class="value" id="vOcc">—</div>
@@ -274,16 +329,15 @@ footer b{color:var(--muted);font-weight:600}
     <div class="card kpi info" id="kPlate"><div class="label">Biển số gần nhất</div><div class="value" id="vPlate">—</div><div class="foot" id="fPlate">—</div></div>
   </div>
 
-  <div class="section-title">Hiện trường</div>
   <section class="card s7" aria-labelledby="camTitle">
     <div class="card-h"><h3 id="camTitle">Camera Sensor &amp; vùng ROI</h3><span class="sub" id="camSub">—</span></div>
-    <div class="card-b">
-      <div class="cam" id="cam">
+    <div class="card-b col">
+      <div class="cam-fit"><div class="cam" id="cam">
         <div class="empty" id="camEmpty">Chưa có ảnh từ Sensor.<br><span class="dim">Ảnh xuất hiện khi Sensor gửi khung đầu tiên tới POST /api/frames.</span></div>
         <img id="camImg" alt="Ảnh gần nhất từ Sensor" hidden>
         <div class="roi-layer" id="roiLayer"></div>
         <div class="overlay-chip" id="camChip" hidden><span class="live"></span><span id="camChipText"></span></div>
-      </div>
+      </div></div>
       <div class="toolbar">
         <button class="btn primary" id="btnCapture" title="Yêu cầu Sensor chụp ngay ở lần hỏi lệnh kế tiếp">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Chụp ngay</button>
@@ -297,15 +351,17 @@ footer b{color:var(--muted);font-weight:600}
     <div class="card-h"><h3 id="slotTitle">Trạng thái ô đỗ</h3><span class="sub" id="slotSub">—</span></div>
     <div class="card-b"><div class="slots" id="slots"></div></div>
   </section>
+</div>
 
-  <div class="section-title">Xu hướng &amp; điều khiển</div>
+<!-- ===== Tab 2: Barrier & xu hướng ===== -->
+<div class="panel" id="p-gate" role="tabpanel" aria-labelledby="t-gate" hidden>
   <section class="card s8">
     <div class="card-h"><h3>Tỷ lệ lấp đầy theo khung</h3><span class="sub">bấm vào biểu đồ để xem ảnh khung</span>
       <div class="seg" id="winSeg" role="group" aria-label="Số khung hiển thị">
         <button data-n="30">30</button><button data-n="60" class="on">60</button><button data-n="120">120</button><button data-n="300">300</button></div>
     </div>
-    <div class="card-b">
-      <div class="chart-wrap" id="chartWrap"><svg id="chart" height="240" role="img" aria-label="Biểu đồ tỷ lệ lấp đầy theo khung"></svg><div class="tooltip" id="tip"></div></div>
+    <div class="card-b col">
+      <div class="chart-wrap" id="chartWrap"><svg id="chart" role="img" aria-label="Biểu đồ tỷ lệ lấp đầy theo khung"></svg><div class="tooltip" id="tip"></div></div>
       <div class="legend">
         <span><i style="background:var(--accent)"></i>Lấp đầy (%)</span>
         <span><i style="background:var(--crit)"></i>Ngưỡng bật &gt; <span id="lgHi">80</span>%</span>
@@ -315,7 +371,7 @@ footer b{color:var(--muted);font-weight:600}
       </div>
     </div>
   </section>
-  <section class="card s4 wide-md">
+  <section class="card s4">
     <div class="card-h"><h3>Điều khiển barrier</h3><span class="sub">UART → YoloUNO</span></div>
     <div class="card-b gate-body"><div>
       <div class="gate-vis">
@@ -352,8 +408,10 @@ footer b{color:var(--muted);font-weight:600}
       </dl>
     </div></div>
   </section>
+</div>
 
-  <div class="section-title">Sức khỏe hệ thống</div>
+<!-- ===== Tab 3: Hệ thống ===== -->
+<div class="panel" id="p-sys" role="tabpanel" aria-labelledby="t-sys" hidden>
   <section class="card s4">
     <div class="card-h"><h3>Kết nối</h3><span class="sub">các thành phần của đồ án</span></div>
     <div class="card-b"><ul class="links" id="links"></ul></div>
@@ -369,12 +427,18 @@ footer b{color:var(--muted);font-weight:600}
       <div class="mini-h"><span>Màu biển (biển đọc được)</span></div><div id="pColors" style="font-size:12px"></div>
     </div>
   </section>
-  <section class="card s4 wide-md">
+  <section class="card s4">
     <div class="card-h"><h3>Cần xử lý</h3><span class="sub" id="attnSub">—</span></div>
     <div class="card-b"><ul class="attn" id="attn"></ul></div>
   </section>
+  <section class="card s12">
+    <div class="card-h"><h3>Cấu hình Gateway</h3><span class="sub">đọc từ /api/config</span></div>
+    <div class="card-b cfg" id="footer"><span class="dim">đang tải…</span></div>
+  </section>
+</div>
 
-  <div class="section-title">Nhật ký</div>
+<!-- ===== Tab 4: Nhật ký ===== -->
+<div class="panel" id="p-log" role="tabpanel" aria-labelledby="t-log" hidden>
   <section class="card s12">
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="frames" class="on">Khung hình<span class="count" id="cFrames"></span></button>
@@ -389,8 +453,8 @@ footer b{color:var(--muted);font-weight:600}
     </div>
     <div class="tbl-wrap" id="tblWrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   </section>
+</div>
 </main>
-<footer id="footer"></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="box">
@@ -573,6 +637,7 @@ function renderCamera(s) {
     state.imgKey = key;
     const img = new Image();
     img.onload = () => {
+      if (img.naturalWidth && img.naturalHeight) $("cam").style.setProperty("--ar", img.naturalWidth / img.naturalHeight);
       $("camImg").src = img.src;
       $("camImg").hidden = false;
       $("camEmpty").hidden = true;
@@ -756,8 +821,10 @@ function framePct(f) {
 function renderChart() {
   const h = state.history;
   const svg = $("chart");
-  const W = $("chartWrap").clientWidth || 700, H = 240, L = 40, R = 12, T = 12, B = 34;
+  if (state.panel !== "gate") return; // tab đang ẩn thì không đo được kích thước; vẽ lại khi mở tab
+  const W = $("chartWrap").clientWidth || 700, H = Math.max(200, $("chartWrap").clientHeight || 240), L = 40, R = 12, T = 12, B = 34;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
   if (!h || !h.frames.length) {
     svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Chưa có khung nào trong lịch sử</text>`;
     svg.onmousemove = svg.onclick = null;
@@ -939,6 +1006,54 @@ $("mClose").onclick = () => $("modal").classList.remove("show");
 $("modal").onclick = (e) => { if (e.target === $("modal")) $("modal").classList.remove("show"); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("modal").classList.remove("show"); });
 
+/* ---------- Tab chính ---------- */
+const PANELS = ["live", "gate", "sys", "log"];
+function showPanel(name, focus = false) {
+  if (!PANELS.includes(name)) name = "live";
+  state.panel = name;
+  PANELS.forEach((p) => {
+    const on = p === name, b = $("t-" + p);
+    $("p-" + p).hidden = !on;
+    b.setAttribute("aria-selected", on);
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  try { localStorage.setItem("gw-panel", name); } catch (e) {}
+  if (name === "gate") renderChart();
+  if (name === "log") renderTable();
+}
+$("nav").onclick = (e) => { const b = e.target.closest("[data-panel]"); if (b) showPanel(b.dataset.panel); };
+$("nav").onkeydown = (e) => {
+  const d = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+  if (!d) return;
+  e.preventDefault();
+  showPanel(PANELS[(PANELS.indexOf(state.panel) + d + PANELS.length) % PANELS.length], true);
+};
+$("health").onclick = () => showPanel("sys");
+// Phím 1–4 chuyển tab (bỏ qua khi đang gõ trong ô lọc hoặc đang mở ảnh khung)
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || $("modal").classList.contains("show")) return;
+  const i = "1234".indexOf(e.key);
+  if (i >= 0) showPanel(PANELS[i]);
+});
+window.addEventListener("hashchange", () => showPanel(location.hash.slice(1)));
+
+function setPip(id, level, text) {
+  $(id).className = "pip " + (level || "");
+  $(id).textContent = level ? text : "";
+}
+
+function renderPips(s) {
+  if (state.apiOk === false) { setPip("pipLive", "crit", "!"); setPip("pipGate", "", ""); setPip("pipSys", "crit", "!"); return; }
+  if (!s) return;
+  const dq = s.data_quality;
+  setPip("pipLive", s.alarm.active ? "crit" : dq === "OK" ? "" : dq === "UNKNOWN" ? "warn" : "crit", s.alarm.active ? "ĐẦY" : "!");
+  setPip("pipGate", s.connections.uart ? "" : "warn", "!");
+  const real = attention(s).filter((i) => i[0] !== "info");
+  setPip("pipSys", real.some((i) => i[0] === "crit") ? "crit" : real.length ? "warn" : "", String(real.length));
+}
+
 /* ---------- Top-level render & polling ---------- */
 function renderTop(s) {
   document.body.classList.toggle("data-stale", state.apiOk === false || !!(s && (s.data_quality === "STALE" || s.data_quality === "NO_DATA")));
@@ -992,12 +1107,13 @@ async function loadStatus() {
     state.lastOk = Date.now() / 1000;
     state.status = r.body;
     const s = r.body;
-    renderTop(s); renderKpis(s); renderCamera(s); renderSlots(s); renderGate(s); renderHealth(s); renderAttention(s);
+    renderTop(s); renderKpis(s); renderCamera(s); renderSlots(s); renderGate(s); renderHealth(s); renderAttention(s); renderPips(s);
     if (state.tab === "alarms" && !state.tablePaused) renderTable();
     $("uptime").textContent = fmtAge(s.uptime_s);
   } catch (e) {
     state.apiOk = false;
     renderTop(state.status);
+    renderPips(state.status);
     if (state.status) { renderHealth(state.status); renderAttention(state.status); }
   }
   setTimeout(loadStatus, 1000);
@@ -1022,7 +1138,15 @@ setInterval(() => {
   $("lastUpdate").textContent = state.lastOk ? fmtAge(Date.now() / 1000 - state.lastOk) : "—";
 }, 250);
 setInterval(loadHistory, 3000);
-window.addEventListener("resize", () => renderChart());
+// Biểu đồ co giãn theo thẻ chứa nó (đổi cỡ cửa sổ, ẩn/hiện banner, đổi tab)
+let chartSize = "";
+new ResizeObserver(() => {
+  const k = $("chartWrap").clientWidth + "x" + $("chartWrap").clientHeight;
+  if (k !== chartSize) { chartSize = k; renderChart(); }
+}).observe($("chartWrap"));
+let startPanel = location.hash.slice(1);
+if (!PANELS.includes(startPanel)) { try { startPanel = localStorage.getItem("gw-panel"); } catch (e) {} }
+showPanel(startPanel);
 loadConfig().finally(() => { loadStatus(); loadHistory(); });
 </script>
 </body>
