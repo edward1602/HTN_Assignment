@@ -6,23 +6,23 @@
 <title>Smart Parking Gateway</title>
 <style>
 :root{
-  --bg:#0b0f14;--panel:#121821;--panel-2:#18202b;--line:#243041;--line-2:#2e3b4f;
-  --text:#e6edf5;--muted:#8a99ad;--dim:#5b6b80;--accent:#4cc2ff;
-  --ok:#2fbf71;--warn:#f2a93b;--crit:#ef4b4b;--free:#2fbf71;--occ:#4c8dff;--unk:#6b7788;
-  --ok-bg:rgba(47,191,113,.12);--warn-bg:rgba(242,169,59,.13);--crit-bg:rgba(239,75,75,.14);
-  --occ-bg:rgba(76,141,255,.14);--unk-bg:rgba(107,119,136,.16);
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25);
+  --bg:#171b18;--panel:#202521;--panel-2:#272d29;--line:#353c37;--line-2:#465049;
+  --text:#f2f1eb;--muted:#a4aca6;--dim:#747d77;--accent:#83b89f;
+  --ok:#65b88b;--warn:#d6a85b;--crit:#df7168;--free:#65b88b;--occ:#78a2d8;--unk:#87908a;
+  --ok-bg:rgba(101,184,139,.12);--warn-bg:rgba(214,168,91,.13);--crit-bg:rgba(223,113,104,.13);
+  --occ-bg:rgba(120,162,216,.13);--unk-bg:rgba(135,144,138,.14);
+  --shadow:none;
   --mono:"Cascadia Mono","JetBrains Mono",Consolas,"SFMono-Regular",monospace;
-  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sans:ui-sans-serif,"SF Pro Display","Geist Sans","Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#eef1f5;--panel:#ffffff;--panel-2:#f5f7fa;--line:#d8dee8;--line-2:#c6cfdc;
-  --text:#0f1723;--muted:#566377;--dim:#8592a6;--accent:#0a7cc2;
-  --ok:#14894c;--warn:#b86e00;--crit:#cc2b2b;--free:#14894c;--occ:#2563eb;--unk:#7a8596;
-  --ok-bg:rgba(20,137,76,.10);--warn-bg:rgba(184,110,0,.11);--crit-bg:rgba(204,43,43,.10);
-  --occ-bg:rgba(37,99,235,.10);--unk-bg:rgba(122,133,150,.13);
-  --shadow:0 1px 2px rgba(16,24,40,.06);
+  --bg:#f3f2ed;--panel:#fffefa;--panel-2:#f8f7f2;--line:#dedfd8;--line-2:#c9ccc4;
+  --text:#1e2521;--muted:#68716b;--dim:#929991;--accent:#245f48;
+  --ok:#237b51;--warn:#a76c16;--crit:#b3473f;--free:#237b51;--occ:#365f9b;--unk:#7e8780;
+  --ok-bg:rgba(35,123,81,.09);--warn-bg:rgba(167,108,22,.10);--crit-bg:rgba(179,71,63,.09);
+  --occ-bg:rgba(54,95,155,.09);--unk-bg:rgba(126,135,128,.11);
+  --shadow:none;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -282,6 +282,33 @@ tbody tr:hover{background:var(--panel-2)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{margin:12px 16px 0}
   .counters{grid-template-columns:repeat(2,1fr)}.gate-body{display:block}.filters input{min-width:0;flex:1 1 100%}
 }
+/* ---------- Modern minimalist presentation ---------- */
+.topbar{padding-block:12px;background:var(--panel);backdrop-filter:none}
+.brand b{font-size:14px;letter-spacing:-.01em}.brand small{font-size:11px}
+.brand svg rect{rx:5}.health{border-radius:7px;text-transform:none;letter-spacing:0;font-size:11px}
+.nav{gap:10px}.nav button{padding-inline:6px;font-size:13px}
+.iconbtn,.btn,.filters input,.filters select{border-radius:7px}
+.banner{border-radius:8px}
+main{max-width:1560px}
+.panel{gap:12px}.card{border-radius:10px}
+.card-h{padding:11px 13px}.card-h h3{font-size:12px;letter-spacing:.025em}
+.card-b{padding:12px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#kAlarm,#kData{display:none}
+.kpi{padding:11px 13px 12px}.kpi::before{width:2px}
+.kpi .label{font-size:10px;letter-spacing:.08em}.kpi .value{font-size:24px;margin-top:5px}
+.kpi .foot{font-size:11px}.meter{height:6px;margin-top:8px}
+#p-live>.s7{grid-column:span 8}#p-live>.s5{grid-column:span 4}
+.cam{background:var(--panel-2);border-radius:7px}
+.toolbar{margin-top:10px}.btn{padding:7px 11px}
+.slot{border-radius:8px;padding:9px 10px;background:transparent;grid-template-columns:48px 1fr auto}
+.slot .name{font-size:19px}.slot .right{font-size:11px}.bar{width:70px}
+.badge{border-radius:5px}.plate{border-radius:4px}
+.counter,.attn li{border-radius:7px}.tooltip,.toast{border-radius:7px;box-shadow:none}
+.modal .box{border-radius:10px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px),(max-height:599px){#p-live>.s7,#p-live>.s5{grid-column:1/-1}}
+@media (max-width:520px){.kpis{grid-template-columns:1fr}.slot{grid-template-columns:42px 1fr}.slot .right{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -330,7 +357,7 @@ tbody tr:hover{background:var(--panel-2)}
   </div>
 
   <section class="card s7" aria-labelledby="camTitle">
-    <div class="card-h"><h3 id="camTitle">Camera Sensor &amp; vùng ROI</h3><span class="sub" id="camSub">—</span></div>
+    <div class="card-h"><h3 id="camTitle">Ảnh camera mới nhất</h3><span class="sub" id="camSub">—</span></div>
     <div class="card-b col">
       <div class="cam-fit"><div class="cam" id="cam">
         <div class="empty" id="camEmpty">Chưa có ảnh từ Sensor.<br><span class="dim">Ảnh xuất hiện khi Sensor gửi khung đầu tiên tới POST /api/frames.</span></div>
@@ -505,7 +532,7 @@ const state = {config: null, status: null, history: null, apiOk: null, lastOk: 0
 
 function theme(next) {
   try { if (next) localStorage.setItem("gw-theme", next); else next = localStorage.getItem("gw-theme"); } catch (e) {}
-  document.documentElement.dataset.theme = next || "dark";
+  document.documentElement.dataset.theme = next || "light";
 }
 theme();
 $("themeBtn").onclick = () => { theme(document.documentElement.dataset.theme === "light" ? "dark" : "light"); renderChart(); };

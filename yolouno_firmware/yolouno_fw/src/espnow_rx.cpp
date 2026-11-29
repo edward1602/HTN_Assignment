@@ -9,20 +9,23 @@
 #include "control.h"
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_wifi.h>
 
 struct RxItem { uint8_t mac[6]; uint8_t len; uint8_t data[40]; uint32_t rxMs; };
 static QueueHandle_t s_q = nullptr;
-static volatile uint32_t s_rx = 0, s_bad = 0;
+static volatile uint32_t s_seen = 0, s_rx = 0, s_bad = 0;
+static volatile uint32_t s_ackOk = 0, s_ackError = 0;
 
 // Callback chay trong task WiFi: CHI day vao queue, khong xu ly nang
 static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
+  s_seen++;
   if (len <= 0 || len > (int)sizeof(RxItem::data)) { s_bad++; return; }
   RxItem it;
   memcpy(it.mac, mac, 6);
   it.len = (uint8_t)len;
   memcpy(it.data, data, len);
   it.rxMs = millis();
-  xQueueSend(s_q, &it, 0);
+  if (xQueueSend(s_q, &it, 0) != pdTRUE) s_bad++;
 }
 
 static void sendAck(const uint8_t* mac, const SnapshotMsg& m) {
@@ -30,12 +33,18 @@ static void sendAck(const uint8_t* mac, const SnapshotMsg& m) {
     esp_now_peer_info_t p{};
     memcpy(p.peer_addr, mac, 6);
     p.channel = 0;            // dung kenh hien tai cua WiFi
+    p.ifidx = WIFI_IF_AP;     // YoloUNO chay AP-only
     p.encrypt = false;
-    if (esp_now_add_peer(&p) != ESP_OK) { LOG("[espnow] add peer loi\n"); return; }
+    if (esp_now_add_peer(&p) != ESP_OK) {
+      s_ackError++;
+      LOG("[espnow] add peer loi\n");
+      return;
+    }
   }
   ParkingNowAck a{PARKING_NOW_MAGIC, PARKING_NOW_VERSION, PARKING_NOW_ACK,
                   m.boot_id, m.frame_seq};
-  esp_now_send(mac, (uint8_t*)&a, sizeof(a));
+  if (esp_now_send(mac, (uint8_t*)&a, sizeof(a)) == ESP_OK) s_ackOk++;
+  else s_ackError++;
 }
 
 static void taskEspnow(void*) {
@@ -54,6 +63,10 @@ static void taskEspnow(void*) {
 }
 
 uint32_t espnow_rxCount() { return s_rx; }
+uint32_t espnow_seenCount() { return s_seen; }
+uint32_t espnow_badCount() { return s_bad; }
+uint32_t espnow_ackOkCount() { return s_ackOk; }
+uint32_t espnow_ackErrorCount() { return s_ackError; }
 
 void espnow_begin() {
   s_q = xQueueCreate(8, sizeof(RxItem));

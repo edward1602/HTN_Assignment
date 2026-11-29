@@ -60,10 +60,9 @@
 #define OTA_PASSWORD     "change-me"
 #endif
 #define OTA_HOSTNAME     "yolouno-parking"
-#define WIFI_CONNECT_MS  15000UL
 #define YOLO_AP_SSID       "YoloUNO-Parking"
 #define YOLO_AP_PASS       "12345678"
-#define YOLO_AP_DEFAULT_CH 6        // chi dung khi STA khong ket noi duoc hotspot
+#define YOLO_AP_CHANNEL     3        // phai trung kenh AP ma Sensor Camera dang ket noi
 
 // ---- ESP-NOW ----
 #define SENSOR_NODE_ID   1

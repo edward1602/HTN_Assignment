@@ -16,7 +16,9 @@
 #include "control.h"
 #include "preprocess.h"
 #include "status.h"
+#include "espnow_rx.h"
 #include <ArduinoJson.h>
+#include <WiFi.h>
 #if !PC_LINK_USB
 #include <driver/uart.h>
 #define UART_PORT UART_NUM_1
@@ -55,9 +57,16 @@ static void sendHello() {
 }
 // heartbeat mang trang thai cong: cong tu dong (het T_WAIT, xe qua, web local, cam bien) PC van biet
 static void sendHeartbeat() {
-  StaticJsonDocument<128> d;
+  StaticJsonDocument<384> d;
   d["type"] = "heartbeat"; d["uptime_ms"] = millis();
   d["gate"] = gate_stateName();
+  d["ap_mac"] = WiFi.softAPmacAddress();
+  d["channel"] = WiFi.channel();
+  d["espnow_seen"] = espnow_seenCount();
+  d["espnow_valid"] = espnow_rxCount();
+  d["espnow_bad"] = espnow_badCount();
+  d["espnow_ack_ok"] = espnow_ackOkCount();
+  d["espnow_ack_err"] = espnow_ackErrorCount();
   sendDoc(d);
 }
 
