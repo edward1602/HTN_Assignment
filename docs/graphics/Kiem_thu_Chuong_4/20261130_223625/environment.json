@@ -1,0 +1,12 @@
+{
+  "measured_at": "2026-11-30T22:39:46.083113+07:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.17",
+  "packages": {
+    "httpx": "0.28.1",
+    "pyserial": "3.5",
+    "pillow": "13.0.0"
+  },
+  "tls": "Verified against pc_sample_collector/certs/gateway.crt; localhost SAN checked",
+  "http_client": "httpx; persistent connection; trust_env=False"
+}

@@ -1,0 +1,3147 @@
+{
+  "frames": [
+    {
+      "received_at": 1796053054.639594,
+      "image_age_ms": 630,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1224.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1224
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        }
+      }
+    },
+    {
+      "received_at": 1796053049.810385,
+      "image_age_ms": 960,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1223.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1223
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        }
+      }
+    },
+    {
+      "received_at": 1796053044.5096197,
+      "image_age_ms": 640,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1222.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1222
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        }
+      }
+    },
+    {
+      "received_at": 1796053039.366107,
+      "image_age_ms": 630,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1221.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1221
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 630
+        }
+      }
+    },
+    {
+      "received_at": 1796053035.0295987,
+      "image_age_ms": 1210,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1220.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1220
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        }
+      }
+    },
+    {
+      "received_at": 1796053029.5644374,
+      "image_age_ms": 650,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1219.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1219
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 650
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 650
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 650
+        }
+      }
+    },
+    {
+      "received_at": 1796053024.3242688,
+      "image_age_ms": 640,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1218.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1218
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        },
+        "P3": {
+          "state": "FREE",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 640
+        }
+      }
+    },
+    {
+      "received_at": 1796053020.1136892,
+      "image_age_ms": 1200,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1217.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1217
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        }
+      }
+    },
+    {
+      "received_at": 1796053014.5217175,
+      "image_age_ms": 710,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1216.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1216
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        }
+      }
+    },
+    {
+      "received_at": 1796053009.488957,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1215.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1215
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796053005.0200908,
+      "image_age_ms": 1210,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1214.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1214
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        }
+      }
+    },
+    {
+      "received_at": 1796052999.7412918,
+      "image_age_ms": 710,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1213.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1213
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        }
+      }
+    },
+    {
+      "received_at": 1796052994.5385873,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1212.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1212
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052991.4210117,
+      "image_age_ms": 1210,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1211.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1211
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        }
+      }
+    },
+    {
+      "received_at": 1796052984.6917744,
+      "image_age_ms": 710,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1210.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1210
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        }
+      }
+    },
+    {
+      "received_at": 1796052979.5811837,
+      "image_age_ms": 690,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1209.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1209
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        }
+      }
+    },
+    {
+      "received_at": 1796052974.7159228,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1208.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1208
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052969.833784,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1207.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1207
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052965.0610962,
+      "image_age_ms": 1210,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1206.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1206
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        }
+      }
+    },
+    {
+      "received_at": 1796052959.6162972,
+      "image_age_ms": 710,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1205.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1205
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        }
+      }
+    },
+    {
+      "received_at": 1796052954.5976167,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1204.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1204
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052950.1715498,
+      "image_age_ms": 1200,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1203.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1203
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        }
+      }
+    },
+    {
+      "received_at": 1796052944.6984024,
+      "image_age_ms": 710,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1202.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1202
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 710
+        }
+      }
+    },
+    {
+      "received_at": 1796052939.5725582,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1201.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1201
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052934.6673298,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1200.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1200
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052930.1743205,
+      "image_age_ms": 1210,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1199.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1199
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1210
+        }
+      }
+    },
+    {
+      "received_at": 1796052924.581114,
+      "image_age_ms": 700,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1198.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1198
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        }
+      }
+    },
+    {
+      "received_at": 1796052919.5950477,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1197.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1197
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052915.0486186,
+      "image_age_ms": 960,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1196.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1196
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 960
+        }
+      }
+    },
+    {
+      "received_at": 1796052909.6702878,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1195.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1195
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052904.935653,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1194.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1194
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052899.7238007,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1193.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1193
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052894.9543223,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1192.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1192
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052889.6893058,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1191.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1191
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052884.922462,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1190.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1190
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052879.695334,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1189.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1189
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052875.5265822,
+      "image_age_ms": 690,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1188.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1188
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 690
+        }
+      }
+    },
+    {
+      "received_at": 1796052869.9547346,
+      "image_age_ms": 940,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1187.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1187
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 940
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 940
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 940
+        }
+      }
+    },
+    {
+      "received_at": 1796052864.7034426,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1186.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1186
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052859.9624827,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1185.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1185
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052854.6985087,
+      "image_age_ms": 670,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1184.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1184
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        }
+      }
+    },
+    {
+      "received_at": 1796052850.0883067,
+      "image_age_ms": 1190,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1183.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1183
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        }
+      }
+    },
+    {
+      "received_at": 1796052844.5943499,
+      "image_age_ms": 700,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1182.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1182
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        }
+      }
+    },
+    {
+      "received_at": 1796052842.1541536,
+      "image_age_ms": 2690,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1181.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1181
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 2690
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 2690
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 2690
+        }
+      }
+    },
+    {
+      "received_at": 1796052834.5852897,
+      "image_age_ms": 700,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1180.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1180
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        }
+      }
+    },
+    {
+      "received_at": 1796052829.618534,
+      "image_age_ms": 670,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1179.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1179
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 670
+        }
+      }
+    },
+    {
+      "received_at": 1796052825.7631674,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1178.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1178
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052820.1379893,
+      "image_age_ms": 1190,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1177.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1177
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1190
+        }
+      }
+    },
+    {
+      "received_at": 1796052814.9770432,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1176.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1176
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052809.923653,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1175.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1175
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052804.7933166,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1174.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1174
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052800.3036814,
+      "image_age_ms": 1200,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1173.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1173
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        }
+      }
+    },
+    {
+      "received_at": 1796052794.6197886,
+      "image_age_ms": 700,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1172.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1172
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        }
+      }
+    },
+    {
+      "received_at": 1796052789.5205283,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1171.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1171
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052784.8236666,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1170.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1170
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    },
+    {
+      "received_at": 1796052779.5976999,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1169.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1169
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052775.181522,
+      "image_age_ms": 1200,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1168.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1168
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 1200
+        }
+      }
+    },
+    {
+      "received_at": 1796052769.5388186,
+      "image_age_ms": 700,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1167.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1167
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 700
+        }
+      }
+    },
+    {
+      "received_at": 1796052764.5822685,
+      "image_age_ms": 680,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1166.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1166
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 680
+        }
+      }
+    },
+    {
+      "received_at": 1796052759.7837884,
+      "image_age_ms": 950,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1165.jpg",
+      "quality": "COMPLETE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1165
+      },
+      "slots": {
+        "P1": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P2": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        },
+        "P3": {
+          "state": "OCCUPIED",
+          "conf": 1.0,
+          "quality": "COMPLETE",
+          "age_ms": 950
+        }
+      }
+    }
+  ],
+  "plates": [
+    {
+      "id": 8343,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1224.jpg",
+      "created_at": 1796053055.3406444,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1224
+      }
+    },
+    {
+      "id": 8342,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8489871025085449,
+      "ocr_conf": 0.9999865293502808,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1224.jpg",
+      "created_at": 1796053055.3406444,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1224
+      }
+    },
+    {
+      "id": 8341,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.829038679599762,
+      "ocr_conf": 0.9999892115592957,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1224.jpg",
+      "created_at": 1796053055.3406444,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1224
+      }
+    },
+    {
+      "id": 8340,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1223.jpg",
+      "created_at": 1796053050.4819188,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1223
+      }
+    },
+    {
+      "id": 8339,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8480151891708374,
+      "ocr_conf": 0.9999895095825195,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1223.jpg",
+      "created_at": 1796053050.4819188,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1223
+      }
+    },
+    {
+      "id": 8338,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8277148008346558,
+      "ocr_conf": 0.9999870657920837,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1223.jpg",
+      "created_at": 1796053050.4819188,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1223
+      }
+    },
+    {
+      "id": 8337,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1222.jpg",
+      "created_at": 1796053045.2332346,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1222
+      }
+    },
+    {
+      "id": 8336,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.847481906414032,
+      "ocr_conf": 0.9999866485595703,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1222.jpg",
+      "created_at": 1796053045.2332346,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1222
+      }
+    },
+    {
+      "id": 8335,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8275037407875061,
+      "ocr_conf": 0.9999878406524658,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1222.jpg",
+      "created_at": 1796053045.2332346,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1222
+      }
+    },
+    {
+      "id": 8334,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1221.jpg",
+      "created_at": 1796053040.0901146,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1221
+      }
+    },
+    {
+      "id": 8333,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8505347371101379,
+      "ocr_conf": 0.999988317489624,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1221.jpg",
+      "created_at": 1796053040.0901146,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1221
+      }
+    },
+    {
+      "id": 8332,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8240002989768982,
+      "ocr_conf": 0.9999905824661255,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1221.jpg",
+      "created_at": 1796053040.0901146,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1221
+      }
+    },
+    {
+      "id": 8331,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1220.jpg",
+      "created_at": 1796053035.7437522,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1220
+      }
+    },
+    {
+      "id": 8330,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8466801643371582,
+      "ocr_conf": 0.9999881386756897,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1220.jpg",
+      "created_at": 1796053035.7437522,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1220
+      }
+    },
+    {
+      "id": 8329,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8216325640678406,
+      "ocr_conf": 0.999990701675415,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1220.jpg",
+      "created_at": 1796053035.7437522,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1220
+      }
+    },
+    {
+      "id": 8328,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1219.jpg",
+      "created_at": 1796053030.2513807,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1219
+      }
+    },
+    {
+      "id": 8327,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8452852964401245,
+      "ocr_conf": 0.9999890923500061,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1219.jpg",
+      "created_at": 1796053030.2513807,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1219
+      }
+    },
+    {
+      "id": 8326,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8203438520431519,
+      "ocr_conf": 0.99998939037323,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1219.jpg",
+      "created_at": 1796053030.2513807,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1219
+      }
+    },
+    {
+      "id": 8325,
+      "slot": "P3",
+      "status": "NO_PLATE",
+      "plate": null,
+      "det_conf": null,
+      "ocr_conf": null,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1218.jpg",
+      "created_at": 1796053025.010325,
+      "color": null,
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1218
+      }
+    },
+    {
+      "id": 8324,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8450140357017517,
+      "ocr_conf": 0.9998241066932678,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1218.jpg",
+      "created_at": 1796053025.010325,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1218
+      }
+    },
+    {
+      "id": 8323,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8178532719612122,
+      "ocr_conf": 0.99998939037323,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1218.jpg",
+      "created_at": 1796053025.010325,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1218
+      }
+    },
+    {
+      "id": 8322,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.81900554895401,
+      "ocr_conf": 0.9999670386314392,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1217.jpg",
+      "created_at": 1796053021.1119177,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1217
+      }
+    },
+    {
+      "id": 8321,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8460112810134888,
+      "ocr_conf": 0.9999889731407166,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1217.jpg",
+      "created_at": 1796053021.1119177,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1217
+      }
+    },
+    {
+      "id": 8320,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8192485570907593,
+      "ocr_conf": 0.9999890923500061,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1217.jpg",
+      "created_at": 1796053021.1119177,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1217
+      }
+    },
+    {
+      "id": 8319,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8231107592582703,
+      "ocr_conf": 0.9976060390472412,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1216.jpg",
+      "created_at": 1796053015.5238733,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1216
+      }
+    },
+    {
+      "id": 8318,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8463227152824402,
+      "ocr_conf": 0.9999876022338867,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1216.jpg",
+      "created_at": 1796053015.5238733,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1216
+      }
+    },
+    {
+      "id": 8317,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8212005496025085,
+      "ocr_conf": 0.9999889731407166,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1216.jpg",
+      "created_at": 1796053015.5238733,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1216
+      }
+    },
+    {
+      "id": 8316,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8152457475662231,
+      "ocr_conf": 0.9992995858192444,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1215.jpg",
+      "created_at": 1796053010.583061,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1215
+      }
+    },
+    {
+      "id": 8315,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8460688591003418,
+      "ocr_conf": 0.9999886751174927,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1215.jpg",
+      "created_at": 1796053010.583061,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1215
+      }
+    },
+    {
+      "id": 8314,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8227269649505615,
+      "ocr_conf": 0.9999873042106628,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1215.jpg",
+      "created_at": 1796053010.583061,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1215
+      }
+    },
+    {
+      "id": 8313,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8131862282752991,
+      "ocr_conf": 0.9999712705612183,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1214.jpg",
+      "created_at": 1796053005.966069,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1214
+      }
+    },
+    {
+      "id": 8312,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8454234600067139,
+      "ocr_conf": 0.9992008209228516,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1214.jpg",
+      "created_at": 1796053005.966069,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1214
+      }
+    },
+    {
+      "id": 8311,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8209935426712036,
+      "ocr_conf": 0.9999900460243225,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1214.jpg",
+      "created_at": 1796053005.966069,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1214
+      }
+    },
+    {
+      "id": 8310,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8202207684516907,
+      "ocr_conf": 0.9646651744842529,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1213.jpg",
+      "created_at": 1796053000.787288,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1213
+      }
+    },
+    {
+      "id": 8309,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8466085195541382,
+      "ocr_conf": 0.9999874830245972,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1213.jpg",
+      "created_at": 1796053000.787288,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1213
+      }
+    },
+    {
+      "id": 8308,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8178514242172241,
+      "ocr_conf": 0.999988853931427,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1213.jpg",
+      "created_at": 1796053000.787288,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1213
+      }
+    },
+    {
+      "id": 8307,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8174108862876892,
+      "ocr_conf": 0.9999125003814697,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1212.jpg",
+      "created_at": 1796052995.6690693,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1212
+      }
+    },
+    {
+      "id": 8306,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8464949131011963,
+      "ocr_conf": 0.9999874830245972,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1212.jpg",
+      "created_at": 1796052995.6690693,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1212
+      }
+    },
+    {
+      "id": 8305,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8233681917190552,
+      "ocr_conf": 0.9999882578849792,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1212.jpg",
+      "created_at": 1796052995.6690693,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1212
+      }
+    },
+    {
+      "id": 8304,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8114293813705444,
+      "ocr_conf": 0.9999654293060303,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1211.jpg",
+      "created_at": 1796052992.4862072,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1211
+      }
+    },
+    {
+      "id": 8303,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8479822874069214,
+      "ocr_conf": 0.9999879002571106,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1211.jpg",
+      "created_at": 1796052992.4862072,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1211
+      }
+    },
+    {
+      "id": 8302,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.818418025970459,
+      "ocr_conf": 0.9999880194664001,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1211.jpg",
+      "created_at": 1796052992.4862072,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1211
+      }
+    },
+    {
+      "id": 8301,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8242329955101013,
+      "ocr_conf": 0.9999373555183411,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1210.jpg",
+      "created_at": 1796052985.8570673,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1210
+      }
+    },
+    {
+      "id": 8300,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8443143963813782,
+      "ocr_conf": 0.9999886751174927,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1210.jpg",
+      "created_at": 1796052985.8570673,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1210
+      }
+    },
+    {
+      "id": 8299,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8155648708343506,
+      "ocr_conf": 0.9999884366989136,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1210.jpg",
+      "created_at": 1796052985.8570673,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1210
+      }
+    },
+    {
+      "id": 8298,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8223379850387573,
+      "ocr_conf": 0.9998984932899475,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1209.jpg",
+      "created_at": 1796052980.5130165,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1209
+      }
+    },
+    {
+      "id": 8297,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8477053046226501,
+      "ocr_conf": 0.9999882578849792,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1209.jpg",
+      "created_at": 1796052980.5130165,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1209
+      }
+    },
+    {
+      "id": 8296,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8208228945732117,
+      "ocr_conf": 0.9999895095825195,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1209.jpg",
+      "created_at": 1796052980.5130165,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1209
+      }
+    },
+    {
+      "id": 8295,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8178667426109314,
+      "ocr_conf": 0.9999663233757019,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1208.jpg",
+      "created_at": 1796052975.6927996,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1208
+      }
+    },
+    {
+      "id": 8294,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8466821908950806,
+      "ocr_conf": 0.9999887943267822,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1208.jpg",
+      "created_at": 1796052975.6927996,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1208
+      }
+    },
+    {
+      "id": 8293,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8240472078323364,
+      "ocr_conf": 0.9999889731407166,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1208.jpg",
+      "created_at": 1796052975.6927996,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1208
+      }
+    },
+    {
+      "id": 8292,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8142244219779968,
+      "ocr_conf": 0.9751093983650208,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1207.jpg",
+      "created_at": 1796052970.7901886,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1207
+      }
+    },
+    {
+      "id": 8291,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8479651212692261,
+      "ocr_conf": 0.9999881386756897,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1207.jpg",
+      "created_at": 1796052970.7901886,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1207
+      }
+    },
+    {
+      "id": 8290,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8225281834602356,
+      "ocr_conf": 0.9999877214431763,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1207.jpg",
+      "created_at": 1796052970.7901886,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1207
+      }
+    },
+    {
+      "id": 8289,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.818116307258606,
+      "ocr_conf": 0.9999726414680481,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1206.jpg",
+      "created_at": 1796052966.0051677,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1206
+      }
+    },
+    {
+      "id": 8288,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8446277379989624,
+      "ocr_conf": 0.9999868869781494,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1206.jpg",
+      "created_at": 1796052966.0051677,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1206
+      }
+    },
+    {
+      "id": 8287,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8153408765792847,
+      "ocr_conf": 0.999989926815033,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1206.jpg",
+      "created_at": 1796052966.0051677,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1206
+      }
+    },
+    {
+      "id": 8286,
+      "slot": "P3",
+      "status": "READ",
+      "plate": "22A-19376",
+      "det_conf": 0.8157727122306824,
+      "ocr_conf": 0.9999837875366211,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1205.jpg",
+      "created_at": 1796052960.5950737,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1205
+      }
+    },
+    {
+      "id": 8285,
+      "slot": "P2",
+      "status": "READ",
+      "plate": "74A-10395",
+      "det_conf": 0.8435611128807068,
+      "ocr_conf": 0.9888345003128052,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1205.jpg",
+      "created_at": 1796052960.5950737,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1205
+      }
+    },
+    {
+      "id": 8284,
+      "slot": "P1",
+      "status": "READ",
+      "plate": "28A-25194",
+      "det_conf": 0.8191778659820557,
+      "ocr_conf": 0.9999884366989136,
+      "image_path": "C:\\Users\\Acer\\Documents\\Study_materials\\IoT\\IoT_Assignment\\pc_iot_gateway\\gateway\\data\\frames\\1_3557317260_1205.jpg",
+      "created_at": 1796052960.5950737,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1205
+      }
+    }
+  ],
+  "commands": [
+    {
+      "command_id": "1e286b80de22",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796048154.1988752,
+      "finished_at": 1796048154.2104266,
+      "code": "OK"
+    },
+    {
+      "command_id": "26e9a2321741",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796048152.4614923,
+      "finished_at": 1796048152.4735162,
+      "code": "OK"
+    },
+    {
+      "command_id": "56333f499cc9",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796048149.9544172,
+      "finished_at": 1796048149.963346,
+      "code": "OK"
+    },
+    {
+      "command_id": "7cfc2724c3a0",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796048146.8895748,
+      "finished_at": 1796048146.8993251,
+      "code": "OK"
+    },
+    {
+      "command_id": "651a222af861",
+      "action": "CLOSE",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796047195.5467339,
+      "finished_at": 1796047195.5511413,
+      "code": "OK"
+    },
+    {
+      "command_id": "d104912a4463",
+      "action": "OPEN",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796047193.402617,
+      "finished_at": 1796047193.4138381,
+      "code": "OK"
+    },
+    {
+      "command_id": "8a0edb7a572f",
+      "action": "CLOSE",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796047190.173006,
+      "finished_at": 1796047190.1850705,
+      "code": "OK"
+    },
+    {
+      "command_id": "b538112d5a5f",
+      "action": "OPEN",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796047188.5808375,
+      "finished_at": 1796047188.5931244,
+      "code": "OK"
+    },
+    {
+      "command_id": "dfe7ac5e6a8d",
+      "action": "CLOSE",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796047146.513386,
+      "finished_at": 1796047146.5213952,
+      "code": "OK"
+    },
+    {
+      "command_id": "651653219651",
+      "action": "OPEN",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796047145.0166779,
+      "finished_at": 1796047145.05572,
+      "code": "ALREADY"
+    },
+    {
+      "command_id": "497a8bc2606e",
+      "action": "OPEN",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796047144.050035,
+      "finished_at": 1796047144.0624459,
+      "code": "OK"
+    },
+    {
+      "command_id": "0c634657f282",
+      "action": "CLOSE",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796047117.5261881,
+      "finished_at": 1796047117.5381749,
+      "code": "OK"
+    },
+    {
+      "command_id": "807b4d4432e7",
+      "action": "OPEN",
+      "source": "web",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796047114.2714984,
+      "finished_at": 1796047114.2832685,
+      "code": "OK"
+    },
+    {
+      "command_id": "2f6a87e57d23",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796010558.0168183,
+      "finished_at": 1796010558.0220714,
+      "code": "OK"
+    },
+    {
+      "command_id": "2b47c4459a6d",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796010555.945645,
+      "finished_at": 1796010555.9546301,
+      "code": "OK"
+    },
+    {
+      "command_id": "6929f0b47968",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796010550.7446027,
+      "finished_at": 1796010550.7525454,
+      "code": "OK"
+    },
+    {
+      "command_id": "5b123dd27200",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796010549.5253975,
+      "finished_at": 1796010549.533536,
+      "code": "OK"
+    },
+    {
+      "command_id": "31c1c8d282e4",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796010546.0852315,
+      "finished_at": 1796010546.0938377,
+      "code": "OK"
+    },
+    {
+      "command_id": "5638f7caff6b",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796010544.3265278,
+      "finished_at": 1796010544.3355591,
+      "code": "OK"
+    },
+    {
+      "command_id": "f8f58a44fe25",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1796010542.3876514,
+      "finished_at": 1796010542.393896,
+      "code": "OK"
+    },
+    {
+      "command_id": "147d95e91d21",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1796010540.6529317,
+      "finished_at": 1796010540.6655736,
+      "code": "OK"
+    },
+    {
+      "command_id": "2a19b5f3672d",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1794762210.1759908,
+      "finished_at": 1794762210.2462425,
+      "code": "OK"
+    },
+    {
+      "command_id": "374d247ec391",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1794762208.4239383,
+      "finished_at": 1794762208.495249,
+      "code": "ALREADY"
+    },
+    {
+      "command_id": "54b27df81a32",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1794762200.3325634,
+      "finished_at": 1794762200.3852384,
+      "code": "OK"
+    },
+    {
+      "command_id": "c2eda26e1a0d",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1794762198.4510934,
+      "finished_at": 1794762198.5089061,
+      "code": "ALREADY"
+    },
+    {
+      "command_id": "d60a60cc10ec",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSING",
+      "created_at": 1794762189.439931,
+      "finished_at": 1794762189.5105343,
+      "code": "OK"
+    },
+    {
+      "command_id": "11e8e3f65127",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "OPEN_WAIT",
+      "created_at": 1794762187.8716342,
+      "finished_at": 1794762187.9141476,
+      "code": "OK"
+    },
+    {
+      "command_id": "137e8f8ab385",
+      "action": "OPEN",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "REJECTED",
+      "gate": "CLOSED",
+      "created_at": 1794762044.3523526,
+      "finished_at": 1794762044.4045699,
+      "code": "REJECTED_FULL"
+    },
+    {
+      "command_id": "056f07c11dde",
+      "action": "CLOSE",
+      "source": "coreiot",
+      "ttl_ms": 3000,
+      "status": "APPLIED",
+      "gate": "CLOSED",
+      "created_at": 1794762041.12272,
+      "finished_at": 1794762041.1574218,
+      "code": "ALREADY"
+    }
+  ]
+}

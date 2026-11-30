@@ -1,0 +1,769 @@
+{
+  "started_at": "2026-11-30T22:36:25.956076+07:00",
+  "observation_ended_at": "2026-11-30T22:37:34.593430+07:00",
+  "finished_at": "2026-11-30T22:38:09.497516+07:00",
+  "requested_observation_s": 65.0,
+  "scene": {
+    "occupancy": "FFF",
+    "plates": {
+      "P1": "28A-25194",
+      "P2": "74A-10395",
+      "P3": "22A-19376"
+    },
+    "colors": "BLUE"
+  },
+  "serial": {
+    "port": "COM9",
+    "opened": true,
+    "error": null
+  },
+  "captures": [
+    {
+      "board_ms": 6052297,
+      "frame_seq": 1211,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6057297,
+      "frame_seq": 1212,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6062317,
+      "frame_seq": 1213,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6067307,
+      "frame_seq": 1214,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6072297,
+      "frame_seq": 1215,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6077297,
+      "frame_seq": 1216,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6082297,
+      "frame_seq": 1217,
+      "occupancy": "FFF"
+    },
+    {
+      "board_ms": 6087257,
+      "frame_seq": 1218,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6092267,
+      "frame_seq": 1219,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6097247,
+      "frame_seq": 1220,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6102247,
+      "frame_seq": 1221,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6107257,
+      "frame_seq": 1222,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6112267,
+      "frame_seq": 1223,
+      "occupancy": "FFE"
+    },
+    {
+      "board_ms": 6117257,
+      "frame_seq": 1224,
+      "occupancy": "FFE"
+    }
+  ],
+  "acks": [
+    {
+      "board_ms": 6052327,
+      "boot_id": 3557317260,
+      "frame_seq": 1211
+    },
+    {
+      "board_ms": 6057297,
+      "boot_id": 3557317260,
+      "frame_seq": 1212
+    },
+    {
+      "board_ms": 6062317,
+      "boot_id": 3557317260,
+      "frame_seq": 1213
+    },
+    {
+      "board_ms": 6067327,
+      "boot_id": 3557317260,
+      "frame_seq": 1214
+    },
+    {
+      "board_ms": 6072297,
+      "boot_id": 3557317260,
+      "frame_seq": 1215
+    },
+    {
+      "board_ms": 6077307,
+      "boot_id": 3557317260,
+      "frame_seq": 1216
+    },
+    {
+      "board_ms": 6082317,
+      "boot_id": 3557317260,
+      "frame_seq": 1217
+    },
+    {
+      "board_ms": 6087257,
+      "boot_id": 3557317260,
+      "frame_seq": 1218
+    },
+    {
+      "board_ms": 6092267,
+      "boot_id": 3557317260,
+      "frame_seq": 1219
+    },
+    {
+      "board_ms": 6097267,
+      "boot_id": 3557317260,
+      "frame_seq": 1220
+    },
+    {
+      "board_ms": 6102247,
+      "boot_id": 3557317260,
+      "frame_seq": 1221
+    },
+    {
+      "board_ms": 6107257,
+      "boot_id": 3557317260,
+      "frame_seq": 1222
+    },
+    {
+      "board_ms": 6112277,
+      "boot_id": 3557317260,
+      "frame_seq": 1223
+    },
+    {
+      "board_ms": 6117257,
+      "boot_id": 3557317260,
+      "frame_seq": 1224
+    }
+  ],
+  "capture_intervals_ms": {
+    "count": 13,
+    "min": 4960,
+    "mean": 4996.923076923077,
+    "max": 5020
+  },
+  "ack_matching_captures": 14,
+  "gateway_unique_frames": 14,
+  "gateway_frame_ids": [
+    [
+      1,
+      3557317260,
+      1210
+    ],
+    [
+      1,
+      3557317260,
+      1211
+    ],
+    [
+      1,
+      3557317260,
+      1212
+    ],
+    [
+      1,
+      3557317260,
+      1213
+    ],
+    [
+      1,
+      3557317260,
+      1214
+    ],
+    [
+      1,
+      3557317260,
+      1215
+    ],
+    [
+      1,
+      3557317260,
+      1216
+    ],
+    [
+      1,
+      3557317260,
+      1217
+    ],
+    [
+      1,
+      3557317260,
+      1218
+    ],
+    [
+      1,
+      3557317260,
+      1219
+    ],
+    [
+      1,
+      3557317260,
+      1220
+    ],
+    [
+      1,
+      3557317260,
+      1221
+    ],
+    [
+      1,
+      3557317260,
+      1222
+    ],
+    [
+      1,
+      3557317260,
+      1223
+    ]
+  ],
+  "gateway_healthy_frames": 14,
+  "gateway_matching_scene_frames": 8,
+  "ocr_unique_frames": 8,
+  "ocr_roi_checks": [
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1210
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1210
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1210
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1211
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1211
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1211
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1212
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1212
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1212
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1213
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1213
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1213
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1214
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1214
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1214
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1215
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1215
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1215
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1216
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1216
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1216
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1217
+      ],
+      "slot": "P1",
+      "expected": "28A-25194",
+      "observed": "28A-25194",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1217
+      ],
+      "slot": "P2",
+      "expected": "74A-10395",
+      "observed": "74A-10395",
+      "color": "BLUE",
+      "pass": true
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1217
+      ],
+      "slot": "P3",
+      "expected": "22A-19376",
+      "observed": "22A-19376",
+      "color": "BLUE",
+      "pass": true
+    }
+  ],
+  "history_checks": [
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1210
+      ],
+      "ok": true,
+      "bytes": 213267,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "3498237378ae27d951e71117438c3ad2791aa17a41eeddf29ef0a3544ce5f231"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1211
+      ],
+      "ok": true,
+      "bytes": 212358,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "bfb17a7a01a0104052daedf7aac84154382b8ea4c0243d0ae29fc475e96545b4"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1212
+      ],
+      "ok": true,
+      "bytes": 213160,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "952999babd446b511a3284c9ac459227dec21ed07b19d73cd3c76b115a356604"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1213
+      ],
+      "ok": true,
+      "bytes": 215107,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "de24a47d0545b0057d3327f559b645ad691c03de10c89fb86010e487c66db8df"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1214
+      ],
+      "ok": true,
+      "bytes": 214992,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "7eee07a6194a1dc5c84ff4c518ee2010c3636c9d0947d0ff51eb61c161756908"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1215
+      ],
+      "ok": true,
+      "bytes": 211057,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "a62862da88df7e216a1d3afe20133201d240ad560a4eb22636d14e44ae703daf"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1216
+      ],
+      "ok": true,
+      "bytes": 209837,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "23b984d917a6f2c3f516c4a8b1b97540e3a71397c3f7da07c42792743af54fd1"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1217
+      ],
+      "ok": true,
+      "bytes": 210838,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "b598ec3f954480ed6c65d275a04bb1425c26121e53b65bf34887adf52c154b69"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1218
+      ],
+      "ok": true,
+      "bytes": 195107,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "d294921858f95adb6e0fe96fe3b508c5bea0e422f1f55a8d7719a7f2a0d90040"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1219
+      ],
+      "ok": true,
+      "bytes": 195787,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "c151be61feba330fa5fe58a0ee5c838ec6f6753f9895b3deac18a53c246586e8"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1220
+      ],
+      "ok": true,
+      "bytes": 189297,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "ae01f85490a439f0e83b88df27db0a953f4c8d74b5512037c76b4890eabd1284"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1221
+      ],
+      "ok": true,
+      "bytes": 190921,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "3cfa582a1b489888eeb33e153545b8b494f33a7f08f5f2da61cfd437b93393ee"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1222
+      ],
+      "ok": true,
+      "bytes": 192185,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "8e1e50259d120c0e807b1b443ddf0bd8a361e2fdce7d22250c6b081ddb56f3b7"
+    },
+    {
+      "frame_id": [
+        1,
+        3557317260,
+        1223
+      ],
+      "ok": true,
+      "bytes": 193080,
+      "size": [
+        1600,
+        1200
+      ],
+      "sha256": "04b1f1f7095058f08f82968e912c0c38d5c0a5aae5b4fe6fd767d7710d34d175"
+    }
+  ],
+  "commands": [
+    {
+      "action": "CLOSE",
+      "skipped": true,
+      "reason": "Fresh FFF/CLOSED precondition no longer satisfied"
+    }
+  ],
+  "http_observation_errors": [],
+  "connections_initial": {
+    "uart": true,
+    "coreiot": true,
+    "coreiot_enabled": true,
+    "plate_service": true
+  },
+  "connections_final": {
+    "uart": true,
+    "coreiot": true,
+    "coreiot_enabled": true,
+    "plate_service": true
+  },
+  "stats_initial": {
+    "image_accepted": 1161,
+    "status_accepted": 1161,
+    "ocr_dropped": 114,
+    "pending_frames": 0
+  },
+  "stats_final": {
+    "image_accepted": 1181,
+    "status_accepted": 1181,
+    "ocr_dropped": 114,
+    "pending_frames": 0
+  },
+  "scope": "Observed FFF to FFE transition; manual per-frame ground truth and derived scores are in ground_truth.json and analysis_results.json. OPEN checks were skipped after the scene changed. Three supplemental idempotent CLOSE commands are recorded in commands_close.json.",
+  "serial_parser": "Exact message prefix and complete P1/P2/P3 fields; incomplete buffered prefixes at port open are not joined to later message timestamps."
+}

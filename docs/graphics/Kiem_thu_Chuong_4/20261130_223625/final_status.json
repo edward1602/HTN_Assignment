@@ -1,0 +1,192 @@
+{
+  "frame_id": {
+    "node_id": 1,
+    "boot_id": 3557317260,
+    "frame_seq": 1230
+  },
+  "data_quality": "OK",
+  "data_age_s": 5.5,
+  "slots": {
+    "P1": {
+      "state": "OCCUPIED",
+      "conf": 1.0
+    },
+    "P2": {
+      "state": "OCCUPIED",
+      "conf": 1.0
+    },
+    "P3": {
+      "state": "FREE",
+      "conf": 1.0
+    }
+  },
+  "summary": {
+    "free": 1,
+    "occupied": 2,
+    "unknown": 0,
+    "occupancy_pct": 66.7
+  },
+  "plates": {
+    "P1": {
+      "status": "READ",
+      "plate": "28A-25194",
+      "conf": 0.9999885559082031,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1230
+      },
+      "age_s": 4.1
+    },
+    "P2": {
+      "status": "READ",
+      "plate": "74A-10395",
+      "conf": 0.9999876022338867,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1230
+      },
+      "age_s": 4.1
+    },
+    "P3": {
+      "status": "NO_PLATE",
+      "plate": "22A-19376",
+      "conf": 0.9999670386314392,
+      "color": "BLUE",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1217
+      },
+      "age_s": 68.4
+    }
+  },
+  "ocr_frame_id": {
+    "node_id": 1,
+    "boot_id": 3557317260,
+    "frame_seq": 1230
+  },
+  "alarm": {
+    "active": false,
+    "activations": 4,
+    "clears": 4,
+    "data_valid": true,
+    "streak": 13,
+    "events": [
+      {
+        "event": "ACTIVATED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 90
+        },
+        "occupancy_pct": 100.0,
+        "at": 1796047384.821414
+      },
+      {
+        "event": "CLEARED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 198
+        },
+        "occupancy_pct": 66.7,
+        "at": 1796047929.836453
+      },
+      {
+        "event": "ACTIVATED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 464
+        },
+        "occupancy_pct": 100.0,
+        "at": 1796049256.9771712
+      },
+      {
+        "event": "CLEARED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 466
+        },
+        "occupancy_pct": 66.7,
+        "at": 1796049265.1690514
+      },
+      {
+        "event": "ACTIVATED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 499
+        },
+        "occupancy_pct": 100.0,
+        "at": 1796049429.948227
+      },
+      {
+        "event": "CLEARED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 907
+        },
+        "occupancy_pct": 66.7,
+        "at": 1796051469.711234
+      },
+      {
+        "event": "ACTIVATED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 1035
+        },
+        "occupancy_pct": 100.0,
+        "at": 1796052109.669075
+      },
+      {
+        "event": "CLEARED",
+        "frame_id": {
+          "node_id": 1,
+          "boot_id": 3557317260,
+          "frame_seq": 1219
+        },
+        "occupancy_pct": 66.7,
+        "at": 1796053029.5673876
+      }
+    ]
+  },
+  "gate": "CLOSED",
+  "gate_age_s": 0.7,
+  "sensor": {
+    "last": {
+      "device_id": "sensor-camera-01",
+      "frame_id": {
+        "node_id": 1,
+        "boot_id": 3557317260,
+        "frame_seq": 1230
+      },
+      "occupancy": "FFE",
+      "result": "accepted",
+      "at": 1796053084.6866047,
+      "age_s": 4.8
+    },
+    "command": null
+  },
+  "connections": {
+    "uart": true,
+    "coreiot": true,
+    "coreiot_enabled": true,
+    "plate_service": true
+  },
+  "uptime_s": 6213.1,
+  "period_s": 5.0,
+  "stats": {
+    "image_accepted": 1181,
+    "status_accepted": 1181,
+    "ocr_dropped": 114,
+    "pending_frames": 0
+  }
+}

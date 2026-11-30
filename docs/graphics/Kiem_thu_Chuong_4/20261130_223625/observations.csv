@@ -1,0 +1,15 @@
+﻿frame_seq,ground_truth,predicted,alarm_active,ocr_rois,ocr_ms
+1210,FFF,FFF,True,3,1162
+1211,FFF,FFF,True,3,1061
+1212,FFF,FFF,True,3,1126
+1213,FFF,FFF,True,3,1041
+1214,FFF,FFF,True,3,942
+1215,FFF,FFF,True,3,1091
+1216,FFF,FFF,True,3,998
+1217,FFF,FFF,True,3,995
+1218,FFE,FFE,True,2,683
+1219,FFE,FFE,False,2,684
+1220,FFE,FFE,False,2,711
+1221,FFE,FFE,False,2,720
+1222,FFE,FFE,False,2,720
+1223,FFE,FFE,False,2,668

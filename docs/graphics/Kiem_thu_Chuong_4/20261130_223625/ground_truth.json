@@ -1,0 +1,243 @@
+{
+  "method": "Manual visual inspection of saved frames; P3 car present through 1217, absent from 1218. Labels do not come from X-Occupancy or OCR.",
+  "frames": {
+    "1210": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1211": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1212": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1213": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1214": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1215": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1216": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1217": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "OCCUPIED",
+        "plate": "22A-19376",
+        "color": "BLUE"
+      }
+    },
+    "1218": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    },
+    "1219": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    },
+    "1220": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    },
+    "1221": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    },
+    "1222": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    },
+    "1223": {
+      "P1": {
+        "state": "OCCUPIED",
+        "plate": "28A-25194",
+        "color": "BLUE"
+      },
+      "P2": {
+        "state": "OCCUPIED",
+        "plate": "74A-10395",
+        "color": "BLUE"
+      },
+      "P3": {
+        "state": "FREE",
+        "plate": null,
+        "color": null
+      }
+    }
+  }
+}

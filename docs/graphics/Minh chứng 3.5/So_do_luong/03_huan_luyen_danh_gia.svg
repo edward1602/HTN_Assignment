@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="540pt" height="381.6pt" viewBox="0 0 540 381.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-30T21:58:58.029602</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 381.6 
+L 540 381.6 
+L 540 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 32.4 52.47 
+L 507.6 52.47 
+L 507.6 8.586 
+L 32.4 8.586 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 32.4 116.5788 
+L 507.6 116.5788 
+L 507.6 72.6948 
+L 32.4 72.6948 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 32.4 180.6876 
+L 507.6 180.6876 
+L 507.6 136.8036 
+L 32.4 136.8036 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 32.4 244.7964 
+L 507.6 244.7964 
+L 507.6 200.9124 
+L 32.4 200.9124 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 32.4 308.9052 
+L 507.6 308.9052 
+L 507.6 265.0212 
+L 32.4 265.0212 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 32.4 373.014 
+L 507.6 373.014 
+L 507.6 329.13 
+L 32.4 329.13 
+z
+" clip-path="url(#p5d8d603fcc)" style="fill: #f0f5f7; stroke: #304b57; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 270 52.47 
+Q 270 62.5824 270 71.297258 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 272.4 66.497258 
+L 270 71.297258 
+L 267.6 66.497258 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 270 116.5788 
+Q 270 126.6912 270 135.406058 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 272.4 130.606058 
+L 270 135.406058 
+L 267.6 130.606058 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 270 180.6876 
+Q 270 190.8 270 199.514858 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 272.4 194.714858 
+L 270 199.514858 
+L 267.6 194.714858 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 270 244.7964 
+Q 270 254.9088 270 263.623658 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 272.4 258.823658 
+L 270 263.623658 
+L 267.6 258.823658 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 270 308.9052 
+Q 270 319.0176 270 327.732458 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 272.4 322.932458 
+L 270 327.732458 
+L 267.6 322.932458 
+" clip-path="url(#p5d8d603fcc)" style="fill: none; stroke: #304b57; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(173.487891 27.073312)">Đặc trưng train S1 và validation S1</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(187.939141 40.55175)">Tính mean/std chỉ từ tập train</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(138.421094 91.437347)">Huấn luyện Keras Dense(1): Logistic Regression</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(142.115547 104.382113)">Adam + L2; EarlyStopping theo validation loss</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(192.087344 155.633803)">Gộp chuẩn hóa vào trọng số</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(154.712266 169.053803)">Kiểm tra đầu ra float và đánh giá mô hình</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(175.219531 219.399712)">Representative dataset từ train S1</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(142.118125 232.599712)">TFLiteConverter → Full INT8, input/output INT8</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(149.789766 283.933044)">Kiểm thử lại bằng TFLite Interpreter trên PC</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(128.091406 297.271403)">Accuracy và confusion matrix; tổng hợp theo P1–P3</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(137.119141 347.617312)">Lưu model Keras, model INT8 và evaluation.json</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'" transform="translate(168.391797 361.292547)">Kết quả train / validation S1 / test S2</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p5d8d603fcc">
+   <rect x="0" y="0" width="540" height="381.6"/>
+  </clipPath>
+ </defs>
+</svg>

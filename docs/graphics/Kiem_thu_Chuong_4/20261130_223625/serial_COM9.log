@@ -1,0 +1,41 @@
+I (5977307) capture_task: Frame 1196 occupancy P1=F (6.479) P2=FI (6052297) capture_task: Frame 1211 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6052327) status_task: YoloUNO ACK received: boot=3557317260 frame=1211
+I (6055727) gateway_client: Frame 1211: 212358 bytes, HTTP 200, sent
+I (6057297) capture_task: Frame 1212 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6057297) status_task: YoloUNO ACK received: boot=3557317260 frame=1212
+I (6058837) gateway_client: Frame 1212: 213160 bytes, HTTP 200, sent
+I (6062317) capture_task: Frame 1213 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6062317) status_task: YoloUNO ACK received: boot=3557317260 frame=1213
+I (6064047) gateway_client: Frame 1213: 215107 bytes, HTTP 200, sent
+I (6067307) capture_task: Frame 1214 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6067327) status_task: YoloUNO ACK received: boot=3557317260 frame=1214
+I (6069317) gateway_client: Frame 1214: 214992 bytes, HTTP 200, sent
+I (6072297) capture_task: Frame 1215 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6072297) status_task: YoloUNO ACK received: boot=3557317260 frame=1215
+I (6073787) gateway_client: Frame 1215: 211057 bytes, HTTP 200, sent
+I (6077297) capture_task: Frame 1216 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6077307) status_task: YoloUNO ACK received: boot=3557317260 frame=1216
+I (6078827) gateway_client: Frame 1216: 209837 bytes, HTTP 200, sent
+I (6082297) capture_task: Frame 1217 occupancy P1=F (6.479) P2=F (6.479) P3=F (6.479)
+I (6082317) status_task: YoloUNO ACK received: boot=3557317260 frame=1217
+I (6084417) gateway_client: Frame 1217: 210838 bytes, HTTP 200, sent
+I (6087257) capture_task: Frame 1218 occupancy P1=F (6.479) P2=F (6.479) P3=E (-3.089)
+I (6087257) status_task: YoloUNO ACK received: boot=3557317260 frame=1218
+I (6088627) gateway_client: Frame 1218: 195107 bytes, HTTP 200, sent
+I (6092267) capture_task: Frame 1219 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.918)
+I (6092267) status_task: YoloUNO ACK received: boot=3557317260 frame=1219
+I (6093867) gateway_client: Frame 1219: 195787 bytes, HTTP 200, sent
+I (6097247) capture_task: Frame 1220 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.446)
+I (6097267) status_task: YoloUNO ACK received: boot=3557317260 frame=1220
+I (6099327) gateway_client: Frame 1220: 189297 bytes, HTTP 200, sent
+I (6102247) capture_task: Frame 1221 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.360)
+I (6102247) status_task: YoloUNO ACK received: boot=3557317260 frame=1221
+I (6103667) gateway_client: Frame 1221: 190921 bytes, HTTP 200, sent
+I (6107257) capture_task: Frame 1222 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.274)
+I (6107257) status_task: YoloUNO ACK received: boot=3557317260 frame=1222
+I (6108817) gateway_client: Frame 1222: 192185 bytes, HTTP 200, sent
+I (6112267) capture_task: Frame 1223 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.317)
+I (6112277) status_task: YoloUNO ACK received: boot=3557317260 frame=1223
+I (6114117) gateway_client: Frame 1223: 193080 bytes, HTTP 200, sent
+I (6117257) capture_task: Frame 1224 occupancy P1=F (6.479) P2=F (6.479) P3=E (-2.403)
+I (6117257) status_task: YoloUNO ACK received: boot=3557317260 frame=1224

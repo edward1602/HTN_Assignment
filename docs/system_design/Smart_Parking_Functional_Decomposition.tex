@@ -1,0 +1,213 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% Biên dịch: xelatex Smart_Parking_Functional_Decomposition.tex
+% Bốn trang độc lập, rộng dưới 17 cm, phù hợp vùng in A4 dọc.
+% Trang 1: dùng tại mục 2.2. Trang 2--4: có thể đưa vào phụ lục.
+% Cây chức năng: đường nối thể hiện quan hệ bao hàm, không phải trình tự
+% thuật toán, đường truyền dữ liệu hay thay đổi kiến trúc hệ thống.
+% F01--F10 giữ phạm vi chức năng của Bảng 1.3; tên trong khối được rút gọn.
+\documentclass[tikz,multi,border=3mm]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{TeX Gyre Termes}
+  {\setmainfont{TeX Gyre Termes}}
+  {\setmainfont{Times New Roman}}
+\usetikzlibrary{calc}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tikzset{
+  every picture/.style={font=\fontsize{10.5}{12.5}\selectfont},
+  branch/.style={draw=black!70,line width=.6pt},
+  root/.style={draw,rounded corners=1.5mm,fill=black!5,
+    align=center,text width=16.1cm,minimum height=11mm,
+    font=\fontsize{12}{14}\selectfont\bfseries,inner sep=4pt},
+  group/.style={draw,rounded corners=1mm,fill=black!5,
+    align=center,text width=4.65cm,minimum height=15mm,
+    font=\fontsize{10.5}{12.5}\selectfont\bfseries,inner sep=3pt},
+  summary/.style={draw=black!60,rounded corners=1mm,fill=white,
+    align=left,text width=4.35cm,minimum height=12mm,inner sep=3pt},
+  feature/.style={draw,rounded corners=1mm,fill=black!5,
+    align=center,text width=4.25cm,minimum height=13mm,
+    font=\fontsize{10.5}{12.5}\selectfont\bfseries,inner sep=4pt},
+  subfunction/.style={draw=black!60,rounded corners=.8mm,fill=white,
+    align=left,text width=9.75cm,minimum height=6.4mm,inner sep=3pt},
+}
+\begin{document}
+
+% ================= TRANG 1: TỔNG QUAN / CHƯƠNG 2 =================
+\begin{tikzpicture}
+\node[root] (system) at (8.1,2.4)
+  {Hệ thống giám sát bãi đỗ xe thông minh\\
+   \fontsize{10.5}{12.5}\selectfont Phân rã chức năng F01--F10};
+\node[group] (local) at (2.6,0) {F01--F05\\Thu nhận và vận hành\\cục bộ};
+\node[group] (gateway) at (8.1,0) {F06--F08\\Phân tích và quản lý\\trên Gateway};
+\node[group] (cloud) at (13.6,0) {F09--F10\\Giám sát từ xa\\và cảnh báo};
+\draw[branch] (system.south) -- (8.1,1.25);
+\draw[branch] (2.6,1.25) -- (13.6,1.25);
+\draw[branch] (2.6,1.25) -- (local.north);
+\draw[branch] (local.south) -- ++(0,-.25) -| (0.10,-8.60);
+\node[summary] (F01-overview) at (2.75,-1.80) {\textbf{F01.} Thu mẫu, huấn luyện\\và suy luận TinyML};
+\draw[branch] (0.10,-1.80) -- (F01-overview.west);
+\node[summary] (F02-overview) at (2.75,-3.50) {\textbf{F02.} Truyền và quản lý\\trạng thái ô đỗ};
+\draw[branch] (0.10,-3.50) -- (F02-overview.west);
+\node[summary] (F03-overview) at (2.75,-5.20) {\textbf{F03.} Hiển thị trạng thái\\và đề xuất ô đỗ};
+\draw[branch] (0.10,-5.20) -- (F03-overview.west);
+\node[summary] (F04-overview) at (2.75,-6.90) {\textbf{F04.} Điều khiển barrier\\AUTO/MANUAL};
+\draw[branch] (0.10,-6.90) -- (F04-overview.west);
+\node[summary] (F05-overview) at (2.75,-8.60) {\textbf{F05.} Giám sát và điều khiển\\qua Web AP};
+\draw[branch] (0.10,-8.60) -- (F05-overview.west);
+\draw[branch] (8.1,1.25) -- (gateway.north);
+\draw[branch] (gateway.south) -- ++(0,-.25) -| (5.60,-5.20);
+\node[summary] (F06-overview) at (8.25,-1.80) {\textbf{F06.} Nhận diện biển số\\và màu nền};
+\draw[branch] (5.60,-1.80) -- (F06-overview.west);
+\node[summary] (F07-overview) at (8.25,-3.50) {\textbf{F07.} Tổng hợp, đối chiếu\\và lưu dữ liệu};
+\draw[branch] (5.60,-3.50) -- (F07-overview.west);
+\node[summary] (F08-overview) at (8.25,-5.20) {\textbf{F08.} Dashboard giám sát,\\lịch sử và điều khiển};
+\draw[branch] (5.60,-5.20) -- (F08-overview.west);
+\draw[branch] (13.6,1.25) -- (cloud.north);
+\draw[branch] (cloud.south) -- ++(0,-.25) -| (11.10,-3.50);
+\node[summary] (F09-overview) at (13.75,-1.80) {\textbf{F09.} Giám sát và\\điều khiển từ xa};
+\draw[branch] (11.10,-1.80) -- (F09-overview.west);
+\node[summary] (F10-overview) at (13.75,-3.50) {\textbf{F10.} Cảnh báo bãi đầy};
+\draw[branch] (11.10,-3.50) -- (F10-overview.west);
+\end{tikzpicture}
+
+% ================= TRANG 2: F01--F05 / PHỤ LỤC =================
+\begin{tikzpicture}
+\node[root] (groupRoot) at (8.3,0) {F01--F05: Thu nhận và vận hành cục bộ};
+\node[feature] (F01) at (3.1,-3.44) {F01. Thu mẫu, huấn luyện\\và suy luận TinyML};
+\draw[branch] (F01.east) -- (5.95,-3.44);
+\draw[branch] (5.95,-1.80) -- (5.95,-5.08);
+\node[subfunction,anchor=west] (F01-1) at (6.4,-1.80) {\textbf{F01.1} Thu thập, gán nhãn và lưu mẫu};
+\draw[branch] (5.95,-1.80) -- (F01-1.west);
+\node[subfunction,anchor=west] (F01-2) at (6.4,-2.62) {\textbf{F01.2} Tiền xử lý và chuẩn bị tập dữ liệu};
+\draw[branch] (5.95,-2.62) -- (F01-2.west);
+\node[subfunction,anchor=west] (F01-3) at (6.4,-3.44) {\textbf{F01.3} Huấn luyện và đánh giá mô hình};
+\draw[branch] (5.95,-3.44) -- (F01-3.west);
+\node[subfunction,anchor=west] (F01-4) at (6.4,-4.26) {\textbf{F01.4} Lượng tử hóa INT8 và nhúng mô hình};
+\draw[branch] (5.95,-4.26) -- (F01-4.west);
+\node[subfunction,anchor=west] (F01-5) at (6.4,-5.08) {\textbf{F01.5} Chụp định kỳ, phân loại ba ô đỗ};
+\draw[branch] (5.95,-5.08) -- (F01-5.west);
+\node[feature] (F02) at (3.1,-7.63) {F02. Truyền và quản lý\\trạng thái ô đỗ};
+\draw[branch] (F02.east) -- (5.95,-7.63);
+\draw[branch] (5.95,-6.40) -- (5.95,-8.86);
+\node[subfunction,anchor=west] (F02-1) at (6.4,-6.40) {\textbf{F02.1} Truyền trạng thái ô đỗ};
+\draw[branch] (5.95,-6.40) -- (F02-1.west);
+\node[subfunction,anchor=west] (F02-2) at (6.4,-7.22) {\textbf{F02.2} Xác nhận và gửi lại dữ liệu};
+\draw[branch] (5.95,-7.22) -- (F02-2.west);
+\node[subfunction,anchor=west] (F02-3) at (6.4,-8.04) {\textbf{F02.3} Kiểm tra, cập nhật trạng thái mới};
+\draw[branch] (5.95,-8.04) -- (F02-3.west);
+\node[subfunction,anchor=west] (F02-4) at (6.4,-8.86) {\textbf{F02.4} Phát hiện dữ liệu quá hạn};
+\draw[branch] (5.95,-8.86) -- (F02-4.west);
+\node[feature] (F03) at (3.1,-11.00) {F03. Hiển thị trạng thái\\và đề xuất ô đỗ};
+\draw[branch] (F03.east) -- (5.95,-11.00);
+\draw[branch] (5.95,-10.18) -- (5.95,-11.82);
+\node[subfunction,anchor=west] (F03-1) at (6.4,-10.18) {\textbf{F03.1} Thống kê ô trống và chỗ khả dụng};
+\draw[branch] (5.95,-10.18) -- (F03-1.west);
+\node[subfunction,anchor=west] (F03-2) at (6.4,-11.00) {\textbf{F03.2} Đề xuất vị trí đỗ};
+\draw[branch] (5.95,-11.00) -- (F03-2.west);
+\node[subfunction,anchor=west] (F03-3) at (6.4,-11.82) {\textbf{F03.3} Hiển thị trạng thái ô và thông tin cổng};
+\draw[branch] (5.95,-11.82) -- (F03-3.west);
+\node[feature] (F04) at (3.1,-14.78) {F04. Điều khiển barrier\\AUTO/MANUAL};
+\draw[branch] (F04.east) -- (5.95,-14.78);
+\draw[branch] (5.95,-13.14) -- (5.95,-16.42);
+\node[subfunction,anchor=west] (F04-1) at (6.4,-13.14) {\textbf{F04.1} Tiếp nhận tín hiệu xe và yêu cầu điều khiển};
+\draw[branch] (5.95,-13.14) -- (F04-1.west);
+\node[subfunction,anchor=west] (F04-2) at (6.4,-13.96) {\textbf{F04.2} Quản lý chế độ AUTO/MANUAL};
+\draw[branch] (5.95,-13.96) -- (F04-2.west);
+\node[subfunction,anchor=west] (F04-3) at (6.4,-14.78) {\textbf{F04.3} Kiểm tra điều kiện và liên động cổng};
+\draw[branch] (5.95,-14.78) -- (F04-3.west);
+\node[subfunction,anchor=west] (F04-4) at (6.4,-15.60) {\textbf{F04.4} Điều khiển barrier, quản lý lượt xe ra/vào};
+\draw[branch] (5.95,-15.60) -- (F04-4.west);
+\node[subfunction,anchor=west] (F04-5) at (6.4,-16.42) {\textbf{F04.5} Xử lý mở khẩn cấp và phản hồi lệnh};
+\draw[branch] (5.95,-16.42) -- (F04-5.west);
+\node[feature] (F05) at (3.1,-18.56) {F05. Giám sát và điều khiển\\qua Web AP};
+\draw[branch] (F05.east) -- (5.95,-18.56);
+\draw[branch] (5.95,-17.74) -- (5.95,-19.38);
+\node[subfunction,anchor=west] (F05-1) at (6.4,-17.74) {\textbf{F05.1} Cung cấp truy cập Web cục bộ};
+\draw[branch] (5.95,-17.74) -- (F05-1.west);
+\node[subfunction,anchor=west] (F05-2) at (6.4,-18.56) {\textbf{F05.2} Hiển thị bãi đỗ, biển số và kết nối};
+\draw[branch] (5.95,-18.56) -- (F05-2.west);
+\node[subfunction,anchor=west] (F05-3) at (6.4,-19.38) {\textbf{F05.3} Tiếp nhận lệnh và hiển thị phản hồi};
+\draw[branch] (5.95,-19.38) -- (F05-3.west);
+\draw[branch] (groupRoot.south) -- (8.3,-1.0) -- (.25,-1.0) -- (.25,-18.56);
+\draw[branch] (.25,-3.44) -- (F01.west);
+\draw[branch] (.25,-7.63) -- (F02.west);
+\draw[branch] (.25,-11.00) -- (F03.west);
+\draw[branch] (.25,-14.78) -- (F04.west);
+\draw[branch] (.25,-18.56) -- (F05.west);
+\end{tikzpicture}
+
+% ================= TRANG 3: F06--F08 / PHỤ LỤC =================
+\begin{tikzpicture}
+\node[root] (groupRoot) at (8.3,0) {F06--F08: Phân tích và quản lý trên Gateway};
+\node[feature] (F06) at (3.1,-3.03) {F06. Nhận diện biển số\\và màu nền};
+\draw[branch] (F06.east) -- (5.95,-3.03);
+\draw[branch] (5.95,-1.80) -- (5.95,-4.26);
+\node[subfunction,anchor=west] (F06-1) at (6.4,-1.80) {\textbf{F06.1} Phát hiện và đọc biển số};
+\draw[branch] (5.95,-1.80) -- (F06-1.west);
+\node[subfunction,anchor=west] (F06-2) at (6.4,-2.62) {\textbf{F06.2} Phân loại màu nền biển số};
+\draw[branch] (5.95,-2.62) -- (F06-2.west);
+\node[subfunction,anchor=west] (F06-3) at (6.4,-3.44) {\textbf{F06.3} Liên kết kết quả với ô đỗ};
+\draw[branch] (5.95,-3.44) -- (F06-3.west);
+\node[subfunction,anchor=west] (F06-4) at (6.4,-4.26) {\textbf{F06.4} Cung cấp kết quả biển số cho YoloUNO};
+\draw[branch] (5.95,-4.26) -- (F06-4.west);
+\node[feature] (F07) at (3.1,-6.81) {F07. Tổng hợp, đối chiếu\\và lưu dữ liệu};
+\draw[branch] (F07.east) -- (5.95,-6.81);
+\draw[branch] (5.95,-5.58) -- (5.95,-8.04);
+\node[subfunction,anchor=west] (F07-1) at (6.4,-5.58) {\textbf{F07.1} Tiếp nhận, kiểm tra ảnh và trạng thái ô đỗ};
+\draw[branch] (5.95,-5.58) -- (F07-1.west);
+\node[subfunction,anchor=west] (F07-2) at (6.4,-6.40) {\textbf{F07.2} Đối chiếu, đồng bộ dữ liệu cùng quan sát};
+\draw[branch] (5.95,-6.40) -- (F07-2.west);
+\node[subfunction,anchor=west] (F07-3) at (6.4,-7.22) {\textbf{F07.3} Xử lý dữ liệu thiếu, cũ hoặc quá hạn};
+\draw[branch] (5.95,-7.22) -- (F07-3.west);
+\node[subfunction,anchor=west] (F07-4) at (6.4,-8.04) {\textbf{F07.4} Lưu ảnh, kết quả nhận diện và sự kiện};
+\draw[branch] (5.95,-8.04) -- (F07-4.west);
+\node[feature] (F08) at (3.1,-11.00) {F08. Dashboard giám sát,\\lịch sử và điều khiển};
+\draw[branch] (F08.east) -- (5.95,-11.00);
+\draw[branch] (5.95,-9.36) -- (5.95,-12.64);
+\node[subfunction,anchor=west] (F08-1) at (6.4,-9.36) {\textbf{F08.1} Giám sát ảnh, ROI và trạng thái ô};
+\draw[branch] (5.95,-9.36) -- (F08-1.west);
+\node[subfunction,anchor=west] (F08-2) at (6.4,-10.18) {\textbf{F08.2} Hiển thị biển số, màu nền và kết nối};
+\draw[branch] (5.95,-10.18) -- (F08-2.west);
+\node[subfunction,anchor=west] (F08-3) at (6.4,-11.00) {\textbf{F08.3} Tra cứu lịch sử sự kiện};
+\draw[branch] (5.95,-11.00) -- (F08-3.west);
+\node[subfunction,anchor=west] (F08-4) at (6.4,-11.82) {\textbf{F08.4} Yêu cầu chụp ảnh và đặt lại số khung};
+\draw[branch] (5.95,-11.82) -- (F08-4.west);
+\node[subfunction,anchor=west] (F08-5) at (6.4,-12.64) {\textbf{F08.5} Điều khiển cổng và theo dõi phản hồi};
+\draw[branch] (5.95,-12.64) -- (F08-5.west);
+\draw[branch] (groupRoot.south) -- (8.3,-1.0) -- (.25,-1.0) -- (.25,-11.00);
+\draw[branch] (.25,-3.03) -- (F06.west);
+\draw[branch] (.25,-6.81) -- (F07.west);
+\draw[branch] (.25,-11.00) -- (F08.west);
+\end{tikzpicture}
+
+% ================= TRANG 4: F09--F10 / PHỤ LỤC =================
+\begin{tikzpicture}
+\node[root] (groupRoot) at (8.3,0) {F09--F10: Giám sát từ xa và cảnh báo};
+\node[feature] (F09) at (3.1,-3.03) {F09. Giám sát và\\điều khiển từ xa};
+\draw[branch] (F09.east) -- (5.95,-3.03);
+\draw[branch] (5.95,-1.80) -- (5.95,-4.26);
+\node[subfunction,anchor=west] (F09-1) at (6.4,-1.80) {\textbf{F09.1} Đồng bộ telemetry với CoreIOT};
+\draw[branch] (5.95,-1.80) -- (F09-1.west);
+\node[subfunction,anchor=west] (F09-2) at (6.4,-2.62) {\textbf{F09.2} Giám sát trên Dashboard từ xa};
+\draw[branch] (5.95,-2.62) -- (F09-2.west);
+\node[subfunction,anchor=west] (F09-3) at (6.4,-3.44) {\textbf{F09.3} Tiếp nhận và phân phối RPC};
+\draw[branch] (5.95,-3.44) -- (F09-3.west);
+\node[subfunction,anchor=west] (F09-4) at (6.4,-4.26) {\textbf{F09.4} Trả kết quả xử lý lệnh};
+\draw[branch] (5.95,-4.26) -- (F09-4.west);
+\node[feature] (F10) at (3.1,-6.81) {F10. Cảnh báo bãi đầy};
+\draw[branch] (F10.east) -- (5.95,-6.81);
+\draw[branch] (5.95,-5.58) -- (5.95,-8.04);
+\node[subfunction,anchor=west] (F10-1) at (6.4,-5.58) {\textbf{F10.1} Xác nhận 3 ô có xe qua 2 khung hợp lệ liên tiếp};
+\draw[branch] (5.95,-5.58) -- (F10-1.west);
+\node[subfunction,anchor=west] (F10-2) at (6.4,-6.40) {\textbf{F10.2} Cập nhật, duy trì và xóa cảnh báo};
+\draw[branch] (5.95,-6.40) -- (F10-2.west);
+\node[subfunction,anchor=west] (F10-3) at (6.4,-7.22) {\textbf{F10.3} Đồng bộ telemetry cảnh báo lên CoreIOT};
+\draw[branch] (5.95,-7.22) -- (F10-3.west);
+\node[subfunction,anchor=west] (F10-4) at (6.4,-8.04) {\textbf{F10.4} Gửi notification đến người vận hành};
+\draw[branch] (5.95,-8.04) -- (F10-4.west);
+\draw[branch] (groupRoot.south) -- (8.3,-1.0) -- (.25,-1.0) -- (.25,-6.81);
+\draw[branch] (.25,-3.03) -- (F09.west);
+\draw[branch] (.25,-6.81) -- (F10.west);
+\end{tikzpicture}
+\end{document}

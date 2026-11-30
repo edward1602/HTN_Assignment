@@ -1,0 +1,44 @@
+[
+  {
+    "command_id": "49c1698f93ac",
+    "action": "CLOSE",
+    "source": "web",
+    "ttl_ms": 3000,
+    "status": "APPLIED",
+    "gate": "CLOSED",
+    "created_at": 1796053184.4854803,
+    "finished_at": 1796053185.092087,
+    "code": "ALREADY",
+    "client_observation_ms": 611.1310999986017,
+    "gateway_result_ms": 606.6067218780518,
+    "pass": true
+  },
+  {
+    "command_id": "c248811d359e",
+    "action": "CLOSE",
+    "source": "web",
+    "ttl_ms": 3000,
+    "status": "APPLIED",
+    "gate": "CLOSED",
+    "created_at": 1796053185.400498,
+    "finished_at": 1796053185.4126208,
+    "code": "ALREADY",
+    "client_observation_ms": 29.429400005028583,
+    "gateway_result_ms": 12.122869491577148,
+    "pass": true
+  },
+  {
+    "command_id": "14f23171bd6a",
+    "action": "CLOSE",
+    "source": "web",
+    "ttl_ms": 3000,
+    "status": "APPLIED",
+    "gate": "CLOSED",
+    "created_at": 1796053185.7330122,
+    "finished_at": 1796053185.761312,
+    "code": "ALREADY",
+    "client_observation_ms": 49.884199994266964,
+    "gateway_result_ms": 28.299808502197266,
+    "pass": true
+  }
+]
