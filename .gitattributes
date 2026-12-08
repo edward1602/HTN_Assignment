@@ -1,0 +1,7 @@
+# Preserve document and image bytes when checking out on Windows.
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.jpeg binary

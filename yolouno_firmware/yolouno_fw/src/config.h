@@ -62,7 +62,7 @@
 #define OTA_HOSTNAME     "yolouno-parking"
 #define YOLO_AP_SSID       "YoloUNO-Parking"
 #define YOLO_AP_PASS       "12345678"
-#define YOLO_AP_CHANNEL     10       // phai trung kenh AP ma Sensor Camera dang ket noi
+#define YOLO_AP_CHANNEL     6        // phai trung kenh AP ma Sensor Camera dang ket noi
 
 // ---- ESP-NOW ----
 #define SENSOR_NODE_ID   1
