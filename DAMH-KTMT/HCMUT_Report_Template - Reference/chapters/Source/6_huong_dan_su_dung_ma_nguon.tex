@@ -1,0 +1,183 @@
+\section{Hướng dẫn sử dụng mã nguồn}
+
+\FloatBarrier
+
+\subsection{Đường dẫn và cấu trúc thư mục}
+
+Kho mã nguồn: \url{https://github.com/edward1602/HTN_Assignment}. Các lệnh dưới đây dùng PowerShell trên Windows, bắt đầu tại thư mục gốc HTN\_\allowbreak{}Assignment nếu không ghi khác. COM9 là Sensor Camera và COM5 là YoloUNO trong cấu hình thử nghiệm; thay bằng cổng thực tế trên máy khác.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+sensor_camera_firmware/            Sensor Camera (ESP-IDF)
+yolouno_firmware/yolouno_fw/         YoloUNO (PlatformIO)
+pc_iot_gateway/gateway/             Gateway, Dashboard, SQLite, MQTT
+pc_iot_gateway/ai_service/          YOLOv8n và PaddleOCR
+pc_sample_collector/               Công cụ thu mẫu
+parking_dataset/data/samples/      Ảnh và labels.jsonl
+tinyml_training/parking_occupancy/  Train, đánh giá, xuất model
+tools/                            Công cụ kiểm tra
+docs/                             Báo cáo, sơ đồ, minh chứng
+coreiot/                          Chưa có file export
+\end{Verbatim}
+
+\FloatBarrier
+
+\subsection{Yêu cầu môi trường}
+
+Phần cứng gồm ESP32-S3 có PSRAM/\allowbreak{}flash 16 MiB, OV2640; YoloUNO, hai cảm biến Flying Fish, ba LED, OLED I2C và servo; PC và cáp USB. Đấu dây theo mục 3.1, cấp nguồn ổn định và nối GND chung. Sensor và PC cần mạng LAN cho phép trao đổi trực tiếp; Sensor dùng Wi-Fi 2,4 GHz. CoreIOT và lần tải model AI đầu tiên cần Internet.
+
+
+Môi trường đã sử dụng: ESP-IDF 6.0.2 cho Sensor; PlatformIO với framework Arduino cho YoloUNO; Python 3.13 cho Gateway, Python 3.12 cho dịch vụ AI và môi trường riêng cho TinyML (TensorFlow 2.20.0). Cần Git, OpenSSL và các gói trong requirements.txt của từng module. PlatformIO/\allowbreak{}ESP-IDF tự tải các thư viện được khai báo. Không dùng chung môi trường Gateway và AI; file requirements AI là bản freeze của môi trường đã chạy, chưa được kiểm chứng cài sạch trên mọi máy.
+
+
+\FloatBarrier
+
+\subsection{Cài đặt và cấu hình}
+
+\textbf{Cài đặt mã nguồn và Gateway.}
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+git clone https://github.com/edward1602/HTN_Assignment.git
+cd HTN_Assignment
+cd pc_iot_gateway/gateway
+py -3.13 -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+cd ../..
+\end{Verbatim}
+
+Chỉ sao chép file mẫu nếu chưa có cấu hình local. Sửa pc\_\allowbreak{}iot\_\allowbreak{}gateway/\allowbreak{}gateway/\allowbreak{}.env theo các giá trị dưới đây; đường dẫn chứng chỉ được tính từ thư mục gateway. DEVICE\_\allowbreak{}TOKEN phải trùng GATEWAY\_\allowbreak{}DEVICE\_\allowbreak{}TOKEN trên Sensor. COREIOT\_\allowbreak{}TOKEN là access token thiết bị của người triển khai, không phải giá trị mẫu dùng chung.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+GATEWAY_HOST=0.0.0.0
+GATEWAY_PORT=8443
+UART_PORT=COM5
+UART_BAUD=115200
+PLATE_SERVICE_URL=http://127.0.0.1:8080
+ROI_CONFIG=rois.example.json
+ROI_SCALE=1
+TLS_CERT=../../pc_sample_collector/certs/gateway.crt
+TLS_KEY=../../pc_sample_collector/certs/gateway.key
+DEVICE_TOKEN=<token-thiet-bi>
+COREIOT_HOST=app.coreiot.io
+COREIOT_PORT=1883
+COREIOT_TOKEN=<access-token-CoreIOT>
+\end{Verbatim}
+
+\textbf{Cài dịch vụ AI.}
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+cd pc_iot_gateway/ai_service
+git clone https://github.com/tungedng2710/AI-Traffic-Analysis
+git -C AI-Traffic-Analysis checkout e4dd4bea4ced4c0f745803f0e0c82608c3efbe37
+py -3.12 -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+cd ../..
+\end{Verbatim}
+
+Nếu repo AI và môi trường đã có thì bỏ qua bước tạo lại. Weights phát hiện biển nằm trong repo AI; script chạy chọn PP-OCRv6\_\allowbreak{}small\_\allowbreak{}det/\allowbreak{}rec và tắt oneDNN. Model OCR được tải về bộ nhớ đệm ở lần chạy đầu. Không chạy trực tiếp parking\_\allowbreak{}services.py; dùng run\_\allowbreak{}plate\_\allowbreak{}service.ps1 để giữ đúng cấu hình và địa chỉ lắng nghe.
+
+
+\textbf{Cấu hình HTTPS và hai bo.}
+
+
+Dùng ipconfig xác định IPv4 Wi-Fi của PC. Nếu chưa có, sao chép pc\_\allowbreak{}sample\_\allowbreak{}collector/\allowbreak{}settings.example.py thành settings.py, điền PC\_\allowbreak{}LAN\_\allowbreak{}IP và DEVICE\_\allowbreak{}TOKEN; cài requirements của collector. Từ gốc dự án, tạo chứng chỉ bằng lệnh sau, thay <IPv4\_\allowbreak{}PC> bằng địa chỉ thật:
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+python -m pip install -r pc_sample_collector/requirements.txt
+python pc_sample_collector/generate_cert.py --ip <IPv4_PC>
+\end{Verbatim}
+
+Lệnh tạo pc\_\allowbreak{}sample\_\allowbreak{}collector/\allowbreak{}certs/\allowbreak{}gateway.crt, gateway.key và chép chứng chỉ public sang sensor\_\allowbreak{}camera\_\allowbreak{}firmware/\allowbreak{}main/\allowbreak{}gateway\_\allowbreak{}cert.pem. Giữ private key ở PC. Trong main/\allowbreak{}app\_\allowbreak{}config.h (tạo từ app\_\allowbreak{}config.example.h nếu chưa có), điền CAMERA\_\allowbreak{}WIFI\_\allowbreak{}SSID, CAMERA\_\allowbreak{}WIFI\_\allowbreak{}PASSWORD, GATEWAY\_\allowbreak{}BASE\_\allowbreak{}URL bằng chuỗi "https:/\allowbreak{}/\allowbreak{}<IPv4\_\allowbreak{}PC>:8443" và token khớp Gateway. Đổi IP/\allowbreak{}chứng chỉ thì cập nhật URL, tạo lại cert và build/\allowbreak{}flash Sensor. Cho phép kết nối đến cổng 8443 trong Windows Firewall.
+
+
+YoloUNO hiện chạy AP-only: cấu hình YOLO\_\allowbreak{}AP\_\allowbreak{}SSID, YOLO\_\allowbreak{}AP\_\allowbreak{}PASS, YOLO\_\allowbreak{}AP\_\allowbreak{}CHANNEL và SENSOR\_\allowbreak{}MAC trong src/\allowbreak{}config.h; kênh AP phải trùng kênh Wi-Fi mà Sensor đang kết nối. SENSOR\_\allowbreak{}MAC là MAC STA của Sensor; YOLO\_\allowbreak{}UNO\_\allowbreak{}MAC trong cấu hình Sensor là MAC AP của YoloUNO. PC\_\allowbreak{}LINK\_\allowbreak{}USB=1 dùng cáp USB CDC mặc định; PC\_\allowbreak{}LINK\_\allowbreak{}USB=0 mới dùng UART1 GPIO17/\allowbreak{}18 với bộ chuyển USB–UART. Không yêu cầu YoloUNO kết nối STA để chạy Web AP.
+
+
+Trên CoreIOT, tạo thiết bị, lấy access token đưa vào .env, cấu hình Dashboard và RPC theo mục 3.6.1; thiết lập alarm/\allowbreak{}notification theo parking\_\allowbreak{}full ở mục 3.6.2. Thư mục coreiot hiện chưa có file export để import. Không đưa mật khẩu, token hoặc private key vào Git.
+
+
+\textbf{Thu mẫu và huấn luyện lại khi cần.}
+
+
+Collector dùng cùng cổng 8443 với Gateway nên chỉ chạy một trong hai. Hai nhóm lệnh dưới đây phục vụ hai giai đoạn riêng: thu mẫu và huấn luyện. Mỗi nhóm bắt đầu từ thư mục gốc dự án. Collector lưu mẫu đã được người dùng xác nhận vào parking\_\allowbreak{}dataset/\allowbreak{}data/\allowbreak{}samples; không dùng kết quả dự đoán làm nhãn thật.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+# Thu mẫu: chạy khi Gateway đã dừng
+python pc_sample_collector/server.py
+\end{Verbatim}
+
+Huấn luyện (bắt đầu từ thư mục gốc dự án):
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+# Huấn luyện: chạy từ gốc dự án
+python -m venv .venv-tinyml
+cd tinyml_training/parking_occupancy
+../../.venv-tinyml/Scripts/python.exe -m pip install -r requirements.txt
+../../.venv-tinyml/Scripts/python.exe train.py
+cd ../..
+\end{Verbatim}
+
+Đọc evaluation.json và kiểm tra model INT8 trước khi dùng. Script xuất model\_\allowbreak{}data.h vào component parking\_\allowbreak{}inference; cần build/\allowbreak{}flash lại Sensor để áp dụng. Thay vị trí camera hoặc ROI phải đồng bộ collector, train.py và edge\_\allowbreak{}features.c, rồi đánh giá/\allowbreak{}huấn luyện lại. Quy trình chi tiết xem mục 3.5 và README của từng module.
+
+
+\FloatBarrier
+
+\subsection{Biên dịch, nạp và vận hành}
+
+\textbf{Biên dịch và nạp khi cài lần đầu hoặc thay firmware.}
+
+
+Đóng Serial Monitor và dừng Gateway trước khi nạp YoloUNO để giải phóng COM5. Trong terminal ESP-IDF đã kích hoạt môi trường, chạy từ gốc dự án:
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+cd sensor_camera_firmware
+idf.py set-target esp32s3
+idf.py build
+idf.py -p COM9 flash monitor
+\end{Verbatim}
+
+Chỉ cần set-target lần đầu hoặc khi đổi chip; thoát monitor bằng Ctrl+]. Với YoloUNO, mở terminal PlatformIO tại gốc dự án và dùng môi trường chính thức:
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+cd yolouno_firmware/yolouno_fw
+pio run -e yolouno
+pio run -e yolouno -t upload --upload-port COM5
+\end{Verbatim}
+
+Không dùng yolouno\_\allowbreak{}mock cho hệ thống thật. Đóng monitor COM5 trước khi chạy Gateway; ở chế độ USB CDC mặc định, cổng này mang JSON giao thức và log chẩn đoán bị tắt.
+
+
+\textbf{Chạy hệ thống với firmware đã nạp.}
+
+
+Cấp nguồn hai bo và giữ PC trên mạng đã cấu hình. Không cần nạp lại nếu firmware, IP, chứng chỉ và kênh radio không đổi. Mở hai terminal PowerShell riêng, mỗi terminal bắt đầu từ thư mục gốc dự án.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+# Terminal 1: dịch vụ AI
+cd pc_iot_gateway/ai_service
+powershell -ExecutionPolicy Bypass -File ./run_plate_service.ps1
+\end{Verbatim}
+
+Đợi \url{http://127.0.0.1:8080/health} trả status=ok, sau đó chạy Gateway ở terminal thứ hai:
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+# Terminal 2: Gateway
+cd pc_iot_gateway/gateway
+./.venv/Scripts/python.exe -m parking_gateway
+\end{Verbatim}
+
+Trên chính PC, mở \url{https://localhost:8443/;} trình duyệt có thể cảnh báo chứng chỉ tự ký. Dùng thiết bị khác kết nối AP YoloUNO theo thông tin đã cấu hình, mở \url{http://192.168.4.1/} để giám sát cục bộ. Kiểm tra ảnh mới khoảng 5 giây/\allowbreak{}lần, trạng thái P1–P3, kết quả OCR, liên kết YoloUNO và MQTT; đối chiếu với Dashboard CoreIOT. Log COM9 có kết quả suy luận và APP\_\allowbreak{}ACK khớp khung. Không mở monitor COM5 đồng thời với Gateway.
+
+
+Nếu không có ảnh, kiểm tra IP/\allowbreak{}URL, token, chứng chỉ, firewall và xung đột cổng 8443. Nếu thiếu ACK, kiểm tra đúng MAC AP/\allowbreak{}STA và cùng kênh ESP-NOW. Nếu OCR lỗi, kiểm tra /\allowbreak{}health và model AI; nếu không có telemetry, kiểm tra Internet và token CoreIOT. Dừng Gateway và AI bằng Ctrl+C ở hai terminal để giải phóng COM5, 8443 và 8080; các bo tiếp tục chạy khi còn nguồn.

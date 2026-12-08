@@ -1,0 +1,1001 @@
+\section{Hiện thực hệ thống}
+
+\FloatBarrier
+
+\subsection{Phần cứng và sơ đồ kết nối}
+
+Phần cứng của mô hình được tổ chức thành hai node nhúng và một PC Gateway. Sensor Camera quan sát đồng thời ba ô P1–P3; YoloUNO đặt gần cụm cổng để kết nối LED, OLED, hai cảm biến hồng ngoại và servo; PC kết nối mạng để nhận ảnh và kết nối nối tiếp với YoloUNO. Hình~\ref{fig:3-1} trình bày mặt bằng mô hình thực tế. Các kết nối chân, nguồn và GND được tổng hợp tại Bảng~\ref{tab:3-1}.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-1.jpg}
+\caption{Mặt bằng mô hình bãi đỗ xe thực tế với ba ô P1–P3 và cụm barrier.}
+\label{fig:3-1}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Node Sensor Camera}
+
+Node Sensor Camera gồm bo ESP32-S3 N16R8 và module OV2640 breakout 18 chân. Camera được cố định để ba ô đỗ nằm trong cùng vùng quan sát; mỗi ô tương ứng một ROI trong quá trình xử lý. ESP32-S3 sử dụng PSRAM để lưu bộ đệm ảnh và thực hiện suy luận trạng thái ô đỗ. Ảnh JPEG được gửi tới PC bằng Wi-Fi/\allowbreak{}HTTPS; trạng thái ba ô được gửi trực tiếp tới YoloUNO bằng ESP-NOW.
+
+
+OV2640 truyền dữ liệu qua bus ảnh song song DVP 8 bit D0–D7, kèm DCLK/\allowbreak{}PCLK, VSYNC và HREF; bus SCCB gồm SDA/\allowbreak{}SIO và SCL dùng để cấu hình cảm biến ảnh. RESET nối GPIO12, PWDN nối GPIO18. Module đang dùng không đưa XCLK ra header; firmware đặt pin\_\allowbreak{}xclk = -1, do đó sơ đồ không bổ sung dây XCLK. Chân NC số 18 được để hở. Khi lắp dây phải theo tên tín hiệu, vì thứ tự D0–D7 trên header không liên tiếp.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-2.jpg}
+\caption{Bo ESP32-S3 và module OV2640 được đấu nối trên mô hình thực tế.}
+\label{fig:3-2}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Node điều khiển YoloUNO và các ngoại vi}
+
+YoloUNO đảm nhiệm tiếp nhận trạng thái từ Sensor Camera và điều khiển các phần tử tại mô hình. Ba LED tương ứng P1–P3 được điều khiển riêng qua GPIO6, GPIO7 và GPIO8; mỗi LED mắc nối tiếp điện trở hạn dòng 220–330 \ensuremath{\Omega}. Màn hình OLED SSD1306 128\ensuremath{\times}64 dùng I2C, SDA tại GPIO11, SCL tại GPIO12 và địa chỉ 0x3C. LED và OLED cung cấp thông tin trạng thái tại chỗ, đồng thời giao diện Web cục bộ hiển thị dữ liệu và các thao tác điều khiển.
+
+
+Hai module hồng ngoại Flying Fish được đặt ở hai phía cổng: F\_\allowbreak{}IN ở phía ngoài và F\_\allowbreak{}OUT ở phía trong. Tín hiệu OUT nối lần lượt GPIO9 và GPIO10, kích hoạt mức thấp khi phát hiện vật cản. Servo điều khiển thanh barrier nhận tín hiệu PWM tại GPIO5, tần số 50 Hz; ba dây servo gồm tín hiệu, nguồn 5 V và GND. Các góc đóng/\allowbreak{}mở được cấu hình theo cơ cấu đã lắp, tránh dùng góc danh định của servo để thay thế hiệu chuẩn cơ khí.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=-270,width=\linewidth,totalheight=0.76\textheight,keepaspectratio]{graphics/report/fig_3-3.jpg}
+\caption{Bo YoloUNO và dây ngoại vi trong khoang điều khiển của mô hình.}
+\label{fig:3-3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-4.jpg}
+\caption{Ngoại vi thực tế: (a) ba LED tại P1–P3; (b) OLED, hai cảm biến Flying Fish và servo barrier.}
+\label{fig:3-4}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Kết nối PC Gateway và tổ chức nguồn cấp}
+
+PC Gateway nối với YoloUNO bằng cáp USB có đường dữ liệu. Cấu hình mặc định PC\_\allowbreak{}LINK\_\allowbreak{}USB = 1 sử dụng USB CDC trên bo; PC nhận thiết bị dưới dạng cổng COM, hiện được cấu hình là COM5. Kết nối mặc định không cần bộ chuyển USB–UART hay dây TX/\allowbreak{}RX ngoài. Cáp USB của Sensor Camera phục vụ cấp nguồn, nạp và theo dõi firmware qua COM9; ảnh vận hành vẫn được truyền qua Wi-Fi/\allowbreak{}HTTPS.
+
+
+Khi chọn phương án thay thế PC\_\allowbreak{}LINK\_\allowbreak{}USB = 0, UART1 của YoloUNO nối tới bộ chuyển USB–UART mức logic 3,3 V: GPIO17/\allowbreak{}TX nối RXD, GPIO18/\allowbreak{}RX nối TXD và GND nối chung. Bộ chuyển nối với PC bằng USB; UART1 dùng 115200 baud, 8 bit dữ liệu, không parity và 1 bit stop. Đây là hai phương án kết nối nối tiếp khác nhau; không nối dây UART1 theo sơ đồ thay thế khi đang dùng cấu hình USB CDC mặc định.
+
+
+Nguồn USB 5 V cấp cho các bo; OV2640, OLED và hai cảm biến dùng nguồn 3V3. Servo nhận 5 V từ đường nguồn đủ khả năng cấp tải, có GND chung với YoloUNO; GPIO5 chỉ cung cấp xung điều khiển. Camera và YoloUNO trao đổi ESP-NOW, không có dây tín hiệu nối trực tiếp giữa hai node.
+
+
+\FloatBarrier
+
+\subsubsection{Sơ đồ đấu nối và bảng đi dây tổng hợp}
+
+Hình~\ref{fig:3-5} trình bày các tín hiệu giữa OV2640 và ESP32-S3 của node Sensor Camera. Hình~\ref{fig:3-6} trình bày kết nối YoloUNO với các ngoại vi và PC; đường UART1 nét đứt là phương án thay thế, cáp USB CDC là kết nối mặc định. Bảng~\ref{tab:3-1} liệt kê từng chân vật lý của module camera và các dây tín hiệu, nguồn, GND cần nối. Phân bổ GPIO được đối chiếu trực tiếp với cấu hình firmware hiện tại.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-5.png}
+\caption{Sơ đồ đấu nối ESP32-S3 với module OV2640 của node Sensor Camera.}
+\label{fig:3-5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-6.png}
+\caption{Sơ đồ đấu nối YoloUNO với ngoại vi và PC; UART1 nét đứt là phương án thay thế USB CDC.}
+\label{fig:3-6}
+\end{figure}
+
+Số GPIO khác với nhãn D trên bo YoloUNO; các số 1–18 là vị trí chân của module OV2640. Cổng COM phụ thuộc máy và cổng USB; khi đổi USB CDC/\allowbreak{}UART1 cần chọn lại cổng tương ứng trên PC Gateway.
+
+
+\FloatBarrier
+\begingroup
+\setstretch{1.05}
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.15000\linewidth-4.800pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18000\linewidth-5.760pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.21000\linewidth-6.720pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15000\linewidth-4.800pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.31000\linewidth-9.920pt\relax}@{}}
+\caption{Bảng đi dây tổng hợp của Sensor Camera, YoloUNO và kết nối PC.}\label{tab:3-1}\\
+\toprule
+\textbf{\textbf{Khối /\allowbreak{} chế độ}} & \textbf{\textbf{Chân phía thiết bị}} & \textbf{\textbf{Nối đến bo /\allowbreak{} PC}} & \textbf{\textbf{Nguồn /\allowbreak{} logic}} & \textbf{\textbf{Chức năng /\allowbreak{} ghi chú}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\textbf{Khối /\allowbreak{} chế độ}} & \textbf{\textbf{Chân phía thiết bị}} & \textbf{\textbf{Nối đến bo /\allowbreak{} PC}} & \textbf{\textbf{Nguồn /\allowbreak{} logic}} & \textbf{\textbf{Chức năng /\allowbreak{} ghi chú}} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Nguồn Sensor & USB của ESP32-S3 & Cáp USB tới PC /\allowbreak{} nguồn USB & 5 V qua USB & Cấp nguồn bo; nạp và monitor qua cổng COM9 hiện tại. \\ \addlinespace[2pt]
+OV2640 & 1 – GND & GND ESP32-S3 & GND & Chung mass với node Sensor. \\ \addlinespace[2pt]
+OV2640 & 2 – VCC & 3V3 ESP32-S3 & 3,3 V & Nguồn camera; không cấp 5 V vào VCC này. \\ \addlinespace[2pt]
+OV2640 & 3 – SCL & GPIO17 & 3,3 V & Xung cấu hình SCCB (SIOC). \\ \addlinespace[2pt]
+OV2640 & 4 – VSYNC & GPIO14 & 3,3 V & Đồng bộ khung hình, camera \ensuremath{\rightarrow} ESP32-S3. \\ \addlinespace[2pt]
+OV2640 & 5 – SDA /\allowbreak{} SIO & GPIO16 & 3,3 V & Dữ liệu cấu hình SCCB (SIOD). \\ \addlinespace[2pt]
+OV2640 & 6 – HREF & GPIO15 & 3,3 V & Tín hiệu hợp lệ dòng ảnh. \\ \addlinespace[2pt]
+OV2640 & 7 – D0 & GPIO4 & 3,3 V & Dữ liệu ảnh bit 0. \\ \addlinespace[2pt]
+OV2640 & 8 – RESET & GPIO12 & 3,3 V & Reset camera do ESP32-S3 điều khiển. \\ \addlinespace[2pt]
+OV2640 & 9 – D2 & GPIO6 & 3,3 V & Dữ liệu ảnh bit 2; chú ý vị trí xen kẽ D1/\allowbreak{}D2. \\ \addlinespace[2pt]
+OV2640 & 10 – D1 & GPIO5 & 3,3 V & Dữ liệu ảnh bit 1. \\ \addlinespace[2pt]
+OV2640 & 11 – D4 & GPIO8 & 3,3 V & Dữ liệu ảnh bit 4. \\ \addlinespace[2pt]
+OV2640 & 12 – D3 & GPIO7 & 3,3 V & Dữ liệu ảnh bit 3. \\ \addlinespace[2pt]
+OV2640 & 13 – D6 & GPIO10 & 3,3 V & Dữ liệu ảnh bit 6. \\ \addlinespace[2pt]
+OV2640 & 14 – D5 & GPIO9 & 3,3 V & Dữ liệu ảnh bit 5. \\ \addlinespace[2pt]
+OV2640 & 15 – DCLK & GPIO13 & 3,3 V & PCLK do camera xuất, ESP32-S3 nhận. \\ \addlinespace[2pt]
+OV2640 & 16 – D7 & GPIO11 & 3,3 V & Dữ liệu ảnh bit 7. \\ \addlinespace[2pt]
+OV2640 & 17 – PWDN & GPIO18 & 3,3 V & Điều khiển Power Down. \\ \addlinespace[2pt]
+OV2640 & 18 – NC & Không nối & — & Để hở; không dùng làm XCLK. \\ \addlinespace[2pt]
+USB CDC mặc định & Cổng USB YoloUNO & Cáp USB dữ liệu tới PC & 5 V /\allowbreak{} USB & COM5 hiện tại; cáp mang nguồn, GND và dữ liệu, không cần TX/\allowbreak{}RX ngoài. \\ \addlinespace[2pt]
+OLED & VCC & 3V3 YoloUNO & 3,3 V & Cấp nguồn OLED dùng I2C. \\ \addlinespace[2pt]
+OLED & GND & GND YoloUNO & GND & Chung mass với node điều khiển. \\ \addlinespace[2pt]
+OLED & SDA & GPIO11 /\allowbreak{} SDA & 3,3 V & Bus I2C, địa chỉ thiết bị 0x3C. \\ \addlinespace[2pt]
+OLED & SCL & GPIO12 /\allowbreak{} SCL & 3,3 V & Xung clock I2C. \\ \addlinespace[2pt]
+LED P1 & Anode /\allowbreak{} cathode & D3 – GPIO6 /\allowbreak{} GND & GPIO 3,3 V & GPIO6 \ensuremath{\rightarrow} điện trở 220–330 \ensuremath{\Omega} \ensuremath{\rightarrow} anode; cathode \ensuremath{\rightarrow} GND. \\ \addlinespace[2pt]
+LED P2 & Anode /\allowbreak{} cathode & D4 – GPIO7 /\allowbreak{} GND & GPIO 3,3 V & GPIO7 \ensuremath{\rightarrow} điện trở 220–330 \ensuremath{\Omega} \ensuremath{\rightarrow} anode; cathode \ensuremath{\rightarrow} GND. \\ \addlinespace[2pt]
+LED P3 & Anode /\allowbreak{} cathode & D5 – GPIO8 /\allowbreak{} GND & GPIO 3,3 V & GPIO8 \ensuremath{\rightarrow} điện trở 220–330 \ensuremath{\Omega} \ensuremath{\rightarrow} anode; cathode \ensuremath{\rightarrow} GND. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}IN & VCC & 3V3 YoloUNO & 3,3 V & Cảm biến phía ngoài barrier. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}IN & GND & GND YoloUNO & GND & Chung mass với YoloUNO. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}IN & OUT & D6 – GPIO9 & 3,3 V & Ngõ vào số, phát hiện vật cản ở mức LOW. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}OUT & VCC & 3V3 YoloUNO & 3,3 V & Cảm biến phía trong barrier. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}OUT & GND & GND YoloUNO & GND & Chung mass với YoloUNO. \\ \addlinespace[2pt]
+Flying Fish F\_\allowbreak{}OUT & OUT & D7 – GPIO10 & 3,3 V & Ngõ vào số, phát hiện vật cản ở mức LOW. \\ \addlinespace[2pt]
+Servo & S – dây tín hiệu & D2 – GPIO5 & PWM 3,3 V & PWM 50 Hz điều khiển vị trí barrier. \\ \addlinespace[2pt]
+Servo & V+ – dây nguồn & Đường nguồn tải 5 V & 5 V & Nguồn servo, không lấy điện từ GPIO tín hiệu. \\ \addlinespace[2pt]
+Servo & GND – dây mass & GND nguồn servo và YoloUNO & GND & Mass chung để tín hiệu PWM có cùng mức tham chiếu. \\ \addlinespace[2pt]
+UART1 thay thế & RXD bộ chuyển USB–UART & D8 – GPIO17 (TX) & 3,3 V & Nối chéo TX \ensuremath{\rightarrow} RX; chỉ khi PC\_\allowbreak{}LINK\_\allowbreak{}USB = 0. \\ \addlinespace[2pt]
+UART1 thay thế & TXD bộ chuyển USB–UART & D9 – GPIO18 (RX) & 3,3 V & Nối chéo RX \ensuremath{\leftarrow} TX; cấu hình UART1 115200, 8N1. \\ \addlinespace[2pt]
+UART1 thay thế & GND bộ chuyển USB–UART & GND YoloUNO & GND & GND chung; không cần nối VCC bộ chuyển để cấp nguồn bo. \\ \addlinespace[2pt]
+UART1 thay thế & Cổng USB bộ chuyển & Cổng USB của PC & USB & PC mở cổng COM của bộ chuyển; thay thế đường USB CDC. \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup
+
+\FloatBarrier
+
+\subsection{Firmware trên thiết bị}
+
+Firmware được tổ chức theo hai node phần cứng. Sensor Camera thực hiện thu ảnh, suy luận tại thiết bị và truyền kết quả; YoloUNO tiếp nhận dữ liệu, quản lý hiển thị và điều khiển barrier. Hai node sử dụng FreeRTOS nhưng có môi trường phát triển, các tác vụ ứng dụng và vai trò kết nối riêng.
+
+
+\FloatBarrier
+
+\subsubsection{Firmware Sensor Camera}
+
+Môi trường phát triển. Firmware Sensor Camera được phát triển bằng C/\allowbreak{}C++ trên ESP-IDF 6.0.2 cho ESP32-S3. Driver esp32-camera điều khiển OV2640; TFLite Micro thực hiện suy luận mô hình Logistic Regression lượng tử hóa INT8 với đặc trưng đường viền. Công cụ huấn luyện và xuất mô hình trên PC được trình bày tại mục 3.5. Chương trình được biên dịch bằng hệ thống CMake/\allowbreak{}Ninja của ESP-IDF và nạp, theo dõi qua COM9 trong cấu hình thử nghiệm hiện tại.
+
+
+\textbf{Luồng hoạt động.} app\_\allowbreak{}main khởi tạo camera và mô hình INT8 trước khi tạo hàng đợi, EventGroup, khởi động Wi-Fi STA và các task ứng dụng. Nếu camera hoặc mô hình khởi tạo thất bại, chương trình dừng chuỗi khởi tạo. Capture task chụp JPEG theo mốc danh định 5 giây, giải mã ảnh phục vụ ba ROI, trích đặc trưng và suy luận lần lượt P1–P3. Logit sau giải lượng tử được phân loại tại ngưỡng 0: âm là E/\allowbreak{}FREE, không âm là F/\allowbreak{}OCCUPIED; giá trị trong ngoặc trên log là logit.
+
+
+Sau suy luận, một snapshot trạng thái và một bản sao JPEG cùng boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}id được đưa sang hai nhánh truyền riêng. JPEG được sao chép sang PSRAM và framebuffer được trả lại driver trước khi upload, giúp tác vụ HTTPS không giữ bộ đệm camera. Hàng đợi ảnh chỉ giữ một phần tử chờ; ảnh định kỳ cũ có thể bị thay thế, trong khi ảnh chụp theo lệnh được ưu tiên giữ. Khi đường truyền chậm, ảnh định kỳ đang chờ có thể được thay bằng ảnh mới hơn.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-7.png}
+\caption{Luồng xử lý và trao đổi dữ liệu giữa các task của Sensor Camera.}
+\label{fig:3-7}
+\end{figure}
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các task ứng dụng của firmware Sensor Camera.}\label{tab:3-2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.12000\linewidth-2.880pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.09000\linewidth-2.160pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.14000\linewidth-3.360pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.65000\linewidth-15.600pt\relax}@{}}
+\toprule
+\textbf{\textbf{Task}} & \textbf{\textbf{Ưu tiên}} & \textbf{\textbf{Stack (byte)}} & \textbf{\textbf{Nhiệm vụ và trao đổi dữ liệu}} \\
+\midrule
+Capture & 6 & 8192 & Chụp/\allowbreak{}suy luận theo lịch hoặc lệnh; tạo JPEG và snapshot; cập nhật định danh khung; thực hiện reset. \\ \addlinespace[2pt]
+Status & 5 & 4096 & Chờ Wi-Fi; lấy snapshot mới nhất, gửi ESP-NOW và chờ APP\_\allowbreak{}ACK phù hợp; tối đa ba lần gửi cho một snapshot. \\ \addlinespace[2pt]
+Gateway & 5 & 12288 & Upload JPEG qua HTTPS; lấy lệnh từ PC theo chu kỳ danh định 2 giây; chuyển lệnh tới Capture và phản hồi reset. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\textbf{Tổ chức FreeRTOS.} Các queue frames, statuses, commands và reset\_\allowbreak{}done đều có một phần tử; statuses được cập nhật bằng cơ chế ghi đè snapshot mới nhất. EventGroup phản ánh trạng thái kết nối Wi-Fi; callback Wi-Fi cập nhật cờ và yêu cầu kết nối lại khi mất mạng. Ba task được tạo bằng xTaskCreate, không gán core cụ thể trong mã ứng dụng.
+
+
+Kết nối Gateway và YoloUNO. Status task gửi snapshot qua ESP-NOW tới YoloUNO và chỉ ghi nhận thành công khi APP\_\allowbreak{}ACK khớp boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}id. Gateway task gửi JPEG tới PC bằng HTTPS, kèm các header định danh phiên/\allowbreak{}khung, trạng thái X-Occupancy, tuổi ảnh và chu kỳ chụp. Chứng chỉ nhúng phải phù hợp địa chỉ Gateway. Kênh ESP-NOW dùng chung kênh với Wi-Fi STA của Camera; YoloUNO cần cấu hình cùng kênh. Camera trao đổi với CoreIOT thông qua PC Gateway.
+
+
+Gateway task lấy yêu cầu chụp/\allowbreak{}reset từ PC rồi chuyển qua queue cho Capture. Lệnh chụp được gắn command\_\allowbreak{}id riêng để nhận biết ảnh phản hồi. Khi reset, Capture dọn dữ liệu chờ, đưa frame\_\allowbreak{}id về 0 và sinh boot\_\allowbreak{}id mới; khung tiếp theo bắt đầu từ 1. Gateway chỉ xác nhận reset sau khi nhận reset\_\allowbreak{}done. Nếu giải mã hoặc suy luận lỗi, firmware không phát snapshot E/\allowbreak{}F và bỏ X-Occupancy trong yêu cầu ảnh.
+
+
+\textbf{Minh chứng hoạt động.} Các hình dưới đây ghi nhận quá trình khởi tạo, kết nối, xử lý định kỳ và kết quả hiển thị của Sensor Camera trong cấu hình thử nghiệm.
+
+
+\textbf{Khởi tạo camera và mô hình.} Log ghi nhận OV2640 được phát hiện tại địa chỉ 0x30, camera hoạt động ở độ phân giải UXGA 1600\ensuremath{\times}1200 với JPEG quality 4. Mô hình INT8 được nạp thành công, có kích thước 1.480 byte; tensor arena sử dụng 700 byte trên vùng cấp phát 16.384 byte.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-8.png}
+\caption{Log khởi tạo camera OV2640 và mô hình TinyML INT8 trên Sensor Camera.}
+\label{fig:3-8}
+\end{figure}
+
+\textbf{Kết nối truyền thông.} Camera nhận địa chỉ IP 192.168.2.22 và cấu hình gửi dữ liệu đến Gateway tại \url{https://192.168.2.10:8443.} ESP-NOW được khởi tạo với peer YoloUNO; bản tin ACK cho frame 1, boot\_\allowbreak{}id 2455894523 cho thấy đã nhận được xác nhận ở tầng ứng dụng.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-9.png}
+\caption{Log kết nối Wi-Fi, khởi tạo ESP-NOW và nhận ACK từ YoloUNO.}
+\label{fig:3-9}
+\end{figure}
+
+\textbf{Chụp, suy luận và gửi dữ liệu định kỳ.} Các mốc capture của frame 12–15 cách nhau 5.000 ms; trạng thái nhận diện là P1=F, P2=F, P3=E. Các dòng ACK đi kèm định danh khung tương ứng, trong khi các yêu cầu gửi JPEG ghi nhận HTTP 200, sent. Log gửi ảnh có thể xuất hiện xen kẽ với capture của khung kế tiếp do hai tác vụ hoạt động độc lập; cần đối chiếu theo frame\_\allowbreak{}id thay vì thứ tự dòng.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-10.png}
+\caption{Log chụp theo chu kỳ 5 giây, nhận APP\_\allowbreak{}ACK và gửi JPEG qua HTTPS thành công.}
+\label{fig:3-10}
+\end{figure}
+
+\textbf{Đối chiếu hình ảnh và trạng thái.} Dashboard hiển thị X-Occupancy FFE với P1, P2 có xe và P3 trống, phù hợp với ảnh camera và ba vùng ROI. Ảnh cùng trạng thái tổng hợp mang định danh khung 1:2455894523:67; kết quả biển số 28A-25194 tại P1 và 74A-10395 tại P2 do PC Gateway xử lý.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-11.png}
+\caption{Dashboard đối chiếu bố trí xe, ba vùng ROI và trạng thái FFE nhận từ Sensor Camera.}
+\label{fig:3-11}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Firmware YoloUNO}
+
+\textbf{Môi trường phát triển.} Firmware YoloUNO được phát triển bằng C++ trên Arduino framework thông qua PlatformIO, môi trường build yolouno cho bo ESP32-S3. Chương trình sử dụng các thư viện Wi-Fi/\allowbreak{}ESP-NOW, ESPAsyncWebServer, ArduinoJson, SSD1306 và ESP32Servo. Các API FreeRTOS của nền tảng ESP32 được dùng để tổ chức task, queue, mutex và semaphore. Môi trường yolouno\_\allowbreak{}mock là cấu hình thử riêng; minh chứng phần cứng sử dụng bản yolouno.
+
+
+Luồng hoạt động. setup khởi tạo trạng thái ô, bộ xử lý lệnh, barrier, servo, cảm biến và OLED; sau đó bật Wi-Fi AP, tạo các task ứng dụng và Webserver. Các snapshot từ Camera, lệnh cổng từ PC/\allowbreak{}Web và kết quả biển số được chuẩn hóa trước khi áp dụng. Hình~\ref{fig:3-12} mô tả các đường sự kiện chính; Control task cập nhật trạng thái và điều khiển servo theo máy trạng thái.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các task ứng dụng của firmware YoloUNO.}\label{tab:3-3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.13000\linewidth-4.160pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.09000\linewidth-2.880pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.07000\linewidth-2.240pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.13000\linewidth-4.160pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.58000\linewidth-18.560pt\relax}@{}}
+\toprule
+\textbf{\textbf{Task}} & \textbf{\textbf{Ưu tiên}} & \textbf{\textbf{Core}} & \textbf{\textbf{Stack (byte)}} & \textbf{\textbf{Nhiệm vụ}} \\
+\midrule
+ESP-NOW & 4 & 0 & 4096 & Lấy dữ liệu từ RX queue, kiểm tra MAC/\allowbreak{}payload, chuyển snapshot hợp lệ vào Control queue và gửi APP\_\allowbreak{}ACK. \\ \addlinespace[2pt]
+Control & 3 & 1 & 6144 & Xử lý snapshot, lệnh cổng và biển số; đọc cảm biến, cập nhật FSM/\allowbreak{}servo theo tick 10 ms. \\ \addlinespace[2pt]
+UART & 2 & 1 & 6144 & Đọc USB CDC hoặc UART1, ghép dòng JSON, xử lý bản tin và gửi hello/\allowbreak{}heartbeat/\allowbreak{}phản hồi lệnh. \\ \addlinespace[2pt]
+UI & 1 & 1 & 4096 & Cập nhật LED/\allowbreak{}OLED theo trạng thái chung, chu kỳ 100 ms. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\textbf{Tổ chức FreeRTOS và đồng bộ.} Callback ESP-NOW chỉ sao chép dữ liệu vào RX queue tám phần tử; ESP-NOW task xử lý tiếp và đưa sự kiện vào Control queue 16 phần tử. APP\_\allowbreak{}ACK được gửi ngay khi snapshot hợp lệ đã vào Control queue. Các mutex bảo vệ trạng thái ô, trạng thái cổng, thông tin biển số và luồng phát JSON; semaphore nhị phân dùng để thông báo kết quả xử lý lệnh cho bên đang chờ.
+
+
+Ở cấu hình PC\_\allowbreak{}LINK\_\allowbreak{}USB = 1, UART task đọc bộ đệm USB CDC theo nhịp 5 ms; không có event queue của driver UART1 trong nhánh này. Khi chọn PC\_\allowbreak{}LINK\_\allowbreak{}USB = 0, driver UART1 quản lý ngắt, đưa sự kiện vào event queue và UART task đọc dữ liệu để parse JSON. Webserver chạy trên các tác vụ do framework quản lý, ứng dụng không tạo task Web riêng.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-12.png}
+\caption{Các đường nhận dữ liệu, lệnh cổng và xử lý tác vụ trên YoloUNO.}
+\label{fig:3-12}
+\end{figure}
+
+Máy trạng thái điều khiển barrier. Số chỗ khả dụng bằng max(0, số ô FREE - số lượt xe vào chưa được snapshot xác nhận). Gói cũ/\allowbreak{}trùng không tạo quan sát mới; dữ liệu quá hạn 30 giây chuyển UNKNOWN và không được gợi ý. Bảng~\ref{tab:3-4} mô tả sáu trạng thái barrier; MANUAL chờ lệnh tại CLOSED, các lượt đang diễn ra vẫn chịu các điều kiện liên động.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các trạng thái chính của barrier trên YoloUNO.}\label{tab:3-4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.50000\linewidth-4.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.50000\linewidth-4.000pt\relax}@{}}
+\toprule
+\textbf{\textbf{Trạng thái}} & \textbf{\textbf{Vai trò và điều kiện chuyển chính}} \\
+\midrule
+CLOSED & Cổng đóng. AUTO cấp lượt vào khi F\_\allowbreak{}IN phát hiện xe và còn chỗ khả dụng \ensuremath{\rightarrow} OPEN\_\allowbreak{}WAIT; xe từ trong xuất hiện tại F\_\allowbreak{}OUT trước \ensuremath{\rightarrow} EXIT\_\allowbreak{}OPEN. MANUAL chờ lệnh mở. \\ \addlinespace[2pt]
+OPEN\_\allowbreak{}WAIT & Đã cấp lượt, chờ xe. F\_\allowbreak{}OUT sau F\_\allowbreak{}IN \ensuremath{\rightarrow} PASSING; F\_\allowbreak{}OUT xuất hiện khi chưa thấy F\_\allowbreak{}IN \ensuremath{\rightarrow} EXIT\_\allowbreak{}OPEN. Hết thời gian chờ thích hợp \ensuremath{\rightarrow} CLOSING. \\ \addlinespace[2pt]
+PASSING & Xe đang qua F\_\allowbreak{}OUT. Khi F\_\allowbreak{}OUT hết chắn, tăng số lượt chờ xác nhận và chuyển CLEARING. \\ \addlinespace[2pt]
+CLEARING & Chờ khoảng hở sau xe vào. F\_\allowbreak{}OUT bị chắn lại \ensuremath{\rightarrow} PASSING; sau 800 ms \ensuremath{\rightarrow} CLOSING. \\ \addlinespace[2pt]
+EXIT\_\allowbreak{}OPEN & Giữ cổng mở cho lượt xe ra. Khi hai cảm biến hết chắn và lượt ra kết thúc hoặc hết thời gian dự phòng \ensuremath{\rightarrow} CLOSING. \\ \addlinespace[2pt]
+CLOSING & Servo đang đóng. F\_\allowbreak{}OUT bị chắn thì mở lại, chọn PASSING hoặc EXIT\_\allowbreak{}OPEN theo hướng đã quan sát; servo đạt vị trí đích \ensuremath{\rightarrow} CLOSED. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Bộ xử lý lệnh kiểm tra command\_\allowbreak{}id, thời hạn TTL và lệnh trùng trước khi điều khiển. OPEN thông thường bị từ chối khi chưa có dữ liệu hoặc hết chỗ; CLOSE bị từ chối khi điều kiện cảm biến cho thấy xe còn trong vùng barrier. Mở khẩn cấp qua web local được phép bỏ điều kiện dữ liệu/\allowbreak{}chỗ trống khi cấp lượt; PC/\allowbreak{}CoreIOT không được đặt force. API đổi AUTO/\allowbreak{}MANUAL cập nhật cờ chế độ dưới mutex, còn lệnh mở/\allowbreak{}đóng đi qua Control queue. Góc đóng/\allowbreak{}mở của servo (135° và 45°) được hiệu chỉnh theo cơ cấu barrier của mô hình.
+
+
+Kết nối cục bộ và Gateway. YoloUNO nhận snapshot từ Sensor Camera qua ESP-NOW và trả APP\_\allowbreak{}ACK; kênh AP phải trùng kênh Wi-Fi Camera đang dùng. PC Gateway trao đổi JSON với YoloUNO qua USB CDC mặc định hoặc UART1 thay thế. YoloUNO nhận biển số và lệnh, gửi trạng thái cổng/\allowbreak{}heartbeat/\allowbreak{}phản hồi; trạng thái ô đến PC cùng ảnh HTTPS từ Camera. Telemetry/\allowbreak{}RPC với CoreIOT được PC Gateway thực hiện. Giao diện giám sát và điều khiển qua Wi-Fi AP được trình bày riêng tại mục 3.2.3.
+
+
+Minh chứng hoạt động. Bản tin JSON trên COM5 ghi nhận chuỗi CLOSED \ensuremath{\rightarrow} OPEN\_\allowbreak{}WAIT \ensuremath{\rightarrow} CLOSING \ensuremath{\rightarrow} CLOSED. Bộ đếm espnow\_\allowbreak{}valid và espnow\_\allowbreak{}ack\_\allowbreak{}ok tăng đến 4, còn espnow\_\allowbreak{}bad và espnow\_\allowbreak{}ack\_\allowbreak{}err bằng 0 trong đoạn ghi (Hình~\ref{fig:3-13}). Đây là bản ghi trạng thái cổng và kết quả gửi ACK tại YoloUNO; log Camera ở mục 3.2.1 xác nhận việc nhận ACK.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-13.png}
+\caption{Bản tin JSON trên COM5 ghi nhận trạng thái barrier và bộ đếm ESP-NOW của YoloUNO.}
+\label{fig:3-13}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Webserver trên YoloUNO}
+
+\textbf{Hiện thực và truy cập.} Webserver được tích hợp trong firmware YoloUNO. Thiết bị phát Wi-Fi AP và phục vụ giao diện HTML/\allowbreak{}CSS/\allowbreak{}JavaScript tự hiện thực qua ESPAsyncWebServer. Người dùng kết nối vào AP rồi truy cập \url{http://192.168.4.1} bằng trình duyệt; giao diện lấy trạng thái từ thiết bị theo chu kỳ 1 giây.
+
+
+\textbf{Chức năng hiển thị.} Sơ đồ thể hiện ba ô P1–P3 với trạng thái FREE/\allowbreak{}OCCUPIED/\allowbreak{}UNKNOWN và biển số tương ứng nếu có. Giao diện cung cấp số ô trống, vị trí gợi ý, trạng thái barrier, chế độ AUTO/\allowbreak{}MANUAL và kết nối Camera/\allowbreak{}ESP-NOW, PC Gateway. Các thông tin kỹ thuật và cảm biến được thu gọn trong khu vực phụ.
+
+
+\textbf{Chức năng điều khiển.} Các nút Mở cổng, Đóng cổng, Chuyển chế độ và Mở khẩn cấp gửi yêu cầu tới bộ xử lý trên YoloUNO. Lệnh mở/\allowbreak{}đóng được đưa vào Control queue và chịu các điều kiện liên động của firmware; đổi chế độ cập nhật trạng thái được bảo vệ bằng mutex. Mở khẩn cấp yêu cầu nhấn lại để xác nhận và cho phép bỏ kiểm tra dữ liệu ô đỗ/\allowbreak{}chỗ trống khi cấp lượt. Chức năng Web cục bộ hoạt động trực tiếp trên YoloUNO, không cần PC Gateway để phục vụ giao diện; biển số mới vẫn phụ thuộc kết quả từ Gateway.
+
+
+Minh chứng giao diện. Hình~\ref{fig:3-14} cho thấy P1 và P2 có xe với biển số 28A-25194, 74A-10395; P3 trống và được gợi ý. Tại thời điểm chụp, chế độ là Tự động, cổng đã đóng, Camera/\allowbreak{}ESP-NOW và PC Gateway đều trực tuyến.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-14.png}
+\caption{Webserver YoloUNO qua Wi-Fi AP: trạng thái P1–P3, biển số, điều khiển cổng và kết nối.}
+\label{fig:3-14}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Truyền thông giữa các thiết bị}
+
+Hệ thống sử dụng ba đường truyền cục bộ có vai trò riêng: ESP-NOW truyền trạng thái ô đỗ từ Sensor Camera đến YoloUNO; HTTPS chuyển ảnh và trạng thái cùng khung đến PC Gateway; USB CDC trao đổi lệnh, kết quả biển số và trạng thái cổng giữa PC Gateway với YoloUNO. Kết nối MQTT với CoreIOT được trình bày tại mục 3.6.
+
+
+\FloatBarrier
+
+\subsubsection{Truyền trạng thái và xác nhận qua ESP-NOW}
+
+Sensor Camera gửi snapshot gồm trạng thái E/\allowbreak{}F của P1–P3, kết quả suy luận và định danh boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}id theo chu kỳ danh định 5 giây. Camera sử dụng Wi-Fi STA; YoloUNO hoạt động ở chế độ AP. Hai thiết bị phải dùng cùng kênh Wi-Fi và cấu hình địa chỉ MAC peer phù hợp. Trong minh chứng, YoloUNO sử dụng MAC AP DE:DA:0C:18:E7:48 trên kênh 10.
+
+
+Định dạng bản tin. Snapshot dài 27 byte và APP\_\allowbreak{}ACK dài 12 byte; các trường được đóng gói liền nhau theo cùng định dạng trên hai thiết bị little-endian. Bảng~\ref{tab:3-5} tổng hợp các trường chính. Giá trị logit\_\allowbreak{}milli là logit sau giải lượng tử nhân 1.000.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Cấu trúc bản tin snapshot và APP\_\allowbreak{}ACK của giao thức ESP-NOW.}\label{tab:3-5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.28000\linewidth-4.480pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-4.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.47000\linewidth-7.520pt\relax}@{}}
+\toprule
+\textbf{\textbf{Bản tin /\allowbreak{} trường}} & \textbf{\textbf{Kiểu /\allowbreak{} độ dài}} & \textbf{\textbf{Ý nghĩa}} \\
+\midrule
+Chung: magic, version, type & uint16 + 2 \ensuremath{\times} uint8; 4 byte & Magic 0x504B, phiên bản 1; type=1 cho snapshot, type=2 cho ACK. \\ \addlinespace[2pt]
+Snapshot: boot\_\allowbreak{}id, frame\_\allowbreak{}id & 2 \ensuremath{\times} uint32; 8 byte & Định danh phiên Sensor và số khung; phiên đổi khi khởi động hoặc reset số khung. \\ \addlinespace[2pt]
+Snapshot: captured\_\allowbreak{}ms & uint32; 4 byte & Mốc lấy khung theo uptime Sensor Camera. \\ \addlinespace[2pt]
+Snapshot: period\_\allowbreak{}ms & uint16; 2 byte & Chu kỳ thu thập danh định: 5.000 ms. \\ \addlinespace[2pt]
+Snapshot: state\cite{ref3} & 3 \ensuremath{\times} char; 3 byte & E/\allowbreak{}F tương ứng P1, P2, P3. \\ \addlinespace[2pt]
+Snapshot: logit\_\allowbreak{}milli\cite{ref3} & 3 \ensuremath{\times} int16; 6 byte & Logit của ba ROI nhân 1.000. \\ \addlinespace[2pt]
+ACK: boot\_\allowbreak{}id, frame\_\allowbreak{}id & 2 \ensuremath{\times} uint32; 8 byte & Xác nhận đúng phiên và khung của snapshot đã tiếp nhận. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\textbf{Tiếp nhận và xác nhận.} Callback ESP-NOW chạy trong task Wi-Fi, sao chép gói vào RX queue; ESP-NOW task kiểm tra gói rồi đưa snapshot vào Control queue. APP\_\allowbreak{}ACK chỉ được gửi sau khi snapshot hợp lệ đã vào Control queue. Camera kiểm tra MAC nguồn, định dạng ACK và cặp boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}id; nếu chưa nhận ACK phù hợp, Camera gửi lại có giới hạn, tối đa ba lần gửi với thời gian chờ 300 ms mỗi lần.
+
+
+Control task loại bỏ ảnh hưởng của gói cũ/\allowbreak{}trùng lên trạng thái quan sát; gói trùng không làm mới tuổi dữ liệu. Do hai bo không đồng bộ uptime, YoloUNO không trừ trực tiếp captured\_\allowbreak{}ms với millis() của mình mà tính thời hạn từ lúc nhận snapshot mới. Khi quá hạn 30 giây, dữ liệu ô đỗ chuyển UNKNOWN.
+
+
+Minh chứng tại Camera. Hình~\ref{fig:3-15} thể hiện ba khung 5–7 của phiên boot\_\allowbreak{}id 477499753, đều có trạng thái FFE và dòng YoloUNO ACK received với frame\_\allowbreak{}id tương ứng. Các mốc capture liên tiếp cách nhau 5.000 ms.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-15.png}
+\caption{Sensor Camera nhận APP\_\allowbreak{}ACK đúng định danh phiên và khung hình từ YoloUNO.}
+\label{fig:3-15}
+\end{figure}
+
+Minh chứng tại YoloUNO. Heartbeat trong Hình~\ref{fig:3-16} thể hiện kênh 10, các bộ đếm espnow\_\allowbreak{}seen, espnow\_\allowbreak{}valid và espnow\_\allowbreak{}ack\_\allowbreak{}ok tăng từ 7 đến 10; espnow\_\allowbreak{}bad và espnow\_\allowbreak{}ack\_\allowbreak{}err bằng 0 trong đoạn ghi. Việc Camera nhận đúng ACK của từng khung được thể hiện ở Hình~\ref{fig:3-15}.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-16.png}
+\caption{Heartbeat YoloUNO ghi nhận gói ESP-NOW hợp lệ và kết quả gửi ACK trên kênh 10.}
+\label{fig:3-16}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Truyền hình ảnh và trạng thái đến PC Gateway qua HTTPS}
+
+Sensor Camera chủ động gửi JPEG nhị phân đến POST /\allowbreak{}api/\allowbreak{}frames trên Gateway qua HTTPS, cổng 8443. Nội dung ảnh có Content-Type image/\allowbreak{}jpeg; các header X-Device-Id, X-Boot-Id và X-Frame-Id xác định nguồn cùng phiên/\allowbreak{}khung. Header X-Occupancy mang ba ký tự E/\allowbreak{}F của chính ảnh đó khi suy luận thành công. Gateway nhận trạng thái ô từ đường này, không nhận lại trạng thái P1–P3 từ YoloUNO qua USB CDC.
+
+
+X-Image-Age-Ms thể hiện thời gian từ lúc lấy khung đến khi Sensor bắt đầu upload; X-Capture-Period-Ms mang chu kỳ danh định. X-Command-Id liên kết ảnh với yêu cầu chụp chủ động. Chứng chỉ TLS nhúng được dùng để kiểm tra kết nối đến Gateway; X-Device-Token được gửi theo cấu hình xác thực. Khi suy luận lỗi, firmware bỏ X-Occupancy thay vì phát trạng thái E/\allowbreak{}F không hợp lệ. Gateway sử dụng định danh khung để liên kết ảnh, trạng thái và kết quả OCR.
+
+
+Hình~\ref{fig:3-10} tại mục 3.2.1 đã ghi nhận HTTP 200, sent; Hình~\ref{fig:3-11} thể hiện ảnh và trạng thái FFE trên Dashboard. Hai minh chứng này đồng thời xác nhận đường truyền HTTPS. Gateway trả HTTP 200 ngay khi tiếp nhận ảnh; OCR được xử lý bất đồng bộ sau đó.
+
+
+\FloatBarrier
+
+\subsubsection{Trao đổi lệnh và dữ liệu qua USB CDC}
+
+Trong cấu hình thử nghiệm, PC Gateway giao tiếp với YoloUNO qua cáp USB tại COM5, với PC\_\allowbreak{}LINK\_\allowbreak{}USB=1. Các bản tin là JSON UTF-8, mỗi bản tin kết thúc bằng ký tự xuống dòng; giới hạn phía Gateway là 512 byte tính cả ký tự kết thúc dòng. UART task đọc bộ đệm USB CDC theo nhịp 5 ms và phân dòng JSON. Mutex phát giữ mỗi bản tin nguyên vẹn, tránh ghi xen kẽ; log chẩn đoán được tắt trên kênh USB để không trộn vào dữ liệu giao thức.
+
+
+Phương án UART1 chỉ được sử dụng khi PC\_\allowbreak{}LINK\_\allowbreak{}USB=0, qua GPIO17/\allowbreak{}18 và bộ chuyển USB–UART ở 115200 baud, 8N1. Khi đó, ISR của driver đưa sự kiện vào event queue để UART task tiếp nhận. Cấu hình USB CDC mặc định không sử dụng đường ISR/\allowbreak{}event queue của UART1. Bảng~\ref{tab:3-6} tóm tắt các loại bản tin; JPEG và trạng thái ô đỗ không được truyền trên liên kết nối tiếp này.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các bản tin JSON giữa PC Gateway và YoloUNO.}\label{tab:3-6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Bản tin}} & \textbf{\textbf{Hướng truyền}} & \textbf{\textbf{Nội dung chính}} \\
+\midrule
+hello, heartbeat & Hai chiều & Nhận biết kết nối; phía YoloUNO kèm trạng thái cổng, heartbeat bổ sung MAC AP, kênh và bộ đếm ESP-NOW. \\ \addlinespace[2pt]
+plate\_\allowbreak{}result & PC \ensuremath{\rightarrow} YoloUNO & Biển số, vị trí ô, độ tin cậy và định danh khung; bổ sung thông tin khả năng đọc theo bản tin. \\ \addlinespace[2pt]
+command & PC \ensuremath{\rightarrow} YoloUNO & command\_\allowbreak{}id, action OPEN/\allowbreak{}CLOSE và thời hạn ttl\_\allowbreak{}ms. \\ \addlinespace[2pt]
+command\_\allowbreak{}result & YoloUNO \ensuremath{\rightarrow} PC & command\_\allowbreak{}id, result APPLIED/\allowbreak{}REJECTED, trạng thái gate và mã chi tiết, cờ lệnh trùng. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Lệnh hợp lệ được chuyển đến Control task để kiểm tra điều kiện liên động và xử lý. YoloUNO trả command\_\allowbreak{}result mang cùng command\_\allowbreak{}id; Gateway dùng mã này để kết thúc đúng yêu cầu đang chờ. Trạng thái cổng tiếp tục được cập nhật qua heartbeat khi máy trạng thái vận hành. APPLIED cho biết lệnh đã được chấp nhận; mã chi tiết phân biệt OK với ALREADY. Khi cần đổi trạng thái, servo tiếp tục chuyển động theo máy trạng thái.
+
+
+Minh chứng trao đổi hai chiều. Hình~\ref{fig:3-17} ghi nhận hai cặp OPEN/\allowbreak{}CLOSE từ giao diện PC. Với mã b538112d5a5f, lệnh OPEN được phản hồi APPLIED, gate=OPEN\_\allowbreak{}WAIT; lệnh CLOSE mã 8a0edb7a572f được phản hồi APPLIED, gate=CLOSING. Các cặp sau cũng giữ cùng mã giữa dòng phân phối và dòng kết quả. Nhãn UART trong log là tên liên kết của phần mềm Gateway; cấu hình phần cứng đang sử dụng USB CDC qua COM5.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-17.png}
+\caption{Gateway gửi lệnh OPEN/\allowbreak{}CLOSE và nhận phản hồi từ YoloUNO với cùng mã lệnh.}
+\label{fig:3-17}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{IoT Gateway}
+
+PC Gateway kết nối Sensor Camera, YoloUNO và CoreIOT, đảm nhiệm tổng hợp dữ liệu, lưu trữ, điều phối AI và chuyển tiếp lệnh điều khiển. Các giao thức cục bộ đã được trình bày tại mục 3.3.
+
+
+\FloatBarrier
+
+\subsubsection{Ngôn ngữ, thư viện và tổ chức phần mềm}
+
+Gateway được phát triển bằng Python; giao diện sử dụng HTML, CSS và JavaScript. Máy chủ FastAPI/\allowbreak{}Uvicorn tiếp nhận ảnh HTTPS, cung cấp API và phục vụ Dashboard. Dịch vụ nhận diện biển số chạy ở tiến trình riêng trên cùng PC tại 127.0.0.1:8080. Các thư viện và vai trò chính được tổng hợp ở Bảng~\ref{tab:3-7}.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Ngôn ngữ và thư viện chính của PC Gateway.}\label{tab:3-7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Thành phần}} & \textbf{\textbf{Công nghệ sử dụng}} & \textbf{\textbf{Vai trò}} \\
+\midrule
+Máy chủ Gateway & Python; FastAPI, Uvicorn & Tiếp nhận HTTPS, cung cấp API và giao diện Web. \\ \addlinespace[2pt]
+Gọi dịch vụ AI & HTTPX & Gửi ROI và nhận kết quả nhận diện qua HTTP nội bộ. \\ \addlinespace[2pt]
+Xử lý ảnh & Pillow & Giải mã ảnh, cắt ROI, mã hóa PNG và phân loại màu nền biển số. \\ \addlinespace[2pt]
+Liên kết YoloUNO & pyserial & Trao đổi JSON qua USB CDC mặc định hoặc UART1 thay thế. \\ \addlinespace[2pt]
+Kết nối CoreIOT & Paho MQTT & Publish telemetry, subscribe RPC và gửi phản hồi. \\ \addlinespace[2pt]
+Lưu trữ và cấu hình & sqlite3; python-dotenv & Lưu dữ liệu SQLite; đọc cấu hình môi trường. \\ \addlinespace[2pt]
+Dịch vụ AI & Ultralytics/\allowbreak{}PyTorch; PaddleOCR/\allowbreak{}PaddlePaddle & Phát hiện vùng biển số và nhận dạng ký tự. \\ \addlinespace[2pt]
+Dashboard & HTML, CSS, JavaScript & Giám sát, điều khiển và tra cứu dữ liệu trên trình duyệt. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Các tác vụ nối tiếp, xử lý OCR và tiếp nhận HTTP được tổ chức tách biệt để việc chờ thiết bị hoặc dịch vụ AI không chặn toàn bộ máy chủ. Hàng đợi OCR có kích thước hữu hạn; cấu hình mặc định là 8 phần tử và timeout gọi dịch vụ 10 giây. Thông số cổng mạng, liên kết COM, ROI, chứng chỉ và CoreIOT được đọc từ cấu hình triển khai; giá trị xác thực không được đưa vào nội dung báo cáo.
+
+
+\FloatBarrier
+
+\subsubsection{Tổng hợp, lưu trữ và gửi dữ liệu lên CoreIOT}
+
+Gateway tiếp nhận JPEG cùng metadata qua POST /\allowbreak{}api/\allowbreak{}frames. Sau khi kiểm tra kiểu nội dung, kích thước ảnh và các header, Gateway xác định khung bằng bộ ba node\_\allowbreak{}id, boot\_\allowbreak{}id, frame\_\allowbreak{}seq; ảnh và trạng thái X-Occupancy được liên kết theo đúng bộ định danh này. Tuổi ảnh từ X-Image-Age-Ms được giữ riêng với thời điểm nhận theo đồng hồ PC. Cấu trúc header và ý nghĩa phản hồi HTTPS được trình bày tại mục 3.3.2.
+
+
+Dữ liệu được tổng hợp thành trạng thái P1–P3, số ô trống/\allowbreak{}có xe/\allowbreak{}chưa xác định và chất lượng dữ liệu. SQLite lưu khung hình, trạng thái từng ô, kết quả biển số và các lệnh cổng; tệp JPEG được lưu riêng, có giới hạn số lượng. Tác vụ AI xử lý ảnh sau tiếp nhận và lưu kết quả kèm định danh khung, tránh coi kết quả của khung cũ là kết quả vừa nhận.
+
+
+Gateway sử dụng MQTT để gửi trạng thái bãi đỗ, biển số/\allowbreak{}màu biển, trạng thái cổng và dữ liệu cảnh báo lên CoreIOT. Payload được publish tới v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}telemetry; các khóa thay đổi được gửi khi cập nhật, còn bản đầy đủ được gửi khi kết nối lại và theo chu kỳ 60 giây. Hai thuộc tính gate\_\allowbreak{}state và gate\_\allowbreak{}locked được cập nhật để phục vụ widget điều khiển. Các bản tin MQTT được publish với QoS 1. Giao diện CoreIOT và chức năng cảnh báo được trình bày chi tiết tại mục 3.6.
+
+
+Minh chứng tổng hợp dữ liệu. Hình~\ref{fig:3-18} ghi nhận khung 1:3557317260:220 có dung lượng khoảng 202 KB và X-Occupancy=FFE. Dòng kế tiếp tổng hợp đúng khung với chất lượng COMPLETE, P1/\allowbreak{}P2 OCCUPIED, P3 FREE và lưu SQLite; các khung 221, 222 tiếp tục được tiếp nhận. Các dòng AI trong ảnh thuộc những khung trước đó và báo OCR\_\allowbreak{}UNAVAILABLE. Ảnh này cho thấy đường nhận và lưu dữ liệu vẫn hoạt động độc lập khi dịch vụ OCR gặp lỗi.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-18.png}
+\caption{Gateway tiếp nhận ảnh và trạng thái FFE, tổng hợp cùng khung và lưu SQLite.}
+\label{fig:3-18}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Tiếp nhận RPC và phân phối lệnh điều khiển}
+
+Gateway subscribe topic v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}request/\allowbreak{}+ để nhận yêu cầu từ CoreIOT. Phương thức setStateGate chuyển giá trị true/\allowbreak{}false thành OPEN/\allowbreak{}CLOSE; getStateGate đọc trạng thái hiện tại, còn setGate hỗ trợ yêu cầu OPEN/\allowbreak{}CLOSE theo cấu trúc tham số tương ứng. Với lệnh điều khiển, Gateway sinh command\_\allowbreak{}id, gắn thời hạn và nguồn yêu cầu, rồi gửi JSON đến YoloUNO qua liên kết USB CDC mặc định.
+
+
+YoloUNO kiểm tra điều kiện liên động và trả kết quả cùng command\_\allowbreak{}id. Gateway cập nhật bản ghi lệnh, trạng thái cổng và telemetry, sau đó gửi phản hồi tới v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}response/\allowbreak{}\{request\_\allowbreak{}id\}. Các trường hợp mất liên kết, bị từ chối hoặc hết thời hạn được phân biệt với lệnh đã áp dụng. Heartbeat tiếp tục cập nhật diễn biến cổng sau phản hồi.
+
+
+Minh chứng điều khiển từ xa. Hình~\ref{fig:3-19} thể hiện RPC 8 yêu cầu OPEN, được phân phối với command\_\allowbreak{}id 7cfc2724c3a0 và nhận APPLIED, gate=OPEN\_\allowbreak{}WAIT. RPC 9 yêu cầu CLOSE, được phản hồi APPLIED, gate=CLOSING; RPC 10 và 11 lặp lại chuỗi mở/\allowbreak{}đóng. Phản hồi true/\allowbreak{}false của setStateGate biểu diễn trạng thái mở/\allowbreak{}đóng theo quy ước widget, vì vậy false khi CLOSE không có nghĩa lệnh thất bại. Các dòng log giữ liên kết giữa RPC và mã lệnh tại thiết bị.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-19.png}
+\caption{Chuỗi nhận RPC CoreIOT, phân phối lệnh đến YoloUNO và trả kết quả xử lý.}
+\label{fig:3-19}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Tích hợp AI nhận diện biển số trên Gateway}
+
+Gateway cắt ba ROI từ ảnh toàn cảnh, mã hóa PNG rồi gọi POST /\allowbreak{}api/\allowbreak{}plates của dịch vụ AI trên cùng PC. YOLOv8n phát hiện vùng biển số và PaddleOCR đọc ký tự. Gateway kiểm tra, chuẩn hóa kết quả, phân loại màu nền theo đặc trưng màu trong vùng biển số và liên kết với vị trí P1–P3 cùng định danh khung.
+
+
+Khi biết một ô FREE tại đúng khung đang xử lý, Gateway có thể bỏ qua việc gọi OCR cho ô đó. Kết quả được phân biệt thành READ, NO\_\allowbreak{}PLATE, UNREADABLE hoặc OCR\_\allowbreak{}UNAVAILABLE. Kết quả hợp lệ được lưu SQLite, hiển thị trên Dashboard, chuyển biển số đến YoloUNO và cập nhật telemetry. Lỗi hoặc timeout AI không làm dừng máy chủ nhận ảnh; giao diện giữ rõ định danh và tuổi của kết quả đã có. Luồng mô hình và đánh giá AI được trình bày tại mục 3.5.
+
+
+Khi dịch vụ OCR chưa khả dụng (Hình~\ref{fig:3-18}, Hình~\ref{fig:3-20}), Gateway vẫn tiếp nhận ảnh và giữ kết quả biển số cũ kèm định danh khung, giúp người vận hành phân biệt dữ liệu mới và cũ. Mức 100\% hiển thị ở trạng thái ô là giá trị gán cho nhãn E/\allowbreak{}F hợp lệ từ Sensor.
+
+
+\FloatBarrier
+
+\subsubsection{Giao diện giám sát, điều khiển và lịch sử cục bộ}
+
+Dashboard được phục vụ tại \url{https://localhost:8443} trên máy Gateway và cập nhật dữ liệu qua API. Trang Giám sát hiển thị ảnh mới nhất với ba ROI, trạng thái từng ô, số chỗ trống, tỷ lệ lấp đầy, biển số/\allowbreak{}màu biển và trạng thái cổng. Người dùng có thể bật/\allowbreak{}tắt lớp ROI, yêu cầu chụp ảnh và đặt lại số khung. Trang Barrier cung cấp điều khiển cổng và theo dõi phản hồi; trang Hệ thống thể hiện kết nối, còn trang Nhật ký cho phép tra cứu dữ liệu đã ghi nhận.
+
+
+Hình~\ref{fig:3-20} cho thấy khung 1:3557317260:198 có P1/\allowbreak{}P2 có xe và P3 trống, tương ứng một chỗ trống và tỷ lệ lấp đầy 66,7\%. Trạng thái cổng là ĐÓNG và liên kết nối tiếp sẵn sàng. Phần kết quả biển số nêu rõ đang đọc khung hiện tại và hiển thị dữ liệu cũ kèm tuổi/\allowbreak{}định danh, giúp người vận hành phân biệt thông tin mới với kết quả đã có.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-20.png}
+\caption{Dashboard Gateway hiển thị ảnh, trạng thái ô đỗ và tuổi/\allowbreak{}định danh của kết quả biển số.}
+\label{fig:3-20}
+\end{figure}
+
+Lịch sử dữ liệu. Trang Nhật ký có các nhóm Khung hình, Biển số, Lệnh cổng và Sự kiện cảnh báo. Các bản ghi khung hình, biển số và lệnh được truy vấn từ SQLite; sự kiện cảnh báo gần nhất được theo dõi trong bộ nhớ vận hành. Hình~\ref{fig:3-21} hiển thị danh sách khung của phiên 3557317260, thời gian nhận, chất lượng ghép ĐỦ, trạng thái FFE, tuổi ảnh và liên kết Xem ảnh; giao diện hỗ trợ lọc và làm mới dữ liệu.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-21.png}
+\caption{Trang Nhật ký Gateway với lịch sử khung hình, trạng thái ô đỗ và liên kết xem ảnh.}
+\label{fig:3-21}
+\end{figure}
+
+Bảng~\ref{tab:3-8} tóm tắt các API phục vụ vận hành. Các yêu cầu điều khiển từ giao diện đi qua cùng bộ quản lý lệnh của Gateway; việc bấm nút không trực tiếp bỏ qua các điều kiện liên động trên YoloUNO.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các API chính phục vụ giám sát và điều khiển Gateway.}\label{tab:3-8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.15000\linewidth-2.400pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.34000\linewidth-5.440pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.51000\linewidth-8.160pt\relax}@{}}
+\toprule
+\textbf{\textbf{Phương thức}} & \textbf{\textbf{Đường dẫn}} & \textbf{\textbf{Vai trò}} \\
+\midrule
+POST & /\allowbreak{}api/\allowbreak{}frames & Tiếp nhận ảnh JPEG và trạng thái từ Sensor. \\ \addlinespace[2pt]
+GET & /\allowbreak{}api/\allowbreak{}status; /\allowbreak{}api/\allowbreak{}config & Đọc trạng thái tổng hợp và cấu hình không bí mật. \\ \addlinespace[2pt]
+GET & /\allowbreak{}api/\allowbreak{}frames/\allowbreak{}latest & Lấy ảnh mới nhất; ảnh lịch sử có đường dẫn theo định danh khung. \\ \addlinespace[2pt]
+POST & /\allowbreak{}api/\allowbreak{}sensor/\allowbreak{}\{kind\} & Tạo yêu cầu capture/\allowbreak{}reset cho Sensor. \\ \addlinespace[2pt]
+GET /\allowbreak{} POST & /\allowbreak{}api/\allowbreak{}device/\allowbreak{}command; /\allowbreak{}api/\allowbreak{}device/\allowbreak{}reset\_\allowbreak{}ack & Sensor lấy lệnh hoặc xác nhận reset. \\ \addlinespace[2pt]
+POST /\allowbreak{} GET & /\allowbreak{}api/\allowbreak{}gate; /\allowbreak{}api/\allowbreak{}commands/\allowbreak{}\{command\_\allowbreak{}id\} & Gửi yêu cầu mở/\allowbreak{}đóng và tra cứu kết quả lệnh. \\ \addlinespace[2pt]
+GET & /\allowbreak{}api/\allowbreak{}history & Tra cứu lịch sử khung hình, biển số và lệnh. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Phạm vi kết nối và đồng bộ với CoreIOT}
+
+Hệ thống sử dụng kết nối MQTT của một thiết bị để gửi telemetry, cập nhật thuộc tính và trao đổi RPC với CoreIOT. Gateway gửi lại đầy đủ các khóa telemetry theo chu kỳ để cập nhật trạng thái Dashboard.
+
+
+\FloatBarrier
+
+\subsection{Trí tuệ nhân tạo}
+
+Phần này trình bày hai nhánh trí tuệ nhân tạo độc lập: TinyML phân loại FREE/\allowbreak{}OCCUPIED tại Sensor Camera và nhận diện biển số tại PC Gateway. Các mục 3.5.1–3.5.3 mô tả quy trình thu mẫu, huấn luyện và triển khai TinyML; mục 3.5.4 trình bày AI trên Gateway.
+
+
+\FloatBarrier
+
+\subsubsection{Thu thập và chuẩn bị dữ liệu}
+
+Nhóm thu 320 ảnh toàn cảnh, mỗi ảnh có ba ROI, tổng 960 ROI với nhãn E/\allowbreak{}F và metadata biển số. S1 gồm 160 ảnh: 128 train và 32 validation, chia theo ảnh toàn cảnh để tránh rò rỉ giữa ROI cùng khung; S2 gồm 160 ảnh (480 ROI) dành riêng để test. Mỗi ROI được chuyển ảnh xám 32\ensuremath{\times}32, trích đường viền và gộp 16\ensuremath{\times}16 thành 256 byte đặc trưng.
+
+
+Công cụ thu mẫu pc\_\allowbreak{}sample\_\allowbreak{}collector trên PC nhận JPEG từ Sensor qua HTTPS, hiển thị ảnh mới nhất và cho phép Pause hoặc yêu cầu chụp ngay. Người thu mẫu chọn số mẫu, buổi S1/\allowbreak{}S2, trạng thái E/\allowbreak{}F và biển số của P1–P3; sample\_\allowbreak{}plan.json hỗ trợ điền trước lịch 320 mẫu, nhưng nhãn được người dùng xác nhận trước khi lưu. Một lần lưu tạo ảnh toàn cảnh trong full/\allowbreak{}, ba ảnh ROI có tên chứa ô–trạng thái–biển số, và một dòng trong parking\_\allowbreak{}dataset/\allowbreak{}data/\allowbreak{}samples/\allowbreak{}labels.jsonl. Ảnh định kỳ chỉ là bản xem trước, chưa trở thành mẫu train cho tới khi được lưu có nhãn. Số mẫu độc lập với frame\_\allowbreak{}id.
+
+
+Hình~\ref{fig:3-22} mô tả quy trình từ bố trí mô hình đến lưu mẫu có nhãn. Nhãn E/\allowbreak{}F và biển số phải được người thu đối chiếu với ảnh thực tế trước khi xác nhận lưu.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-22.png}
+\caption{Quy trình thu thập và gán nhãn mẫu bằng PC Sample Collector.}
+\label{fig:3-22}
+\end{figure}
+
+Giao diện tại Hình~\ref{fig:3-23} cung cấp ảnh với ba ROI, buổi S1/\allowbreak{}S2, số mẫu, trạng thái và biển số từng ô.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-23.jpg}
+\caption{Giao diện PC Sample Collector với ảnh xem trước và các trường gán nhãn.}
+\label{fig:3-23}
+\end{figure}
+
+Ví dụ cấu trúc một mẫu có P1 trống, P2/\allowbreak{}P3 có xe: thư mục sample\_\allowbreak{}XXXXXX/\allowbreak{} chứa P1-E-NONE.jpg, P2-F-49A-16289.jpg, P3-F-80A-13724.jpg và full/\allowbreak{}P1-E-NONE\_\allowbreak{}\_\allowbreak{}P2-F-49A-16289\_\allowbreak{}\_\allowbreak{}P3-F-80A-13724.jpg. Số XXXXXX là thứ tự mẫu thực tế. labels.jsonl liên kết số mẫu, session\_\allowbreak{}id, slots, full\_\allowbreak{}file, roi\_\allowbreak{}files, frame\_\allowbreak{}id và metadata nhận ảnh. slots là nhãn thật do người thu xác nhận; occupancy là dự đoán của Sensor, chỉ lưu để tham khảo. Pause giữ ảnh đang xem trong khi Sensor tiếp tục gửi. Collector và Gateway là hai server riêng; khi cùng dùng cổng 8443 thì chỉ chạy một server tại một thời điểm.
+
+
+Hình~\ref{fig:3-24} minh họa mẫu 70 trong bộ dữ liệu: P1/\allowbreak{}P2 trống, P3 có xe mang biển 51F-23864. Thư mục mẫu giữ ảnh toàn cảnh và ba ROI; labels.jsonl liên kết các đường dẫn với nhãn do người thu xác nhận.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-24.png}
+\caption{Tổ chức thư mục mẫu và ảnh toàn cảnh tương ứng trong parking\_\allowbreak{}dataset.}
+\label{fig:3-24}
+\end{figure}
+
+Mỗi ảnh toàn cảnh mang nhãn tổ hợp E/\allowbreak{}F của ba ô và biển số gắn với ô có xe; ROI được cắt theo tọa độ cố định nên ba ROI của cùng một ảnh phải nằm cùng một tập train hoặc validation. S1 dùng 128 ảnh train, 32 ảnh validation; S2 gồm 160 ảnh test để kiểm tra tổng quát hóa sang nhóm biển khác trong cùng mô hình.
+
+
+\FloatBarrier
+\Needspace{180pt}
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Phân chia bộ dữ liệu TinyML theo ảnh toàn cảnh và ROI.}\label{tab:3-9}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}@{}}
+\toprule
+\textbf{\textbf{Tập}} & \textbf{\textbf{Ảnh}} & \textbf{\textbf{ROI}} & \textbf{\textbf{FREE /\allowbreak{} OCCUPIED}} \\
+\midrule
+S1 train & 128 & 384 & 192 /\allowbreak{} 192 \\ \addlinespace[2pt]
+S1 validation & 32 & 96 & 48 /\allowbreak{} 48 \\ \addlinespace[2pt]
+S2 test & 160 & 480 & 240 /\allowbreak{} 240 \\ \addlinespace[2pt]
+Tổng & 320 & 960 & 480 /\allowbreak{} 480 \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Chuẩn bị dữ liệu. Hình~\ref{fig:3-25} mô tả phân hoạch theo ảnh toàn cảnh và phép tiền xử lý cố định áp dụng riêng trong từng tập. Đặc trưng được tính từ ảnh full giải mã tỉ lệ 1/\allowbreak{}8; ba tệp ROI lưu khi thu mẫu phục vụ đối chiếu và các mục đích sử dụng dữ liệu khác.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-25.png}
+\caption{Phân chia dữ liệu và tạo 256 đặc trưng đường viền cho mỗi ROI.}
+\label{fig:3-25}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Huấn luyện và đánh giá mô hình}
+
+Keras huấn luyện Logistic Regression qua lớp Dense(1) trên đặc trưng đường viền đã chuẩn hóa. Representative dataset chỉ lấy từ train S1 để hiệu chuẩn Full INT8. Hình~\ref{fig:3-26} trình bày các bước huấn luyện, gộp chuẩn hóa, chuyển đổi và đánh giá lại.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-26.png}
+\caption{Quy trình huấn luyện Logistic Regression, lượng tử hóa Full INT8 và đánh giá.}
+\label{fig:3-26}
+\end{figure}
+
+Công cụ huấn luyện là tinyml\_\allowbreak{}training/\allowbreak{}parking\_\allowbreak{}occupancy/\allowbreak{}train.py. Script đọc labels.jsonl và các ảnh của parking\_\allowbreak{}dataset, kiểm tra 320 mẫu, chia S1/\allowbreak{}S2, tạo đặc trưng, train Keras, chuyển INT8 và xuất evaluation.json. Ảnh toàn cảnh trong cùng bộ dữ liệu được PC Gateway dùng để thử YOLOv8n/\allowbreak{}PaddleOCR.
+
+
+Đường xử lý ảnh trên PC và ESP32-S3 phải giống nhau: giải mã, lấy ảnh xám 32 \ensuremath{\times} 32 từng ROI, trích biên rồi gộp thành lưới 16 \ensuremath{\times} 16 gồm 256 đặc trưng. Mô hình là Logistic Regression biểu diễn bằng lớp Keras Dense(1). Huấn luyện bằng dữ liệu S1; TFLiteConverter dùng representative dataset từ train để lượng tử hóa toàn bộ đầu vào, trọng số và đầu ra sang INT8. Sau chuyển đổi, script chạy lại tập validation/\allowbreak{}test bằng Interpreter và so sánh với bản float trước khi xuất model\_\allowbreak{}data.h cho firmware.
+
+
+Mỗi ROI lấy ảnh xám theo công thức gần đúng Y=(77R+150G+29B+128)>>8. Tại pixel, đặc trưng biên bằng min(255, 3\ensuremath{\times}(|Y-Y\_\allowbreak{}trái|+|Y-Y\_\allowbreak{}trên|)); trung bình từng khối 2\ensuremath{\times}2 biến lưới 32\ensuremath{\times}32 thành 16\ensuremath{\times}16. Ba vùng dùng x=[0,66), [66,134), [134,200) và y=[38,117) trên ảnh giải mã 200\ensuremath{\times}150. Huấn luyện hiện dùng pipeline cố định này, không áp dụng augmentation ngẫu nhiên hay CNN 96\ensuremath{\times}96 như hướng dự kiến ban đầu.
+
+
+Mô hình tính z=w\textsuperscript{T}x+b với 256 trọng số và một bias; p(OCCUPIED)=sigmoid(z). Script huấn luyện Dense(1) không gắn sigmoid và dùng BinaryCrossentropy(from\_\allowbreak{}logits=True). Adam có learning\_\allowbreak{}rate 0,01, L2=0,13, batch size 32, tối đa 120 epoch; EarlyStopping theo val\_\allowbreak{}loss với patience 20 và restore\_\allowbreak{}best\_\allowbreak{}weights. Ngưỡng z\ensuremath{\geq}0 tương ứng OCCUPIED, z<0 tương ứng FREE. Các siêu tham số được đặt cố định trong train.py.
+
+
+Đoạn mã 3.1. Khai báo mô hình trong tinyml\_\allowbreak{}training/\allowbreak{}parking\_\allowbreak{}occupancy/\allowbreak{}train.py.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+training_model = tf.keras.Sequential([
+    tf.keras.Input(shape=(256,), name="edge_features"),
+    tf.keras.layers.Dense(
+        1, kernel_regularizer=tf.keras.regularizers.L2(0.13),
+        name="occupied_logit",
+    ),
+])
+\end{Verbatim}
+
+Thống kê mean/\allowbreak{}std chỉ lấy từ train. Khi xuất model, w được chia std và bias trừ mean nhân trọng số mới để firmware nhận đặc trưng thô 0–255. Representative dataset cũng chỉ dùng train S1; converter yêu cầu TFLITE\_\allowbreak{}BUILTINS\_\allowbreak{}INT8 và input/\allowbreak{}output int8. Với artifact hiện tại, input scale=1, zero\_\allowbreak{}point=-128; output scale\ensuremath{\approx}0,04290966, zero\_\allowbreak{}point=-24. Firmware lượng tử hóa q=clip(round(x/\allowbreak{}scale+zero\_\allowbreak{}point)), Invoke rồi giải lượng tử output trước khi so ngưỡng 0.
+
+
+Việc chỉ tính mean/\allowbreak{}std từ tập train tuân theo hướng dẫn tránh rò rỉ dữ liệu của scikit-learn \cite{ref11}. Ngưỡng phân loại được giữ cố định tại 0, không tinh chỉnh theo S2; hạn chế về độ đa dạng dữ liệu được trình bày tại mục 5.2.
+
+
+Kết quả chạy minh chứng. Lần chạy lại xuất artifact vào artifacts/\allowbreak{}report\_\allowbreak{}run. Log tại Hình~\ref{fig:3-27} ghi nhận float và INT8 cùng đạt 100\% trên 384 ROI train, 96 ROI validation S1 và 480 ROI test S2. Các số liệu ở Bảng~\ref{tab:3-10} và Hình~\ref{fig:3-28} được đọc trực tiếp từ evaluation.json của lần chạy này.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-27.png}
+\caption{Log hoàn tất huấn luyện, kiểm thử float/\allowbreak{}INT8 và xuất các artifact.}
+\label{fig:3-27}
+\end{figure}
+
+\FloatBarrier
+\Needspace{180pt}
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Độ chính xác của mô hình float và INT8 trong lần chạy minh chứng.}\label{tab:3-10}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}@{}}
+\toprule
+\textbf{\textbf{Tập}} & \textbf{\textbf{Số ROI}} & \textbf{\textbf{Float}} & \textbf{\textbf{INT8}} \\
+\midrule
+S1 train & 384 & 100,0\% & 100,0\% \\ \addlinespace[2pt]
+S1 validation & 96 & 100,0\% & 100,0\% \\ \addlinespace[2pt]
+S2 test & 480 & 100,0\% & 100,0\% \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Ma trận nhầm lẫn. Trên S2, cả float và INT8 có 240 ROI FREE và 240 ROI OCCUPIED được phân loại đúng, không có phần tử ngoài đường chéo. Tại mỗi ô P1/\allowbreak{}P2/\allowbreak{}P3, ma trận gồm 80 FREE và 80 OCCUPIED đúng. Validation S1 có ma trận 48/\allowbreak{}48 trên hai lớp. Hình~\ref{fig:3-28} trình bày ma trận INT8 tổng và theo từng vị trí; kết quả float trùng các ma trận này.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-28.png}
+\caption{Ma trận nhầm lẫn INT8 trên tập S2, tổng hợp và theo P1–P3.}
+\label{fig:3-28}
+\end{figure}
+
+Kết quả trên phản ánh bộ dữ liệu 320 ảnh với ba xe mô hình, camera cố định và các điều kiện thu mẫu đã sử dụng. Bộ test S2 kiểm tra nhóm ảnh/\allowbreak{}biển khác trong cùng mô hình; kết quả này chưa suy rộng sang bãi xe hoặc góc quan sát mới.
+
+
+\FloatBarrier
+
+\subsubsection{Triển khai mô hình trên ESP32-S3}
+
+Script xuất parking\_\allowbreak{}occupancy.keras, parking\_\allowbreak{}occupancy\_\allowbreak{}int8.tflite, evaluation.json và model\_\allowbreak{}data.h. ESP32-S3 giải mã JPEG, tạo cùng 256 đặc trưng rồi chạy TFLite Micro INT8 tuần tự cho P1–P3. Kết quả suy luận là trạng thái E/\allowbreak{}F và logit của từng ROI; mô hình TinyML không phát hiện hoặc đọc biển số.
+
+
+Hình~\ref{fig:3-29} mô tả xuất mảng model, tích hợp firmware và suy luận tuần tự ba ROI. Bốn file của lần chạy minh chứng được lưu riêng; file INT8 có cùng nội dung byte với artifact INT8 trước đó. Minh chứng hoạt động trên bo được dẫn lại từ mục 3.2.1 và 3.3.1.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-29.png}
+\caption{Luồng xuất model và triển khai suy luận TinyML trên ESP32-S3.}
+\label{fig:3-29}
+\end{figure}
+
+TFLite Micro đăng ký duy nhất toán tử FullyConnected. Tensor arena được cấp tĩnh 16 KiB và căn chỉnh 16 byte; log khởi động tại Hình~\ref{fig:3-8} ghi nhận mức sử dụng qua arena\_\allowbreak{}used\_\allowbreak{}bytes() là 700 byte. RGB giải mã 200\ensuremath{\times}150\ensuremath{\times}3 cần 90.000 byte PSRAM; JPEG sao chép và scratch cần bộ nhớ bổ sung. Header model\_\allowbreak{}data.h chứa toàn bộ 1.480 byte TFLite, nên không cần nạp file .tflite riêng vào filesystem của bo. \cite{ref8}
+
+
+Tài liệu triển khai vi điều khiển \cite{ref9} mô tả model dưới dạng mảng C++, bộ đăng ký toán tử, vùng tensor arena và gọi Invoke; cấu trúc firmware hiện dùng đi theo quy trình này. Hướng dẫn full integer quantization \cite{ref10} yêu cầu dữ liệu representative để hiệu chuẩn dải số và kiểm tra lại model đã chuyển đổi. Dự án sử dụng TFLiteConverter của TensorFlow 2.20.0.
+
+
+Đoạn mã 3.2. Suy luận và chuyển logit thành nhãn trong edge\_\allowbreak{}inference.c.
+
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+computed.state[slot] = computed.logit[slot] >= 0.0f ? 'F' : 'E';
+\end{Verbatim}
+
+Minh chứng triển khai. Hình~\ref{fig:3-8} tại mục 3.2.1 ghi nhận model INT8 1.480 byte và tensor arena sử dụng 700/\allowbreak{}16.384 byte. Hình~\ref{fig:3-15} tại mục 3.3.1 ghi nhận kết quả P1–P3 và ACK đúng định danh khung; Hình~\ref{fig:3-11} cho phép đối chiếu trạng thái với ảnh tại PC.
+
+
+\FloatBarrier
+
+\subsubsection{AI nhận diện biển số trên PC Gateway}
+
+Mô hình và nguồn triển khai. Dịch vụ trên PC sử dụng bộ phát hiện biển số YOLOv8n với weights license\_\allowbreak{}plate\_\allowbreak{}detector.pt của AI-Traffic-Analysis; PaddleOCR đọc ký tự trong vùng biển. Cấu hình chạy hiện tại chọn PP-OCRv6\_\allowbreak{}small\_\allowbreak{}det và PP-OCRv6\_\allowbreak{}small\_\allowbreak{}rec. Nhóm tích hợp các mô hình có sẵn, không huấn luyện lại YOLO/\allowbreak{}OCR bằng bộ 320 ảnh dùng cho TinyML. Nguồn mô hình và mã tích hợp được dẫn tại \cite{ref14}.
+
+
+PC cắt ba ROI chứa biển, bỏ qua ô FREE, gửi ROI còn lại dạng PNG để tránh nén JPEG thêm lần nữa. YOLOv8n phát hiện vùng biển, PaddleOCR đọc ký tự; Gateway kiểm tra định dạng biển Việt Nam rồi gắn kết quả READ, UNREADABLE hoặc NO\_\allowbreak{}PLATE với đúng ô và frame\_\allowbreak{}id. Màu nền biển được phân loại từ vùng biển đã phát hiện. \cite{ref14}
+
+
+Tài liệu Ultralytics \cite{ref12} xác định YOLOv8 là họ mô hình phát hiện đối tượng; trong dự án, weights chuyên biệt trả hộp biển số. PaddleOCR \cite{ref13} cung cấp các khối phát hiện chữ và nhận dạng chuỗi. Nhóm chọn PP-OCRv6\_\allowbreak{}small để cân bằng khả năng đọc biển và thời gian xử lý trên CPU. Phép so sánh cấu hình CPU được ghi trong README dịch vụ AI có thời gian xử lý ba ROI khoảng 1,1 giây với small và 5,5 giây với medium; đây là số đo trên ảnh thử của dự án.
+
+
+\textbf{Đầu vào và liên kết dữ liệu.} Gateway gửi ROI dạng PNG tới dịch vụ AI tại 127.0.0.1:8080. Kết quả gồm hộp biển số, độ tin cậy detector, chuỗi ký tự và độ tin cậy OCR; Gateway chọn ứng viên, kiểm tra định dạng biển Việt Nam và gắn kết quả với ô P1–P3 cùng node\_\allowbreak{}id/\allowbreak{}boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}seq. Ô FREE chỉ được bỏ qua OCR khi nhãn thuộc đúng khung đang xử lý. Màu nền được xác định bằng đặc trưng HSV trong vùng biển đã phát hiện.
+
+
+\textbf{Phân biệt kết quả nhận diện.} READ biểu thị biển đọc được và hợp lệ; UNREADABLE là có vùng biển nhưng không thu được chuỗi hợp lệ; OCR\_\allowbreak{}UNAVAILABLE là dịch vụ lỗi, timeout hoặc phản hồi không sử dụng được. NO\_\allowbreak{}PLATE được ghi khi không phát hiện biển, hoặc khi Gateway chủ động bỏ qua OCR cho ô FREE thuộc đúng khung. Dữ liệu biển số được lưu cùng định danh khung và truyền theo luồng tại mục 3.4.
+
+
+Minh chứng nhận diện thành công. Hình~\ref{fig:3-30} ghi nhận hai khung 972 và 973 của phiên 3557317260. Gateway gọi OCR cho 2/\allowbreak{}3 ô, thu được P1=28A-25194/\allowbreak{}BLUE, P2=74A-10395/\allowbreak{}BLUE và P3=NO\_\allowbreak{}PLATE. Log ghi nhận kết quả được chuyển đến YoloUNO và CoreIOT. Độ tin cậy phát hiện tại P1 là 82–83\%, P2 là 85\%; độ tin cậy OCR được làm tròn thành 100\% trong log. Thời gian tác vụ xử lý hai ROI lần lượt là 663 ms và 742 ms; thống kê trên nhiều khung hơn được trình bày tại Chương 4.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-30.png}
+\caption{Log nhận diện biển số, màu nền và chuyển kết quả từ Gateway đến YoloUNO/\allowbreak{}CoreIOT.}
+\label{fig:3-30}
+\end{figure}
+
+Hiển thị ảnh và kết quả khác thời điểm. Hình~\ref{fig:3-31} hiển thị ảnh khung 1:3557317260:907, trạng thái FFE và thông báo đang đọc biển. Hai biển 28A-25194 tại P1, 74A-10395 tại P2 được giữ từ khung 38, với tuổi kết quả hơn một giờ; giao diện đồng thời báo Suy giảm. Khi OCR chưa khả dụng, giao diện giữ kết quả cũ kèm tuổi để người vận hành nhận biết.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-31.png}
+\caption{Dashboard đang chờ OCR và hiển thị biển số từ khung cũ kèm tuổi kết quả.}
+\label{fig:3-31}
+\end{figure}
+
+Đánh giá nhận diện. Log Hình~\ref{fig:3-30} xác nhận dịch vụ đọc đúng biển số trên hai khung và liên kết kết quả với P1/\allowbreak{}P2. Độ chính xác trên nhiều khung được đánh giá trong phép thử KT02 (Chương 4): 36/\allowbreak{}36 lượt ROI có xe được đọc đúng trên 14 ảnh FFF/\allowbreak{}FFE, sáu ROI FREE được bỏ qua OCR đúng quy định.
+
+
+\FloatBarrier
+
+\subsection{Nền tảng CoreIOT}
+
+\FloatBarrier
+
+\subsubsection{Device profile, template và dashboard}
+
+CoreIOT cung cấp Dashboard giám sát và điều khiển từ xa cho hệ thống. PC Gateway xác thực thiết bị bằng access token và trao đổi MQTT với nền tảng; Sensor Camera và YoloUNO không kết nối trực tiếp CoreIOT. Các widget được cấu hình để hiển thị trạng thái ba ô, biển số, màu nền biển, số xe, cảnh báo và trạng thái cổng.
+
+
+Telemetry được gửi theo các khóa P1/\allowbreak{}P2/\allowbreak{}P3, P1\_\allowbreak{}plate/\allowbreak{}P1\_\allowbreak{}plate\_\allowbreak{}color tương ứng từng ô, free, occupied, unknown, data\_\allowbreak{}quality, last\_\allowbreak{}plate, last\_\allowbreak{}plate\_\allowbreak{}slot, last\_\allowbreak{}plate\_\allowbreak{}color, parking\_\allowbreak{}full, gate, gate\_\allowbreak{}open và gate\_\allowbreak{}locked. Gateway publish phần thay đổi và gửi lại đầy đủ theo chu kỳ 60 giây hoặc khi kết nối lại. Các thuộc tính gate\_\allowbreak{}state, gate\_\allowbreak{}locked phục vụ widget điều khiển. Access token và các khóa bí mật không được đưa vào báo cáo.
+
+
+Lệnh từ Dashboard đi theo CoreIOT \ensuremath{\rightarrow} PC Gateway \ensuremath{\rightarrow} USB CDC \ensuremath{\rightarrow} YoloUNO; phản hồi quay lại theo command\_\allowbreak{}result và RPC response. Gateway phân biệt kết quả áp dụng, từ chối hoặc lỗi liên kết; các lệnh điều khiển được trả kết quả theo command\_\allowbreak{}result hoặc theo lỗi liên kết, hết thời hạn. Chuỗi RPC mở/\allowbreak{}đóng thực tế đã được ghi nhận tại Hình~\ref{fig:3-19}. Các topic sử dụng tương thích với MQTT device API được mô tả trong tài liệu ThingsBoard \cite{ref7}.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các topic và phương thức RPC sử dụng với CoreIOT.}\label{tab:3-11}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.48000\linewidth-3.840pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.52000\linewidth-4.160pt\relax}@{}}
+\toprule
+\textbf{\textbf{Topic /\allowbreak{} method}} & \textbf{\textbf{Vai trò}} \\
+\midrule
+v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}telemetry & Publish telemetry \\ \addlinespace[2pt]
+v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}attributes & Mirror gate\_\allowbreak{}open \ensuremath{\rightarrow} gate\_\allowbreak{}state; gate\_\allowbreak{}locked \\ \addlinespace[2pt]
+v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}request/\allowbreak{}+ & Subscribe RPC \\ \addlinespace[2pt]
+v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}response/\allowbreak{}\{id\} & Trả kết quả theo request id \\ \addlinespace[2pt]
+getStateGate & Trả boolean trạng thái cổng \\ \addlinespace[2pt]
+setStateGate & Nhận boolean hoặc value trong params \\ \addlinespace[2pt]
+setGate & Nhận OPEN/\allowbreak{}CLOSE; phản hồi chi tiết \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Minh chứng Dashboard. Hình~\ref{fig:3-32} cho thấy Parking Dashboard gồm các thẻ ô đỗ, trạng thái cổng, biểu đồ số xe và bảng dữ liệu theo thời gian. P1/\allowbreak{}P2 có dữ liệu biển số 28A-25194, 74A-10395 và màu BLUE; bảng thời gian hiển thị các giá trị trạng thái, occupied, free và parking\_\allowbreak{}full nhận từ Gateway. Các widget phục vụ theo dõi dữ liệu và thao tác điều khiển trên trình duyệt.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-32.png}
+\caption{Dashboard CoreIOT hiển thị dữ liệu ô đỗ, phương tiện, cổng và chuỗi thời gian.}
+\label{fig:3-32}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Cảnh báo và notification}
+
+Gateway xác định bãi đầy khi cả ba ô đều có xe trong hai quan sát hợp lệ liên tiếp. Khi số xe giảm còn tối đa hai trong hai quan sát hợp lệ liên tiếp, cảnh báo được xóa. Cấu hình tương ứng ngưỡng bật >80\% và ngưỡng tắt <70\% trên mô hình ba ô. Gói trùng, dữ liệu thiếu hoặc quá hạn không tạo quan sát xác nhận mới; khi dữ liệu không hợp lệ, chuỗi đếm bị hủy nhưng trạng thái cảnh báo đang bật được giữ.
+
+
+Gateway gửi parking\_\allowbreak{}full lên CoreIOT; cấu hình cảnh báo và notification phía nền tảng tạo thông báo cho người vận hành. Hình~\ref{fig:3-33} ghi nhận notification New alarm PARKING\_\allowbreak{}FULL, thông báo Parking Lot Full! với nội dung cả ba chỗ đỗ đã có xe, mức Critical; danh sách còn hiển thị một alarm đã được cleared. Đây là minh chứng thông báo đã xuất hiện trên tài khoản người dùng CoreIOT, bên cạnh telemetry trạng thái bãi đầy.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-33.png}
+\caption{Notification bãi đầy và trạng thái alarm trên CoreIOT.}
+\label{fig:3-33}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Giám sát và ghi nhận sự kiện trên Dashboard}
+
+Giao diện Dashboard tự thiết kế hỗ trợ phát hiện và ghi nhận sự kiện. Ngoài ảnh camera và điều khiển, giao diện hiển thị cảnh báo bãi đầy, trạng thái kết nối, thống kê xử lý dữ liệu và nhật ký. Sự kiện cảnh báo được lưu kèm thời điểm và định danh khung trong bộ nhớ phiên chạy; dữ liệu khung hình, biển số và lệnh cổng được lưu trong SQLite.
+
+
+Phát hiện sự kiện đầy bãi. Hình~\ref{fig:3-34} hiển thị X-Occupancy=FFF, không còn chỗ trống, tỷ lệ lấp đầy 100\% và thanh cảnh báo parking\_\allowbreak{}full đang bật. Thanh cảnh báo ghi thời điểm kích hoạt 21:37:09 tại khung 1:3557317260:499; ảnh đang xem thuộc khung 853. Thời điểm kích hoạt được giữ lại để tra cứu, độc lập với khung đang hiển thị.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-34.png}
+\caption{Dashboard tự thiết kế phát hiện bãi đầy và hiển thị thông tin sự kiện kích hoạt.}
+\label{fig:3-34}
+\end{figure}
+
+Theo dõi tình trạng hệ thống. Hình~\ref{fig:3-35} thể hiện Gateway API, Sensor, liên kết YoloUNO và MQTT CoreIOT đang hoạt động, trong khi dịch vụ đọc biển số báo lỗi. Khu vực Cần xử lý nêu lỗi gọi dịch vụ và số khung OCR bị bỏ do hàng đợi. Các giá trị này mô tả thời điểm chụp, giúp người vận hành phân biệt đường nhận ảnh với đường xử lý AI; log nhận diện thành công ở thời điểm sau được trình bày tại Hình~\ref{fig:3-30}.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-35.png}
+\caption{Trang Hệ thống hiển thị kết nối, luồng dữ liệu và các vấn đề cần xử lý.}
+\label{fig:3-35}
+\end{figure}
+
+Ghi nhận và tra cứu. Hình~\ref{fig:3-36} hiển thị các bản ghi khung hình, trạng thái FFF, tuổi ảnh, chất lượng ghép và liên kết Xem ảnh. Giao diện có các nhóm Biển số, Lệnh cổng và bộ đếm năm Sự kiện cảnh báo; thanh cảnh báo giữ thời điểm/\allowbreak{}khung kích hoạt. Các sự kiện được phần mềm ghi nhận trong phiên chạy và đưa lên Dashboard; bản ghi khung, biển số và lệnh được truy vấn từ cơ sở dữ liệu.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_3-36.png}
+\caption{Trang Nhật ký hiển thị lịch sử khung hình và nhóm sự kiện cảnh báo đã ghi nhận.}
+\label{fig:3-36}
+\end{figure}

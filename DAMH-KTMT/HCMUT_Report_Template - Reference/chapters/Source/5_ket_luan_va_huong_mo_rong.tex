@@ -1,0 +1,54 @@
+\section{Kết luận và hướng mở rộng}
+
+\FloatBarrier
+
+\subsection{Kết quả đạt được}
+
+Nhóm đã hiện thực hệ thống bãi đỗ xe ba ô theo kiến trúc xử lý phân tán: Sensor Camera phân loại trạng thái tại biên; YoloUNO giám sát và điều khiển cục bộ; PC Gateway nhận diện biển số, lưu trữ và kết nối CoreIOT. Bảng~\ref{tab:5-1} đối chiếu các tính năng tại mục 1.4 với kết quả đã trình bày ở Chương 3 và Chương 4. “Hoàn thành” nghĩa là chức năng đã hiện thực và có minh chứng vận hành; mức đáp ứng các chỉ tiêu hiệu năng được nêu riêng ở cuối mục.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Tổng hợp kết quả thực hiện các tính năng.}\label{tab:5-1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.09000\linewidth-1.440pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15000\linewidth-2.400pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.76000\linewidth-12.160pt\relax}@{}}
+\toprule
+\textbf{\textbf{Tính năng}} & \textbf{\textbf{Trạng thái}} & \textbf{\textbf{Kết quả /\allowbreak{} đối chiếu}} \\
+\midrule
+F01 & Hoàn thành & Đã có công cụ thu 320 mẫu, huấn luyện và nhúng TinyML INT8. Test S2 đúng 480/\allowbreak{}480 ROI (mục 3.5); lượt chạy trực tiếp đúng 42/\allowbreak{}42 ROI, chu kỳ trung bình 4,997 s (KT01–KT02). \\ \addlinespace[2pt]
+F02 & Hoàn thành & ESP-NOW có APP\_\allowbreak{}ACK và xử lý dữ liệu quá hạn (mục 3.2–3.3); nhận 14/\allowbreak{}14 ACK trong lượt KT01. \\ \addlinespace[2pt]
+F03 & Hoàn thành & LED/\allowbreak{}OLED và Web AP hiển thị ô đỗ, số chỗ khả dụng và ô đề xuất (mục 3.2.2–3.2.3). \\ \addlinespace[2pt]
+F04 & Hoàn thành & Đã hiện thực AUTO/\allowbreak{}MANUAL, cảm biến và liên động barrier (mục 3.2.2). KT04 xác nhận 3/\allowbreak{}3 lệnh CLOSE khi cổng đã đóng; không đo hành trình servo. \\ \addlinespace[2pt]
+F05 & Hoàn thành & Webserver AP hỗ trợ giám sát, điều khiển và mở khẩn cấp (mục 3.2.3). \\ \addlinespace[2pt]
+F06 & Hoàn thành & YOLOv8n/\allowbreak{}PaddleOCR, màu nền và liên kết theo ô (mục 3.5.4); KT02 đọc đúng 36/\allowbreak{}36 lượt có xe nền xanh. \\ \addlinespace[2pt]
+F07 & Hoàn thành & Ghép dữ liệu cùng khung, lưu SQLite và ảnh (mục 3.4); KT03 truy xuất đúng 14/\allowbreak{}14 khung COMPLETE. \\ \addlinespace[2pt]
+F08 & Hoàn thành & Dashboard có giám sát, lệnh cổng, chụp/\allowbreak{}reset và tra cứu lịch sử (mục 3.4, 3.7); KT03–KT04 kiểm tra lịch sử và phản hồi CLOSE. \\ \addlinespace[2pt]
+F09 & Hoàn thành & Telemetry, Dashboard và RPC CoreIOT đã có minh chứng (mục 3.3.3, 3.6.1). Chưa đo độ trễ cập nhật Cloud đầu cuối trong Chương 4. \\ \addlinespace[2pt]
+F10 & Hoàn thành & Cảnh báo và notification bãi đầy được ghi nhận ở mục 3.6.2; KT03 xác nhận xóa cảnh báo sau hai khung FFE hợp lệ liên tiếp. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Các phép thử cơ bản ghi nhận chu kỳ gần 5 giây, ảnh và trạng thái nhất quán, cùng phản hồi lệnh CLOSE dưới 2 giây. Tỷ lệ ACK 14/\allowbreak{}14 và OCR 36/\allowbreak{}36 chỉ áp dụng cho lượt quan sát ngắn; chưa đủ để kết luận độ tin cậy truyền thông \ensuremath{\geq}99\% hoặc độ chính xác OCR \ensuremath{\geq}95\% trên mọi điều kiện. Chỉ tiêu độ trễ cập nhật CoreIOT \ensuremath{\leq}5 giây chưa có phép đo đầu cuối tương ứng; khả năng vận hành cục bộ khi Gateway ngừng hoạt động (chỉ tiêu 7, Bảng~\ref{tab:1-2}) cũng chưa được kiểm thử trong Chương 4.
+
+
+\FloatBarrier
+
+\subsection{Hạn chế}
+
+Bộ dữ liệu chỉ có ba xe mô hình, camera cố định và điều kiện ánh sáng giới hạn; kết quả chưa đại diện cho bãi đỗ thực tế. TinyML phân loại E/\allowbreak{}F, không nhận diện biển số; OCR và màu nền phụ thuộc chất lượng ảnh, vùng quan sát và dịch vụ AI trên PC. Chu kỳ 5 giây có thể bỏ qua biến động ngắn giữa hai lần chụp.
+
+
+ESP-NOW yêu cầu hai bo cùng kênh radio; thay mạng có thể phải cấu hình lại kênh AP của YoloUNO. Nhận diện biển số phụ thuộc PC Gateway, còn giám sát từ xa phụ thuộc Internet/\allowbreak{}CoreIOT. Telemetry không được đệm để gửi bù khi mất kết nối. HTTPS dùng chứng chỉ tự ký theo IP PC; MQTT hiện dùng cổng 1883. Hệ thống chưa được kiểm chứng dài hạn hoặc chứng nhận an toàn cơ khí; lượt thử Chương 4 không đo hành trình servo và toàn bộ điều kiện liên động.
+
+
+\FloatBarrier
+
+\subsection{Hướng mở rộng}
+
+Hướng ưu tiên là mở rộng dữ liệu theo xe, ánh sáng và vị trí camera; đánh giá trên cảnh độc lập và hiệu chuẩn lại ROI. Tiếp theo, thực hiện đo dài hạn về mất gói, độ trễ từ lúc chụp đến Cloud và phản hồi điều khiển; kiểm tra barrier, cảm biến và khả năng phục hồi khi mất kết nối. Khi triển khai thực tế, cần bổ sung xác thực quản trị, bảo vệ MQTT bằng TLS, lưu đệm telemetry và cơ chế quản lý chứng chỉ phù hợp. Mở rộng số ô phải đi kèm đánh giá lại khả năng quan sát và tài nguyên xử lý.

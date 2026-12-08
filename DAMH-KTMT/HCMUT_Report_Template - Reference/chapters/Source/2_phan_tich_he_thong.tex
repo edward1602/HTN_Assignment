@@ -1,0 +1,445 @@
+\section{Phân tích hệ thống}
+
+\FloatBarrier
+
+\subsection{Kiến trúc tổng thể}
+
+Hệ thống được thiết kế theo kiến trúc xử lý phân tán, gồm bốn thành phần chính: Sensor Camera, YoloUNO, PC Gateway và nền tảng CoreIOT. Nhóm lựa chọn mô hình kết nối thông qua IoT Gateway, kết hợp xử lý tại thiết bị biên, điều khiển cục bộ và giám sát từ xa. Các thiết bị nhúng không kết nối trực tiếp với nền tảng CoreIOT mà trao đổi dữ liệu và lệnh điều khiển thông qua PC Gateway.
+
+
+\begin{itemize}
+
+\item \textbf{Sensor Camera}\textbf{:}
+
+\end{itemize}
+
+Sử dụng ESP32-S3 kết hợp camera OV2640 để thu thập hình ảnh theo chu kỳ danh định 5 giây. Hình ảnh được xử lý theo ba vùng quan tâm (ROI) tương ứng với các ô đỗ P1-P3. Mô hình TinyML lượng tử hóa INT8 được triển khai trên ESP32-S3 nhằm phân loại trạng thái từng ô thành FREE hoặc OCCUPIED.
+
+
+Kết quả xử lý được truyền trực tiếp đến YoloUNO thông qua ESP-NOW, kết hợp cơ chế xác nhận ở tầng ứng dụng (APP\_\allowbreak{}ACK). Đồng thời, hình ảnh JPEG và trạng thái ô đỗ tương ứng được gửi đến PC Gateway thông qua HTTPS, sử dụng thông tin định danh phiên khởi động và số khung hình để đảm bảo tính nhất quán của dữ liệu.
+
+
+\begin{itemize}
+
+\item \textbf{YoloUNO}\textbf{:}
+
+\end{itemize}
+
+Đảm nhiệm chức năng giám sát và điều khiển cục bộ. YoloUNO tiếp nhận trạng thái ô đỗ từ Sensor Camera, quản lý hệ thống LED, màn hình OLED, cảm biến hồng ngoại F\_\allowbreak{}IN/\allowbreak{}F\_\allowbreak{}OUT và điều khiển barrier ở hai chế độ AUTO và MANUAL theo các điều kiện liên động.
+
+
+Webserver tích hợp trên YoloUNO hoạt động thông qua Wi-Fi AP, cho phép người dùng theo dõi trạng thái bãi đỗ, vị trí đỗ xe đề xuất và thực hiện các thao tác điều khiển cục bộ.
+
+
+YoloUNO trao đổi lệnh điều khiển, kết quả nhận diện biển số, trạng thái cổng và phản hồi xử lý với PC Gateway thông qua giao tiếp nối tiếp sử dụng USB CDC theo cấu hình mặc định.
+
+
+\begin{itemize}
+
+\item \textbf{PC Gateway}\textbf{:}
+
+\end{itemize}
+
+Đảm nhiệm chức năng tổng hợp, xử lý, lưu trữ dữ liệu và kết nối hệ thống cục bộ với nền tảng đám mây. PC Gateway tiếp nhận hình ảnh và trạng thái ô đỗ từ Sensor Camera, sử dụng YOLOv8n để phát hiện vùng biển số và PaddleOCR để nhận dạng ký tự, kết hợp phân loại màu nền biển số.
+
+
+Kết quả xử lý được liên kết với từng ô đỗ, lưu trữ trong cơ sở dữ liệu SQLite và hiển thị trên Dashboard cục bộ. Kết quả nhận diện biển số theo từng ô được truyền đến YoloUNO. Thông tin biển số phục vụ giám sát và ghi nhận phương tiện, không được sử dụng trực tiếp để xác thực quyền ra vào.
+
+
+PC Gateway đồng thời thực hiện truyền telemetry lên CoreIOT, tiếp nhận lệnh RPC, phân phối lệnh đến YoloUNO và trả kết quả xử lý về nền tảng.
+
+
+\begin{itemize}
+
+\item \textbf{Nền tảng CoreIOT}\textbf{:}
+
+\end{itemize}
+
+Cung cấp môi trường giám sát và điều khiển từ xa thông qua Dashboard. CoreIOT tiếp nhận telemetry từ PC Gateway bằng giao thức MQTT, hiển thị trạng thái ô đỗ, thông tin phương tiện và trạng thái cổng, đồng thời hỗ trợ gửi lệnh điều khiển thông qua RPC và tiếp nhận dữ liệu phục vụ cảnh báo khi bãi đỗ đầy.
+
+
+\textbf{Luồng truyền thông giữa các thành phần}
+
+
+\begin{itemize}
+
+\item Sensor Camera \ensuremath{\rightarrow} YoloUNO: Truyền trạng thái ô đỗ thông qua ESP-NOW; YoloUNO gửi bản tin xác nhận theo chiều ngược lại.
+
+\item Sensor Camera \ensuremath{\rightarrow} PC Gateway: Truyền hình ảnh JPEG, trạng thái ô đỗ và thông tin định danh khung hình thông qua HTTPS.
+
+\item PC Gateway \ensuremath{\leftrightarrow} YoloUNO: Trao đổi lệnh điều khiển, kết quả nhận diện biển số, trạng thái cổng và phản hồi xử lý thông qua USB CDC với định dạng JSON.
+
+\item PC Gateway \ensuremath{\leftrightarrow} CoreIOT: Truyền telemetry, tiếp nhận RPC và gửi phản hồi xử lý thông qua MQTT.
+
+\end{itemize}
+
+Camera OV2640 kết nối với ESP32-S3 Sensor Camera qua DVP/\allowbreak{}SCCB. Trên YoloUNO, cảm biến hồng ngoại và LED kết nối qua GPIO, màn hình OLED qua I2C và servo điều khiển barrier qua PWM.
+
+
+Người dùng có thể dùng trình duyệt trên máy tính hoặc điện thoại để truy cập Webserver AP của YoloUNO và Dashboard CoreIOT. Dashboard PC Gateway chỉ cho phép truy cập từ trình duyệt trên chính máy PC chạy Gateway trong cấu hình hiện tại.
+
+
+\textbf{Lý do lựa chọn kiến trúc}
+
+
+Kiến trúc xử lý phân tán cho phép phân bổ tác vụ phù hợp với tài nguyên tính toán của từng thành phần. Tác vụ phân loại trạng thái ô đỗ được thực hiện trực tiếp trên thiết bị biên, trong khi các tác vụ thị giác máy tính có yêu cầu tính toán cao hơn và lưu trữ dữ liệu được triển khai trên PC Gateway.
+
+
+Việc tách chức năng điều khiển cục bộ khỏi Gateway và nền tảng đám mây giúp hệ thống duy trì khả năng giám sát trạng thái ô đỗ và điều khiển barrier khi Gateway ngừng hoạt động, với điều kiện Sensor Camera vẫn cung cấp dữ liệu hợp lệ và hai bo duy trì cùng kênh Wi-Fi để trao đổi ESP-NOW. Các chức năng nhận diện biển số và giám sát từ xa vẫn phụ thuộc vào những thành phần xử lý tương ứng.
+
+
+Hình~\ref{fig:2-1} trình bày kiến trúc tổng thể của hệ thống, thể hiện các thành phần chức năng, giao thức kết nối, hướng truyền dữ liệu và hướng trao đổi lệnh điều khiển.
+
+
+\clearpage
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,totalheight=0.86\textwidth,keepaspectratio]{graphics/report/architecture.pdf}
+\caption{Sơ đồ kiến trúc tổng thể hệ thống}
+\label{fig:2-1}
+\end{figure}
+\end{landscape}
+
+\FloatBarrier
+
+\subsection{Phân rã chức năng}
+
+Dựa trên danh sách tính năng được đề xuất tại mục 1.4, hệ thống được phân rã thành ba nhóm chức năng chính: thu nhận dữ liệu và vận hành cục bộ, phân tích và quản lý dữ liệu tại IoT Gateway, giám sát từ xa và cảnh báo. Mỗi nhóm bao gồm các chức năng thành phần tương ứng với các mã định danh F01–F10, làm cơ sở cho quá trình lựa chọn công nghệ, hiện thực và kiểm thử hệ thống.
+
+
+\begin{itemize}
+
+\item \textbf{Nhóm chức năng thu nhận dữ liệu và vận hành cục bộ (F01–F05)}
+
+\end{itemize}
+
+Nhóm chức năng này được thực hiện chủ yếu trên Sensor Camera và YoloUNO, bao gồm:
+
+
+\begin{itemize}
+
+\item \textbf{F01 – Thu thập hình ảnh và phân loại trạng thái ô đỗ:} Thu thập và gán nhãn dữ liệu, tiền xử lý, huấn luyện, đánh giá và xuất mô hình TinyML INT8 trên PC; chụp ảnh định kỳ, trích xuất đặc trưng và suy luận trạng thái từng ô đỗ trên ESP32-S3.
+
+\item \textbf{F02 – Truyền trạng thái ô đỗ:} Đóng gói và truyền dữ liệu qua ESP-NOW, xác nhận bản tin, kiểm tra tính hợp lệ và phát hiện dữ liệu quá hạn.
+
+\item \textbf{F03 – Hiển thị và đề xuất vị trí đỗ xe:} Hiển thị trạng thái từng ô thông qua LED và OLED, xác định số chỗ trống, số chỗ khả dụng và đề xuất vị trí đỗ xe.
+
+\item \textbf{F04 – Điều khiển cổng:} Tiếp nhận tín hiệu từ cảm biến hồng ngoại, xử lý điều kiện ra vào, điều khiển barrier ở chế độ AUTO/\allowbreak{}MANUAL, hỗ trợ mở khẩn cấp qua Web cục bộ và thực hiện các điều kiện liên động.
+
+\item \textbf{F05 – Giám sát và điều khiển qua Webserver:} Cung cấp giao diện Web cục bộ trên YoloUNO ở chế độ Wi-Fi AP để theo dõi trạng thái hệ thống và thực hiện các thao tác điều khiển.
+
+\item \textbf{Nhóm chức năng phân tích và quản lý dữ liệu tại IoT Gateway (F06–F08)}
+
+\end{itemize}
+
+Nhóm chức năng này được triển khai trên PC Gateway nhằm đảm nhiệm các tác vụ có yêu cầu cao hơn về tài nguyên tính toán và lưu trữ, bao gồm:
+
+
+\begin{itemize}
+
+\item \textbf{F06 – Nhận diện biển số phương tiện:} Phát hiện vùng biển số, nhận dạng ký tự, phân loại màu nền, liên kết kết quả với từng ô đỗ và chuyển kết quả đến YoloUNO.
+
+\item \textbf{F07 – Tổng hợp và lưu trữ dữ liệu:} Tiếp nhận hình ảnh và trạng thái ô đỗ, đối chiếu thông tin định danh phiên khởi động và số khung hình, đồng bộ kết quả nhận diện và lưu trữ lịch sử sự kiện.
+
+\item \textbf{F08 – Giám sát và điều khiển trên Dashboard cục bộ:} Hiển thị hình ảnh, trạng thái ô đỗ và thông tin phương tiện; tra cứu lịch sử, yêu cầu chụp ảnh, đặt lại số khung hình và điều khiển barrier.
+
+\item \textbf{Nhóm chức năng giám sát từ xa và cảnh báo (F09–F10)}
+
+\end{itemize}
+
+Nhóm chức năng này được thực hiện thông qua sự phối hợp giữa PC Gateway và nền tảng CoreIOT, bao gồm:
+
+
+\begin{itemize}
+
+\item \textbf{F09 – Giám sát và điều khiển từ xa:} Truyền telemetry lên CoreIOT, hiển thị thông tin trên Dashboard, tiếp nhận lệnh RPC, phân phối lệnh đến thiết bị và trả kết quả xử lý.
+
+\item \textbf{F10 – Cảnh báo bãi đỗ đầy:} Phát hiện bãi đầy khi cả ba ô đỗ đều có xe trong hai khung hình hợp lệ liên tiếp, cập nhật trạng thái cảnh báo và cung cấp dữ liệu phục vụ gửi thông báo trên CoreIOT.
+
+\end{itemize}
+
+Các nhóm chức năng phối hợp thông qua luồng trao đổi dữ liệu và lệnh điều khiển giữa các thành phần. Trong đó, chức năng xác định trạng thái ô đỗ và điều khiển cổng được thực hiện tại thiết bị biên, độc lập với tác vụ nhận diện biển số trên PC Gateway. Sự phân rã này giúp xác định rõ trách nhiệm của từng thành phần và làm cơ sở cho quá trình hiện thực, kiểm thử hệ thống.
+
+
+Hình~\ref{fig:2-2} trình bày sơ đồ phân rã chức năng tổng quan của hệ thống. Các Hình~\ref{fig:2-3}–2.5 trình bày phân rã chi tiết ba nhóm chức năng F01–F05, F06–F08 và F09–F10.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_2-2.png}
+\caption{Sơ đồ phân rã chức năng của hệ thống bãi đỗ xe thông minh.}
+\label{fig:2-2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_2-3.png}
+\caption{Phân rã chi tiết nhóm thu nhận và vận hành cục bộ (F01–F05).}
+\label{fig:2-3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_2-4.png}
+\caption{Phân rã chi tiết nhóm phân tích và quản lý trên Gateway (F06–F08).}
+\label{fig:2-4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_2-5.png}
+\caption{Phân rã chi tiết nhóm giám sát từ xa và cảnh báo (F09–F10).}
+\label{fig:2-5}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Phân lớp tính năng}
+
+\FloatBarrier
+
+\subsubsection{Lớp cảm biến}
+
+\textbf{Yêu cầu của lớp.} Thu nhận hình ảnh của ba ô P1–P3 để xác định trạng thái có xe/\allowbreak{}trống và cung cấp dữ liệu nhận diện biển số; phát hiện có vật cản tại lối ra vào bằng tín hiệu số. Camera lấy mẫu theo chu kỳ danh định 5 giây, còn cảm biến cổng được theo dõi cục bộ độc lập với chu kỳ ảnh. Chỉ tiêu \ensuremath{\geq} 95\% tại mục 1.3 áp dụng cho độ chính xác phân loại TinyML; chất lượng ảnh và khả năng phát hiện xe của cảm biến cổng cần được đánh giá theo điều kiện bố trí, ánh sáng và các tình huống ra vào.
+
+
+\textbf{Các phương án công nghệ.}
+
+
+\FloatBarrier
+\begin{center}
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Phương án}} & \textbf{\textbf{Khả năng đáp ứng}} & \textbf{\textbf{Điều kiện và đánh đổi}} \\
+\midrule
+Camera chung và cảm biến cổng & Một ảnh quan sát ba ô; đồng thời cung cấp dữ liệu cho nhận diện biển số. & Cần xử lý ảnh, bố trí camera cố định và ánh sáng phù hợp. \\ \addlinespace[2pt]
+Cảm biến tại từng ô & Hồng ngoại hoặc siêu âm phát hiện có xe tại từng vị trí; xử lý tín hiệu đơn giản. & Tăng số cảm biến, dây nối và công lắp đặt; vẫn cần camera nếu nhận diện biển số. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\textbf{Phương án được lựa chọn.} Sử dụng ESP32-S3 và OV2640, thu JPEG 1600\ensuremath{\times}1200 theo chu kỳ danh định 5 giây; truyền dữ liệu ảnh qua DVP và cấu hình camera qua SCCB. Hai cảm biến hồng ngoại Flying Fish tại F\_\allowbreak{}IN/\allowbreak{}F\_\allowbreak{}OUT cung cấp tín hiệu số qua GPIO cho YoloUNO để phát hiện xe qua cổng.
+
+
+\textbf{Lý do lựa chọn.} Một camera chung phù hợp mô hình ba ô và tận dụng cùng nguồn ảnh cho TinyML và OCR, giảm phần cứng tại từng ô. ESP32-S3 có PSRAM hỗ trợ lưu ảnh và suy luận; đổi lại cần tài nguyên xử lý và hiệu chuẩn vùng quan sát. Cảm biến cổng xử lý cục bộ giúp điều khiển không phải chờ chu kỳ ảnh. Hệ thống dùng nguồn cấp cố định, chưa đặt mục tiêu vận hành bằng pin; tầm quan sát phụ thuộc bố trí mô hình.
+
+
+\FloatBarrier
+
+\subsubsection{Lớp giao tiếp}
+
+\textbf{Yêu cầu của lớp.} Truyền trạng thái ô đỗ đến YoloUNO, ảnh và trạng thái cùng khung đến PC; trao đổi lệnh và phản hồi với thiết bị, đồng bộ dữ liệu và điều khiển từ xa. Kết nối phải phù hợp kích thước dữ liệu, độ trễ vận hành và khả năng kiểm tra tính nhất quán.
+
+
+\textbf{Các phương án công nghệ.}
+
+
+\FloatBarrier
+\begin{center}
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Kết nối}} & \textbf{\textbf{Phương án được chọn}} & \textbf{\textbf{So sánh với phương án khác}} \\
+\midrule
+Sensor – YoloUNO & ESP-NOW: trạng thái và APP\_\allowbreak{}ACK. & So với BLE hoặc chuyển tiếp qua Gateway, phù hợp bản tin nhỏ và trao đổi trực tiếp; cần thống nhất kênh Wi-Fi \cite{ref5}, \cite{ref6}. \\ \addlinespace[2pt]
+Sensor – PC & Wi-Fi/\allowbreak{}HTTPS POST ảnh định kỳ. & So với luồng video liên tục, phù hợp nhu cầu ảnh mỗi 5 giây; HTTPS cần cấu hình chứng thư và tài nguyên TLS. \\ \addlinespace[2pt]
+PC – YoloUNO & USB CDC mặc định; JSON hai chiều. & UART1 là lựa chọn thay thế, cần bộ chuyển USB–UART và dây TX/\allowbreak{}RX; UART1 được cấu hình 115200 baud. \\ \addlinespace[2pt]
+PC – CoreIOT & MQTT telemetry và RPC. & So với HTTP polling, cơ chế publish/\allowbreak{}subscribe phù hợp cập nhật và nhận lệnh; cần quản lý kết nối broker \cite{ref7}. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+Phương án được lựa chọn. ESP-NOW phục vụ liên kết cục bộ; HTTPS phục vụ đường ảnh; MQTT kết nối CoreIOT. PC và YoloUNO dùng USB CDC mặc định. Chỉ khi chuyển cấu hình sang UART1 mới sử dụng cổng UART phần cứng 115200 baud; không xem USB CDC là UART1.
+
+
+\begin{itemize}
+
+\item ESP-NOW: snapshot nhị phân gồm trạng thái ba ô và thông tin định danh phiên khởi động/\allowbreak{}khung hình; APP\_\allowbreak{}ACK xác nhận ở tầng ứng dụng. Cơ chế này bổ sung cho xác nhận ở tầng MAC của ESP-NOW \cite{ref5}.
+
+\item HTTPS: phần thân là JPEG; các header mang định danh thiết bị, phiên/\allowbreak{}khung, tuổi ảnh, chu kỳ chụp và X-Occupancy chứa ba ký tự E/\allowbreak{}F. Ảnh và trạng thái được gửi trong cùng yêu cầu, không đóng gói JPEG thành JSON.
+
+\item USB CDC hoặc UART1: mỗi dòng là một bản tin JSON, phân biệt bằng trường type, gồm hello, heartbeat, plate\_\allowbreak{}result, command và command\_\allowbreak{}result. Liên kết này trao đổi lệnh, biển số, trạng thái cổng và phản hồi; không truyền ảnh hay chuyển tiếp trạng thái ô đỗ từ YoloUNO về PC.
+
+\item MQTT: JSON telemetry gửi đến v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}telemetry; các client attributes phục vụ widget cổng được gửi đến v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}attributes. Ví dụ payload tương ứng:
+
+\end{itemize}
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+# Telemetry
+{"P1":"FREE","free":1,"parking_full":false}
+# Client attributes
+{"gate_state":false,"gate_locked":true}
+\end{Verbatim}
+
+\begin{itemize}
+
+\item RPC: nhận tại v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}request/\allowbreak{}+ và trả lời tại v1/\allowbreak{}devices/\allowbreak{}me/\allowbreak{}rpc/\allowbreak{}response/\allowbreak{}\{requestId\}. Ví dụ yêu cầu setGate dưới đây; Gateway trả kết quả xử lý tương ứng định danh yêu cầu \cite{ref7}.
+
+\end{itemize}
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framerule=0.3pt,framesep=2.5mm]
+{"method":"setGate","params":{"action":"OPEN"}}
+\end{Verbatim}
+
+\textbf{Lý do lựa chọn.} Phân tách đường ảnh và đường trạng thái phù hợp băng thông và tài nguyên của từng node. ESP-NOW trao đổi trực tiếp giữa hai bo, không cần router, nhưng yêu cầu hai bo cùng kênh vô tuyến. USB CDC tận dụng cáp sẵn có, giảm linh kiện và cấu hình so với UART1 rời, phù hợp PC đặt gần mô hình. Truyền ảnh định kỳ giảm tải mạng so với truyền video liên tục. MQTT giảm nhu cầu hỏi trạng thái lặp lại nhưng giám sát từ xa vẫn phụ thuộc Internet.
+
+
+\FloatBarrier
+
+\subsubsection{Lớp IoT Gateway}
+
+\textbf{Yêu cầu của lớp.} Tiếp nhận và tổng hợp ảnh–trạng thái, thực hiện AI/\allowbreak{}OCR, lưu lịch sử, cung cấp giao diện cục bộ và phân phối lệnh đến YoloUNO. Gateway cần đủ tài nguyên CPU, bộ nhớ và lưu trữ, đồng thời liên kết dữ liệu theo đúng phiên/\allowbreak{}khung hình.
+
+
+\textbf{Các phương án công nghệ.}
+
+
+\FloatBarrier
+\begin{center}
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Nền tảng}} & \textbf{\textbf{Khả năng phù hợp}} & \textbf{\textbf{Chi phí và độ phức tạp}} \\
+\midrule
+PC sẵn có & Chạy dịch vụ Python, AI/\allowbreak{}OCR, SQLite và Dashboard trên cùng máy. & Tận dụng phần cứng hiện có; kích thước và điện năng lớn hơn thiết bị nhúng chuyên dụng. \\ \addlinespace[2pt]
+Raspberry Pi & Phù hợp Gateway nhỏ gọn, chạy liên tục tại mô hình. & Cần mua phần cứng và kiểm tra tương thích thư viện, bộ nhớ, thời gian OCR trước khi chuyển. \\ \addlinespace[2pt]
+Xử lý chủ yếu trên Cloud & Có thể chuyển tải tính toán khỏi Gateway cục bộ. & Phụ thuộc đường truyền và dịch vụ; tăng công tích hợp, không phù hợp yêu cầu nhận diện cục bộ hiện tại. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+Phương án được lựa chọn. Chọn PC chạy Python: dịch vụ Gateway sử dụng FastAPI, SQLite và Dashboard HTTPS; dịch vụ AI/\allowbreak{}OCR chạy trên PC với cấu hình CPU mặc định. Gateway đảm nhiệm tổng hợp dữ liệu và phân phối lệnh, cung cấp giao diện local, chuyển kết quả biển số đến YoloUNO và kết nối MQTT với CoreIOT.
+
+
+\textbf{Lý do lựa chọn.} PC sẵn có đáp ứng nhu cầu tích hợp thư viện thị giác máy tính, lưu trữ và thử nghiệm, tránh bổ sung một nền tảng phần cứng mới. Đặt AI tại PC giảm tải cho ESP32-S3 và tránh phụ thuộc Internet khi đọc biển số. Đổi lại, PC và các dịch vụ liên quan phải được duy trì trong thời gian vận hành Gateway.
+
+
+Đồng bộ CoreIOT được thực hiện bằng MQTT device API: cập nhật telemetry khi giá trị thay đổi, gửi lại đầy đủ khi kết nối hoặc kết nối lại và theo chu kỳ đồng bộ; trạng thái cổng được phản chiếu qua client attributes. Gateway local tiếp nhận RPC từ CoreIOT, phân phối lệnh đến YoloUNO và gửi phản hồi xử lý. Khi PC dừng, YoloUNO vẫn điều khiển cục bộ nếu Sensor tiếp tục gửi dữ liệu ESP-NOW hợp lệ.
+
+
+\FloatBarrier
+
+\subsubsection{Lớp trí tuệ nhân tạo}
+
+\textbf{Yêu cầu của lớp.} Giải quyết hai bài toán độc lập: phân loại FREE/\allowbreak{}OCCUPIED cho ba ROI và phát hiện, đọc biển số tại từng ô có xe. Cần xác định đầu vào/\allowbreak{}đầu ra, vị trí suy luận và công cụ huấn luyện, bảo đảm mô hình phù hợp tài nguyên thiết bị.
+
+
+\textbf{Các phương án công nghệ.}
+
+
+\FloatBarrier
+\begin{center}
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Phương án}} & \textbf{\textbf{Tài nguyên và dữ liệu}} & \textbf{\textbf{Mức độ phù hợp}} \\
+\midrule
+Logistic Regression tại Edge; YOLO/\allowbreak{}OCR tại PC & Đặc trưng đường viền và bộ phân loại nhỏ trên ESP32-S3; tác vụ ảnh nặng hơn tại PC. & Được chọn cho camera cố định và bộ dữ liệu mô hình hiện tại. \\ \addlinespace[2pt]
+CNN phân loại ROI trên ESP32-S3 & Có thể học đặc trưng trực tiếp; cần lựa chọn kiến trúc, dữ liệu và bộ nhớ phù hợp. & Cần đánh giá lại độ chính xác và chi phí suy luận, không mặc định tốt hơn mô hình hiện tại. \\ \addlinespace[2pt]
+Đưa toàn bộ AI lên PC/\allowbreak{}Cloud & Giảm yêu cầu suy luận tại Sensor nhưng tăng phụ thuộc thành phần xử lý ngoài. & Không phù hợp mục tiêu phân loại và cung cấp trạng thái cục bộ độc lập với PC. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+Phương án được lựa chọn. Trên PC, nhóm sử dụng công cụ thu mẫu để thu thập và gán nhãn 320 ảnh toàn cảnh, tương ứng 960 ảnh ROI. Python và TensorFlow/\allowbreak{}Keras được dùng để huấn luyện bộ phân loại Logistic Regression với đặc trưng đường viền, đánh giá và xuất mô hình Full INT8 TFLite; TFLite Micro thực hiện suy luận trên ESP32-S3 \cite{ref8}–\cite{ref10}. Đầu vào là ba ROI, đầu ra là trạng thái E/\allowbreak{}F tương ứng P1–P3. Trạng thái UNKNOWN do hệ thống gán khi thiếu hoặc quá hạn dữ liệu.
+
+
+Lý do lựa chọn. Bộ phân loại tuyến tính phù hợp đặc trưng được thiết kế cho góc nhìn cố định, có ít tham số và yêu cầu tính toán thấp hơn các kiến trúc CNN nhiều lớp. INT8 và TFLite Micro phù hợp triển khai trên vi điều khiển \cite{ref8}–\cite{ref10}. Dữ liệu được chia theo ảnh toàn cảnh để các ROI của cùng một khung thuộc cùng một tập \cite{ref11}.
+
+
+Trên PC Gateway, YOLOv8n phát hiện vùng biển số và PaddleOCR nhận dạng ký tự \cite{ref12}, \cite{ref13}; kết hợp phân loại màu nền. Đầu vào là ảnh và trạng thái ô cùng khung; đầu ra là biển số, màu nền và vị trí ô tương ứng. Dịch vụ AI được triển khai trên CPU của PC hiện có. Chi tiết tiền xử lý, cấu trúc mô hình và suy luận được trình bày tại Chương 3.
+
+
+\FloatBarrier
+
+\subsubsection{Lớp ứng dụng và nền tảng CoreIOT}
+
+\textbf{Yêu cầu của lớp.} Cung cấp giám sát và điều khiển tại mô hình, tra cứu lịch sử tại PC và truy cập từ xa qua CoreIOT; hiển thị nhất quán ô đỗ, biển số, cổng và kết nối. Lựa chọn ứng dụng cần phù hợp tài nguyên webserver trên ESP32-S3 và không làm mất khả năng vận hành cục bộ.
+
+
+\textbf{Các phương án công nghệ.}
+
+
+\FloatBarrier
+\begin{center}
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.33333\linewidth-5.333pt\relax}@{}}
+\toprule
+\textbf{\textbf{Phương án}} & \textbf{\textbf{Ưu điểm trong phạm vi hệ thống}} & \textbf{\textbf{Điều kiện và đánh đổi}} \\
+\midrule
+Web cục bộ và Dashboard CoreIOT & Web AP và CoreIOT dùng trên PC/\allowbreak{}điện thoại; Dashboard Gateway chỉ truy cập từ chính PC. & Cần duy trì giao diện tại YoloUNO, PC và cấu hình trên CoreIOT. \\ \addlinespace[2pt]
+Chỉ Dashboard trên Cloud & Tập trung giao diện và quản lý từ xa. & Vận hành qua giao diện phụ thuộc Internet; không đáp ứng đầy đủ nhu cầu truy cập AP cục bộ. \\ \addlinespace[2pt]
+Ứng dụng mobile riêng & Có thể thiết kế trải nghiệm chuyên biệt. & Tăng công phát triển, phân phối và bảo trì; chưa cần thiết cho mô hình hiện tại. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+Phương án được lựa chọn. Webserver YoloUNO hoạt động ở Wi-Fi AP để giám sát và điều khiển cục bộ. Dashboard PC hiển thị ảnh, kết quả AI, trạng thái cổng, các nút điều khiển và lịch sử sự kiện. Trên CoreIOT, thiết bị và device profile xác định cấu hình kết nối MQTT; template Dashboard liên kết widget với các khóa telemetry, attributes và phương thức RPC của Gateway. Các widget thể hiện trạng thái P1–P3, số chỗ trống, biển số, trạng thái cổng và phản hồi lệnh. Dashboard PC cung cấp giao diện giám sát, điều khiển và tra cứu lịch sử tại Gateway.
+
+
+\textbf{Lý do lựa chọn.} Web gọn trên YoloUNO tiết kiệm tài nguyên so với đưa xử lý ảnh hoặc giao diện nặng lên thiết bị; trình duyệt giảm nhu cầu cài ứng dụng riêng. PC phù hợp hiển thị ảnh và tra cứu SQLite, còn CoreIOT cung cấp truy cập từ xa trên nền tảng sẵn có, giảm công xây dựng hạ tầng Cloud. Đổi lại, giao diện từ xa phụ thuộc Internet và PC; tốc độ cập nhật phụ thuộc chu kỳ chụp 5 giây và đường truyền.
+
+
+Cảnh báo F10 sử dụng trạng thái bãi đầy do PC xác định từ ba ô hợp lệ và cung cấp telemetry parking\_\allowbreak{}full cho alarm/\allowbreak{}notification trên CoreIOT. Khi điều kiện bãi đầy được xác nhận, nền tảng sử dụng cấu hình cảnh báo và kênh notification để thông báo đến người vận hành. Cách bố trí này kết hợp xử lý dữ liệu tại Gateway với chức năng thông báo từ xa của CoreIOT.
+
+
+\FloatBarrier
+
+\subsection{Danh sách thiết bị phần cứng}
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Danh sách thiết bị phần cứng}\label{tab:2-2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.06000\linewidth-1.920pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.24000\linewidth-7.680pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19000\linewidth-6.080pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.05000\linewidth-1.600pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.46000\linewidth-14.720pt\relax}@{}}
+\toprule
+\textbf{\textbf{STT}} & \textbf{\textbf{Thiết bị /\allowbreak{} Linh kiện}} & \textbf{\textbf{Giao tiếp}} & \textbf{\textbf{SL}} & \textbf{\textbf{Vai trò trong hệ thống}} \\
+\midrule
+1 & Bo ESP32-S3 có PSRAM (Sensor Node) & DVP/\allowbreak{}SCCB; Wi-Fi, ESP-NOW & 1 & Thu nhận ảnh từ OV2640, suy luận TinyML cho P1–P3; gửi ảnh/\allowbreak{}trạng thái đến PC và trạng thái đến YoloUNO. \\ \addlinespace[2pt]
+2 & Module camera OV2640 & DVP/\allowbreak{}SCCB & 1 & Cung cấp ảnh toàn cảnh ba ô đỗ cho Sensor Node. \\ \addlinespace[2pt]
+3 & Bo YoloUNO & ESP-NOW; Wi-Fi AP; USB CDC; GPIO, I2C, PWM & 1 & Tiếp nhận trạng thái ô, quản lý ngoại vi và điều khiển barrier; cung cấp Web local và trao đổi dữ liệu với PC. \\ \addlinespace[2pt]
+4 & Cảm biến hồng ngoại Flying Fish & GPIO (tín hiệu số) & 2 & Phát hiện xe tại F\_\allowbreak{}IN và F\_\allowbreak{}OUT, phục vụ máy trạng thái điều khiển barrier và các điều kiện liên động. \\ \addlinespace[2pt]
+5 & LED báo trạng thái ô đỗ & GPIO & 3 & Hiển thị trạng thái ba ô P1–P3: FREE sáng, OCCUPIED tắt, UNKNOWN nhấp nháy. \\ \addlinespace[2pt]
+6 & Màn hình OLED & I2C & 1 & Hiển thị số ô trống, trạng thái P1–P3 và thông tin cổng/\allowbreak{}cảnh báo. \\ \addlinespace[2pt]
+7 & Servo điều khiển barrier & PWM & 1 & Thực hiện chuyển động đóng/\allowbreak{}mở thanh chắn theo lệnh từ YoloUNO. \\ \addlinespace[2pt]
+8 & PC & Wi-Fi/\allowbreak{}LAN; USB CDC & 1 & Chạy PC Gateway và dịch vụ AI; tiếp nhận ảnh qua HTTPS, xử lý biển số, lưu lịch sử và kết nối CoreIOT qua MQTT. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}

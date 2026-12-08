@@ -1,0 +1,289 @@
+\section{Giới thiệu}
+
+\FloatBarrier
+
+\subsection{Phát biểu vấn đề}
+
+Trong quá trình quản lý và vận hành bãi đỗ xe, việc xác định vị trí còn trống, nhận diện phương tiện và kiểm soát hoạt động ra vào là những yêu cầu thiết yếu. Phương pháp giám sát thủ công đòi hỏi người quản lý phải thường xuyên quan sát nhiều vị trí, gây khó khăn trong việc cập nhật trạng thái ô đỗ, theo dõi phương tiện và đối chiếu lịch sử các sự kiện. Do đó, cần xây dựng một hệ thống có khả năng tự động thu thập, xử lý và cung cấp thông tin, đồng thời hỗ trợ giám sát và điều khiển từ xa.
+
+
+Bên cạnh đó, việc tích hợp trí tuệ nhân tạo vào hệ thống IoT đặt ra những thách thức về tài nguyên tính toán trên thiết bị nhúng, khả năng truyền thông giữa các thiết bị và tính nhất quán của dữ liệu giữa các thành phần xử lý. Đặc biệt, trạng thái ô đỗ, hình ảnh quan sát và thông tin nhận diện biển số cần được đồng bộ để phản ánh chính xác tình trạng thực tế của bãi đỗ xe.
+
+
+Xuất phát từ những vấn đề trên, nhóm đề xuất xây dựng hệ thống giám sát bãi đỗ xe thông minh dựa trên IoT, kết hợp TinyML tại thiết bị biên và AI tại IoT Gateway. Hệ thống được triển khai trên mô hình ba ô đỗ P1-P3, sử dụng một camera chung để xác định trạng thái các ô đỗ, kết hợp nhận diện biển số, điều khiển cổng, ghi nhận sự kiện và giám sát từ xa thông qua nền tảng CoreIOT. Qua đó, nhóm hướng đến việc đánh giá khả năng phối hợp giữa xử lý tại biên, xử lý tại Gateway và nền tảng đám mây trong điều kiện tài nguyên phần cứng hạn chế.
+
+
+\FloatBarrier
+
+\subsection{Các giải pháp liên quan}
+
+Các giải pháp được khảo sát theo hai nhu cầu: kiểm soát phương tiện ra/\allowbreak{}vào và xác định trạng thái từng ô đỗ. Nhóm đối chiếu với ba hệ thống thương mại và một nghiên cứu xử lý ảnh tại biên. Chức năng chỉ được ghi nhận trong phạm vi mô tả của nguồn thông tin được công khai.
+
+
+\FloatBarrier
+
+\subsubsection{Hệ thống quản lý bãi đỗ xe sử dụng thẻ từ và camera}
+
+Tổng quan: KZ-iParking của KZTEK kết hợp thẻ RFID, camera, máy tính và barrier để quản lý xe ra/\allowbreak{}vào \cite{ref1}.
+
+
+Nguyên lý và công nghệ: Khi vào, mã thẻ được lưu cùng ảnh, biển số và thời điểm. Khi ra, hệ thống đọc thẻ, chụp lại biển số và đối chiếu bản ghi để điều khiển barrier hoặc cảnh báo \cite{ref1}.
+
+
+Ưu điểm: Hồ sơ thẻ–ảnh–biển số hỗ trợ kiểm tra phương tiện; phần mềm có báo cáo và giao diện Web \cite{ref1}.
+
+
+Hạn chế trong phạm vi khảo sát: Nguồn \cite{ref1} chưa mô tả cách xác định trạng thái từng ô hoặc công bố phép đo độ chính xác. Vì vậy chưa đủ cơ sở đánh giá hai tiêu chí này.
+
+
+\FloatBarrier
+
+\subsubsection{Hệ thống phát hiện vị trí đỗ xe sử dụng cảm biến}
+
+Tổng quan: Cảm biến 3PGS-UDLED của i+D3 tích hợp phát hiện ô đỗ và đèn RGB trong cùng thiết bị \cite{ref2}.
+
+
+Nguyên lý và công nghệ: Cảm biến siêu âm xác định sự hiện diện của xe bằng khoảng cách, đổi đèn báo và truyền trạng thái qua RS485 tới hệ thống hướng dẫn \cite{ref2}.
+
+
+Ưu điểm: Đèn chỉ dẫn trực quan; việc phát hiện không dựa trên ánh sáng ảnh. Thiết bị có thể kết nối bộ điều khiển vùng và bảng thông tin \cite{ref2}.
+
+
+Hạn chế và điều kiện: Nhà sản xuất lưu ý kết quả phụ thuộc vị trí, khoảng cách và hình dạng vật thể; cần kiểm tra bố trí ở trường hợp đặc biệt. Tài liệu không đề cập nhận diện biển số \cite{ref2}.
+
+
+\FloatBarrier
+
+\subsubsection{Hệ thống giám sát bãi đỗ xe sử dụng thị giác máy tính}
+
+Tổng quan: Giải pháp Parking Management của Hikvision gồm camera hướng dẫn đỗ xe và phần mềm quản lý tập trung \cite{ref3}.
+
+
+Nguyên lý và công nghệ: Camera phát hiện trạng thái ô, nhận diện biển số và kết hợp đèn/\allowbreak{}bảng hướng dẫn. Phần mềm HikCentral quản lý vị trí, tra cứu xe và phân hệ kiểm soát ra/\allowbreak{}vào \cite{ref3}.
+
+
+Ưu điểm: Tích hợp thông tin vị trí đỗ, phương tiện và hình ảnh trong hệ thống quản lý \cite{ref3}.
+
+
+Hạn chế trong phạm vi khảo sát: Khả năng quan sát và cấu hình phụ thuộc model camera được chọn. Brochure không cung cấp một phép đánh giá chung để so sánh độ chính xác với mô hình của nhóm \cite{ref3}.
+
+
+\FloatBarrier
+
+\subsubsection{Nghiên cứu ứng dụng học máy trong giám sát ô đỗ xe}
+
+Tổng quan: Amato và cộng sự đề xuất “Deep learning for decentralized parking lot occupancy detection”, công bố trên Expert Systems with Applications năm 2017 \cite{ref4}.
+
+
+Nguyên lý và công nghệ: Mạng mAlexNet phân loại ảnh cắt của từng ô thành trống/\allowbreak{}có xe. Xử lý được đặt tại camera thông minh, tham chiếu nền tảng Raspberry Pi 2; kết quả được truyền tới máy chủ \cite{ref4}.
+
+
+Ưu điểm: Mô hình gọn hướng tới phân tán suy luận tại biên; tác giả đánh giá trên PKLot và CNRPark-EXT \cite{ref4}.
+
+
+\textbf{Giới hạn đối chiế}\textbf{u}: Phương pháp cần vùng ô đỗ đã xác định. Nghiên cứu chỉ để tham khảo việc xử lý tác vụ AI tại biên.
+
+
+So sánh tổng hợp các giải pháp khảo sát và phương án của nhóm:
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{So sánh các giải pháp giám sát bãi đỗ xe và hệ thống đề xuất.}\label{tab:1-1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.15000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17000\linewidth-6.800pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16000\linewidth-6.400pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17000\linewidth-6.800pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17000\linewidth-6.800pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18000\linewidth-7.200pt\relax}@{}}
+\toprule
+\textbf{\textbf{Tiêu chí}} & \textbf{KZTEK \cite{ref1}} & \textbf{i+D3 \cite{ref2}} & \textbf{Hikvision \cite{ref3}} & \textbf{Amato và cs. \cite{ref4}} & \textbf{\textbf{Hệ thống của nhóm}} \\
+\midrule
+Trạng thái từng ô & Không đề cập & Có; siêu âm & Có; camera & Có; CNN & Có; TinyML, 3 ROI \\ \addlinespace[2pt]
+Nhận diện biển số & Có & Không đề cập & Có & Không đề cập & Có; AI trên PC \\ \addlinespace[2pt]
+Thu thập dữ liệu & Thẻ RFID và ảnh tại cổng & Khoảng cách tại ô & Ảnh camera & Ảnh cắt từng ô & Một camera chung 3 ô \\ \addlinespace[2pt]
+Kiến trúc xử lý & Máy tính, bộ điều khiển & Cảm biến-RS485 -bộ điều khiển & Camera -parking server - phần mềm & Smart camera; gửi kết quả tới máy chủ & Edge - PC Gateway -CoreIOT \\ \addlinespace[2pt]
+Điều khiển cổng & Có; đối chiếu thẻ/\allowbreak{}biển & Không đề cập & Có; phân hệ ra/\allowbreak{}vào & Không đề cập & Có; YoloUNO \\ \addlinespace[2pt]
+Giám sát từ xa & Giao diện Web; phạm vi mạng không đề cập & Không đề cập & Web quản lý tập trung & Gửi kết quả tới máy chủ; giao diện không đề cập & Web PC, AP local, CoreIOT \\ \addlinespace[2pt]
+Điều kiện /\allowbreak{} giới hạn khảo sát & Cần thẻ và thiết bị cổng; trạng thái ô không đề cập & Phụ thuộc hình dạng, khoảng cách, vị trí lắp & Cấu hình theo model; chưa có benchmark chung & Cần xác định trước vùng từng ô đỗ & Camera cố định, dữ liệu mô hình; OCR cần PC \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\FloatBarrier
+
+\subsubsection{Nhận xét và định hướng đề tài}
+
+Qua khảo sát, các giải pháp quản lý bãi đỗ xe hiện nay sử dụng nhiều phương pháp khác nhau để giải quyết bài toán kiểm soát phương tiện và giám sát trạng thái ô đỗ. Phương pháp sử dụng thẻ từ kết hợp camera tập trung vào quản lý phương tiện ra vào, trong khi phương pháp sử dụng cảm biến tại từng ô đáp ứng nhu cầu xác định vị trí còn trống. Các giải pháp dựa trên thị giác máy tính cho phép khai thác đồng thời thông tin về trạng thái ô đỗ và nhận diện phương tiện. Bên cạnh đó, nghiên cứu của Amato và cộng sự \cite{ref4} cho thấy khả năng triển khai mô hình học máy trực tiếp trên thiết bị biên để giảm nhu cầu truyền tải hình ảnh phục vụ phân loại trạng thái ô đỗ.
+
+
+Trên cơ sở đó, nhóm lựa chọn kiến trúc xử lý phân tán giữa thiết bị biên, IoT Gateway và nền tảng đám mây. TinyML được triển khai trên ESP32-S3 để xác định trạng thái ô đỗ, trong khi các tác vụ nhận diện biển số có yêu cầu tính toán cao hơn được thực hiện tại PC Gateway. YoloUNO đảm nhiệm chức năng giám sát và điều khiển cục bộ, kết hợp với nền tảng CoreIOT để hỗ trợ giám sát và điều khiển từ xa.
+
+
+Định hướng của đề tài là xây dựng một hệ thống IoT tích hợp trên nền tảng phần cứng có tài nguyên hạn chế, chú trọng sự phân bổ tác vụ xử lý, tính nhất quán của dữ liệu giữa các thành phần và khả năng duy trì các chức năng giám sát trạng thái ô đỗ khi Gateway không hoạt động.
+
+
+\FloatBarrier
+
+\subsection{Mục tiêu đề tài}
+
+\FloatBarrier
+
+\subsubsection{Mục tiêu tổng quát}
+
+Thiết kế và hiện thực hệ thống giám sát bãi đỗ xe thông minh dựa trên nền tảng IoT, kết hợp TinyML tại thiết bị biên và trí tuệ nhân tạo tại IoT Gateway nhằm tự động xác định trạng thái ô đỗ, nhận diện biển số phương tiện, kiểm soát hoạt động ra vào và hỗ trợ giám sát, điều khiển từ xa.
+
+
+Hệ thống hướng đến việc phân bổ hợp lý tài nguyên tính toán giữa các thành phần, đảm bảo tính nhất quán của dữ liệu và duy trì khả năng vận hành cục bộ trong điều kiện mất kết nối với IoT Gateway.
+
+
+\FloatBarrier
+
+\subsubsection{Mục tiêu cụ thể}
+
+\begin{itemize}
+
+\item Thiết kế và hiện thực mô hình bãi đỗ xe: Gồm ba ô đỗ P1–P3, sử dụng một camera chung để thu thập hình ảnh và xác định trạng thái từng ô.
+
+\item Ứng dụng TinyML trên thiết bị biên: Xây dựng quy trình thu thập dữ liệu, tiền xử lý, huấn luyện, đánh giá và triển khai mô hình lượng tử hóa INT8 trên ESP32-S3 để phân loại trạng thái ô đỗ.
+
+\item Hiện thực truyền thông giữa các thiết bị: Sử dụng các giao thức ESP-NOW, HTTPS, USB CDC (UART1 dự phòng) và MQTT để trao đổi dữ liệu và lệnh điều khiển, kết hợp cơ chế xác nhận và kiểm tra tính nhất quán của dữ liệu.
+
+\item Hiện thực cơ chế điều khiển cổng: Hỗ trợ hai chế độ tự động (AUTO) và thủ công (MANUAL), kết hợp cảm biến hồng ngoại, trạng thái ô đỗ và các điều kiện liên động trong quá trình vận hành barrier.
+
+\item Phát triển IoT Gateway trên PC: Thực hiện tổng hợp dữ liệu, nhận diện biển số bằng YOLOv8n và PaddleOCR, lưu trữ lịch sử sự kiện và phân phối lệnh điều khiển đến thiết bị.
+
+\item Phát triển giao diện giám sát và điều khiển: Cung cấp thông tin trạng thái ô đỗ, vị trí đỗ xe đề xuất, biển số phương tiện và trạng thái cổng thông qua Webserver trên YoloUNO và giao diện Web trên PC Gateway.
+
+\item Tích hợp nền tảng CoreIOT: Hỗ trợ giám sát, điều khiển từ xa và gửi thông báo cảnh báo khi bãi đỗ xe đầy.
+
+\item Đánh giá hiệu năng hệ thống: Thực hiện các phép đo về độ chính xác của mô hình AI, độ tin cậy truyền thông, độ trễ xử lý, độ trễ điều khiển và khả năng vận hành khi mất kết nối.
+
+\end{itemize}
+
+\FloatBarrier
+
+\Needspace{240pt}
+
+\subsubsection{Chỉ tiêu đánh giá hệ thống}
+
+Các chỉ tiêu dưới đây là mục tiêu đề xuất để kiểm chứng hiệu năng và khả năng vận hành của hệ thống trong điều kiện thử nghiệm.
+
+
+\FloatBarrier
+\Needspace{180pt}
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Các chỉ tiêu đánh giá hệ thống}\label{tab:1-2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.07000\linewidth-1.120pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.65000\linewidth-10.400pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.28000\linewidth-4.480pt\relax}@{}}
+\toprule
+\textbf{\textbf{STT}} & \textbf{\textbf{Chỉ tiêu}} & \textbf{\textbf{Mục tiêu đề xuất}} \\
+\midrule
+1 & Chu kỳ thu thập hình ảnh danh định & 5 giây \\ \addlinespace[2pt]
+2 & Độ chính xác phân loại TinyML & \ensuremath{\geq} 95\% \\ \addlinespace[2pt]
+3 & Độ chính xác nhận diện biển số & \ensuremath{\geq} 95\% \\ \addlinespace[2pt]
+4 & Tỷ lệ truyền dữ liệu ESP-NOW thành công & \ensuremath{\geq} 99\% \\ \addlinespace[2pt]
+5 & Độ trễ cập nhật dữ liệu lên CoreIOT & \ensuremath{\leq} 5 giây \\ \addlinespace[2pt]
+6 & Độ trễ phản hồi lệnh điều khiển & \ensuremath{\leq} 2 giây \\ \addlinespace[2pt]
+7 & Khả năng vận hành cục bộ khi Gateway ngừng hoạt động & Duy trì \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Mức đáp ứng các chỉ tiêu được đối chiếu bằng kết quả đánh giá mô hình tại mục 3.5 và các phép thử tại Chương 4; những chỉ tiêu chưa có phép đo tương ứng được phân biệt rõ trong phần đánh giá và kết luận.
+
+
+\FloatBarrier
+
+\subsection{Đề xuất tính năng hệ thống}
+
+Bảng~\ref{tab:1-3} phân rã hệ thống thành mười tính năng có thể kiểm chứng độc lập. Trạng thái hiện thực và minh chứng của từng tính năng được đối chiếu tại mục 5.1.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Danh sách tính năng của hệ thống}\label{tab:1-3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.07000\linewidth-1.680pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.58000\linewidth-13.920pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.21000\linewidth-5.040pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.14000\linewidth-3.360pt\relax}@{}}
+\toprule
+\textbf{\textbf{Mã}} & \textbf{\textbf{Mô tả tính năng}} & \textbf{\textbf{Thiết bị thực hiện}} & \textbf{\textbf{Mức ưu tiên}} \\
+\midrule
+F01 & Thu thập, gán nhãn ảnh toàn cảnh và ba ROI; tiền xử lý, huấn luyện, đánh giá và xuất mô hình TinyML INT8 trên PC để nhúng vào ESP32-S3. Khi vận hành, chụp theo chu kỳ danh định 5 giây và phân loại FREE/\allowbreak{}OCCUPIED cho P1–P3. & ESP32-S3 Camera; PC (thu mẫu, huấn luyện) & Bắt buộc \\ \addlinespace[2pt]
+F02 & Truyền trạng thái ô đỗ qua ESP-NOW; xác nhận đúng phiên/\allowbreak{}khung, loại dữ liệu cũ và đánh dấu UNKNOWN khi dữ liệu quá hạn 30 giây. & ESP32-S3 Camera, YoloUNO & Bắt buộc \\ \addlinespace[2pt]
+F03 & Hiển thị trạng thái P1–P3 và số ô trống bằng LED/\allowbreak{}OLED; cung cấp số chỗ khả dụng và vị trí đỗ đề xuất trên web cục bộ. & YoloUNO & Bắt buộc \\ \addlinespace[2pt]
+F04 & Điều khiển barrier ở chế độ AUTO/\allowbreak{}MANUAL, phối hợp cảm biến hồng ngoại, chỗ khả dụng và điều kiện liên động; hỗ trợ mở khẩn cấp trên web cục bộ. & YoloUNO & Bắt buộc \\ \addlinespace[2pt]
+F05 & Giám sát ô đỗ, biển số, kết nối và trạng thái cổng; thực hiện các lệnh điều khiển hiện có qua Webserver ở chế độ AP. & YoloUNO & Bắt buộc \\ \addlinespace[2pt]
+F06 & Phát hiện và đọc biển số bằng YOLOv8n và PaddleOCR; phân loại màu nền, liên kết kết quả với từng ô và chuyển kết quả về YoloUNO. & PC Gateway & Bắt buộc \\ \addlinespace[2pt]
+F07 & Tiếp nhận ảnh qua HTTPS, tổng hợp trạng thái cùng phiên/\allowbreak{}khung, ngăn kết quả OCR cũ ghi đè dữ liệu mới và lưu lịch sử sự kiện. & PC Gateway & Bắt buộc \\ \addlinespace[2pt]
+F08 & Giám sát ảnh, ROI, trạng thái ô và biển số; tra cứu lịch sử, yêu cầu chụp ảnh, đặt lại số khung và điều khiển barrier trên Dashboard cục bộ. & PC Gateway & Bắt buộc \\ \addlinespace[2pt]
+F09 & Gửi telemetry lên CoreIOT, tiếp nhận RPC và phân phối lệnh qua đường truyền nối tiếp tới YoloUNO; trả phản hồi xử lý lệnh. & PC Gateway, CoreIOT & Bắt buộc \\ \addlinespace[2pt]
+F10 & Xác định bãi đầy khi cả ba ô có xe trong hai khung hợp lệ liên tiếp; cập nhật cảnh báo và cung cấp telemetry cho notification trên CoreIOT. & PC Gateway, CoreIOT & Mở rộng \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\FloatBarrier
+
+\subsection{Phạm vi và giới hạn}
+
+\FloatBarrier
+
+\subsubsection{Phạm vi thực hiện}
+
+Đề tài tập trung thiết kế và hiện thực hệ thống giám sát bãi đỗ xe thông minh ở quy mô mô hình, với phạm vi thực hiện như sau:
+
+
+\begin{itemize}
+
+\item Mô hình gồm ba ô đỗ P1–P3, ba xe mô hình, 40 biển số mẫu và một camera được bố trí cố định.
+
+\item Ứng dụng TinyML trên ESP32-S3 để phân loại trạng thái ô đỗ thành hai lớp: trống (FREE) và có xe (OCCUPIED).
+
+\item Ứng dụng thị giác máy tính tại PC Gateway để nhận diện biển số, phân loại màu nền biển số và lưu trữ lịch sử sự kiện.
+
+\item Điều khiển barrier ở hai chế độ tự động (AUTO) và thủ công (MANUAL), kết hợp cảm biến hồng ngoại và thông tin về số chỗ đỗ khả dụng.
+
+\item Giám sát và điều khiển cục bộ thông qua Webserver trên YoloUNO và Dashboard trên PC Gateway; giám sát, điều khiển từ xa thông qua nền tảng CoreIOT.
+
+\item Thử nghiệm và đánh giá hệ thống trong điều kiện thực nghiệm có kiểm soát.
+
+\end{itemize}
+
+\FloatBarrier
+
+\subsubsection{Giới hạn của đề tài}
+
+\begin{itemize}
+
+\item Hệ thống được triển khai ở quy mô mô hình, chưa được thử nghiệm tại bãi đỗ xe thực tế.
+
+\item Tập dữ liệu huấn luyện và kiểm thử còn giới hạn về số lượng phương tiện, góc quan sát và điều kiện ánh sáng.
+
+\item Hiệu quả phân loại trạng thái ô đỗ và nhận diện biển số phụ thuộc vào vị trí camera, chất lượng hình ảnh và khả năng quan sát phương tiện.
+
+\item Chu kỳ thu thập hình ảnh danh định 5 giây có thể hạn chế khả năng phát hiện những thay đổi trạng thái ô đỗ diễn ra trong khoảng thời gian ngắn.
+
+\item Chức năng nhận diện biển số phụ thuộc vào hoạt động của PC Gateway, trong khi khả năng giám sát và điều khiển từ xa phụ thuộc vào kết nối Internet và nền tảng CoreIOT.
+
+\item Kết quả nhận diện biển số chỉ phục vụ giám sát và ghi nhận thông tin phương tiện, không được sử dụng trực tiếp để xác thực quyền ra vào.
+
+\item Hệ thống chưa được kiểm chứng về độ an toàn cơ khí và độ tin cậy khi vận hành trong môi trường thực tế.
+
+\end{itemize}
+
+\FloatBarrier
+
+\subsection{Cấu trúc báo cáo}
+
+Báo cáo được tổ chức thành sáu chương. Chương 1 trình bày bối cảnh, phát biểu vấn đề, khảo sát các giải pháp liên quan, mục tiêu, tính năng và phạm vi của đề tài. Chương 2 phân tích kiến trúc tổng thể, phân rã chức năng, phân lớp hệ thống và lựa chọn công nghệ. Chương 3 trình bày quá trình hiện thực các thành phần phần cứng, phần mềm, giao thức truyền thông, IoT Gateway, mô hình trí tuệ nhân tạo và nền tảng CoreIOT. Chương 4 trình bày các kịch bản thử nghiệm, kết quả đo đạc và đánh giá mức độ đáp ứng các mục tiêu đề ra. Chương 5 tổng kết những kết quả đạt được, phân tích các hạn chế và đề xuất hướng phát triển. Cuối cùng, Chương 6 hướng dẫn tổ chức mã nguồn, cài đặt, cấu hình, biên dịch và vận hành hệ thống.

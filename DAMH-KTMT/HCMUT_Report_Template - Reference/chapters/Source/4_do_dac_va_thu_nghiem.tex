@@ -1,0 +1,131 @@
+\section{Đo đạc và thử nghiệm hệ thống}
+
+\FloatBarrier
+
+\subsection{Môi trường và kịch bản thử nghiệm}
+
+Đợt kiểm thử được thực hiện trực tiếp trên hệ thống đang vận hành ngày 30/\allowbreak{}11/\allowbreak{}2026, từ 22:36:25 đến 22:37:34 (UTC+7) cho phần quan sát ảnh, sau đó thực hiện ba lệnh kiểm tra phản hồi. Sensor Camera tiếp tục chụp và suy luận, YoloUNO trao đổi ESP-NOW/\allowbreak{}USB CDC, Gateway và dịch vụ AI tiếp tục chạy. Các phép thử không yêu cầu nạp lại firmware hoặc dừng dịch vụ.
+
+
+Thiết bị gồm Sensor Camera tại COM9, YoloUNO tại COM5 và PC Gateway trên Windows. Công cụ đo sử dụng Python 3.13, HTTPX và pyserial; HTTPS được kiểm tra bằng chứng chỉ gateway.crt, cổng 8443. COM9 chỉ được đọc log; COM5 vẫn do Gateway quản lý. API, liên kết YoloUNO, dịch vụ AI và MQTT CoreIOT đều báo hoạt động ở đầu và cuối lượt quan sát.
+
+
+Cảnh thử gồm P1 mang biển 28A-25194, P2 mang biển 74A-10395, P3 mang biển 22A-19376, đều nền xanh. Các khung 1210–1217 có ba xe (FFF); từ khung 1218 đến 1223, xe P3 đã được lấy ra (FFE). Nhãn đối chiếu được xác nhận bằng quan sát thủ công từng JPEG đã lưu, không lấy dự đoán TinyML hoặc OCR làm nhãn thật. Hình~\ref{fig:4-1} minh họa hai trạng thái của cảnh thử.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_4-1.png}
+\caption{Hai khung ảnh thực tế trước và sau khi xe tại P3 rời ô đỗ.}
+\label{fig:4-1}
+\end{figure}
+
+Bảng~\ref{tab:4-1} trình bày bốn phép thử cơ bản; quy trình đánh giá mô hình đã được trình bày riêng tại mục 3.5.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Bốn phép thử cơ bản trên hệ thống đang chạy.}\label{tab:4-1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.09000\linewidth-2.160pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17000\linewidth-4.080pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.43000\linewidth-10.320pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.31000\linewidth-7.440pt\relax}@{}}
+\toprule
+\textbf{\textbf{Mã}} & \textbf{\textbf{Mục tiêu}} & \textbf{\textbf{Cách thực hiện}} & \textbf{\textbf{Tiêu chí trong phạm vi thử}} \\
+\midrule
+KT01 & Thu nhận dữ liệu & Đọc log capture/\allowbreak{}ACK trên COM9 và đối chiếu khung/\allowbreak{}trạng thái nhận qua API. & Chu kỳ gần 5 s; ACK khớp phiên/\allowbreak{}khung; Gateway nhận đủ ảnh và trạng thái. \\ \addlinespace[2pt]
+KT02 & Nhận diện ô/\allowbreak{}biển & Đối chiếu 14 ảnh với nhãn E/\allowbreak{}F và kết quả OCR lưu cùng khung. & Trạng thái, biển số và màu khớp ảnh; kết quả cùng định danh khung. \\ \addlinespace[2pt]
+KT03 & Lịch sử/\allowbreak{}cảnh báo & Tải lại 14 ảnh từ lịch sử; theo dõi cảnh báo khi P3 rời ô. & Truy xuất đúng ảnh/\allowbreak{}nhãn; xóa cảnh báo sau hai khung FFE hợp lệ. \\ \addlinespace[2pt]
+KT04 & Phản hồi lệnh & Gửi 3 CLOSE khi gate=CLOSED; đối chiếu command\_\allowbreak{}result theo mã lệnh. & APPLIED/\allowbreak{}ALREADY, giữ CLOSED; phản hồi phần mềm không quá 2 s. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\FloatBarrier
+
+\subsection{Kết quả đo đạc}
+
+Gateway ghi nhận 14 khung liên tiếp 1210–1223 của node 1, boot\_\allowbreak{}id 3557317260. Log COM9 có 14 capture và ACK tương ứng cho các khung 1211–1224; hai cửa sổ lệch một khung ở đầu/\allowbreak{}cuối do thời điểm bắt đầu và kết thúc quan sát. Chu kỳ được tính từ 13 cặp timestamp liên tiếp trên cùng bo; tỷ lệ ACK được tính theo cặp boot\_\allowbreak{}id/\allowbreak{}frame\_\allowbreak{}id duy nhất trong log, không đếm số lần gửi lại làm mẫu mới.
+
+
+\FloatBarrier
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Kết quả thực tế của bốn phép thử cơ bản.}\label{tab:4-2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.19000\linewidth-4.560pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.09000\linewidth-2.160pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.40000\linewidth-9.600pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.32000\linewidth-7.680pt\relax}@{}}
+\toprule
+\textbf{\textbf{Phép đo}} & \textbf{\textbf{Số lượt}} & \textbf{\textbf{Kết quả thực tế}} & \textbf{\textbf{Phạm vi đánh giá}} \\
+\midrule
+KT01 \textperiodcentered{} Chu kỳ capture & 13 khoảng & Trung bình 4,997 s; nhỏ nhất 4,960 s; lớn nhất 5,020 s. & Mốc log capture trên COM9; không phải độ trễ truyền ảnh. \\ \addlinespace[2pt]
+KT01 \textperiodcentered{} APP\_\allowbreak{}ACK & 14 snapshot & 14/\allowbreak{}14 có ACK đúng phiên/\allowbreak{}khung (100\%). & Kết quả trong cửa sổ quan sát; không thay thế thống kê dài hạn. \\ \addlinespace[2pt]
+KT01/\allowbreak{}KT03 \textperiodcentered{} Ảnh và lịch sử & 14 khung & 14/\allowbreak{}14 COMPLETE; tải lại 14 JPEG hợp lệ 1600\ensuremath{\times}1200, trạng thái khớp đúng định danh. & Không ghi nhận lỗi HTTP trong giai đoạn theo dõi. \\ \addlinespace[2pt]
+KT02 \textperiodcentered{} Trạng thái ô đỗ & 42 ROI & 42/\allowbreak{}42 khớp nhãn đối chiếu: 36 OCCUPIED, 6 FREE. & Hai tổ hợp FFF và FFE của cùng bố trí camera. \\ \addlinespace[2pt]
+KT02 \textperiodcentered{} Đọc biển và màu & 36 ROI có xe & 36/\allowbreak{}36 chuỗi biển và màu BLUE khớp ảnh đối chiếu. & Ba biển mẫu được quan sát lặp lại; không đại diện mọi biển số. \\ \addlinespace[2pt]
+KT02 \textperiodcentered{} Xử lý ô trống & 6 ROI FREE & 6/\allowbreak{}6 ghi NO\_\allowbreak{}PLATE; ô trống được bỏ qua gọi OCR khi có nhãn cùng khung. & Kiểm tra luồng xử lý ô FREE, không phải phép đo detector trên nền trống. \\ \addlinespace[2pt]
+KT02 \textperiodcentered{} AI ba ROI & 8 khung & Trung bình 1.052 ms; nhỏ nhất 942 ms; lớn nhất 1.162 ms. & Thời gian tác vụ AI do Gateway ghi, gồm cắt ROI/\allowbreak{}gọi dịch vụ/\allowbreak{}xử lý phản hồi. \\ \addlinespace[2pt]
+KT02 \textperiodcentered{} AI hai ROI & 6 khung & Trung bình 697,7 ms; nhỏ nhất 668 ms; lớn nhất 720 ms. & P1/\allowbreak{}P2 có xe; P3 FREE không gọi dịch vụ OCR. \\ \addlinespace[2pt]
+KT03 \textperiodcentered{} Xóa cảnh báo & 1 chuyển cảnh & Khung 1218: FFE, cảnh báo còn bật; khung 1219: FFE, cảnh báo tắt. & Xác nhận nhánh xóa sau hai quan sát hợp lệ; nhánh bật đã diễn ra trước lượt đo. \\ \addlinespace[2pt]
+KT04 \textperiodcentered{} Lệnh CLOSE & 3 lệnh & 3/\allowbreak{}3 APPLIED/\allowbreak{}ALREADY, gate=CLOSED; client quan sát phản hồi trong 29,4–611,1 ms. & Lệnh lặp khi đã đóng; không đo hành trình servo. \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Hình~\ref{fig:4-2} biểu diễn chu kỳ capture và thời gian AI của từng khung. Khi P3 rời ô, số ROI cần gọi dịch vụ giảm từ ba xuống hai, đồng thời thời gian tác vụ AI trong đợt quan sát giảm tương ứng. Các giá trị được lấy trực tiếp từ log.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{graphics/report/fig_4-2.png}
+\caption{Khoảng chụp liên tiếp và thời gian xử lý AI đo trên hệ thống đang vận hành.}
+\label{fig:4-2}
+\end{figure}
+
+Đối với KT04, thời gian phía Gateway là chênh lệch giữa created\_\allowbreak{}at và finished\_\allowbreak{}at trong bản ghi lệnh. Thời gian phía client đo bằng đồng hồ đơn điệu, từ trước khi gửi POST /\allowbreak{}api/\allowbreak{}gate đến lúc đọc được kết quả cuối qua API, nên bao gồm HTTP và việc truy vấn kết quả. HTTPX tái sử dụng kết nối HTTPS. Bảng~\ref{tab:4-3} ghi từng lần đo, tránh đồng nhất phản hồi phần mềm với thời điểm servo đạt vị trí cơ khí cuối.
+
+
+\FloatBarrier
+\Needspace{180pt}
+\begin{table}[H]\centering
+\begingroup
+\setstretch{1.05}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Ba lệnh CLOSE khi cổng đã đóng và thời gian nhận phản hồi.}\label{tab:4-3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25000\linewidth-6.000pt\relax}@{}}
+\toprule
+\textbf{\textbf{Mã lệnh}} & \textbf{\textbf{Kết quả}} & \textbf{\textbf{Gateway (ms)}} & \textbf{\textbf{Client (ms)}} \\
+\midrule
+49c1698f93ac & APPLIED /\allowbreak{} ALREADY & 606,6 & 611,1 \\ \addlinespace[2pt]
+c248811d359e & APPLIED /\allowbreak{} ALREADY & 12,1 & 29,4 \\ \addlinespace[2pt]
+14f23171bd6a & APPLIED /\allowbreak{} ALREADY & 28,3 & 49,9 \\ \addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+Thời gian trung bình phía Gateway là 215,7 ms; phía client là 230,1 ms. Cả ba phản hồi client đều dưới 2 giây trong điều kiện thử. Do cảnh đã chuyển sang FFE, không gửi lệnh OPEN để kiểm tra từ chối khi đầy; ba phép đo CLOSE chỉ xác nhận đường lệnh và phản hồi khi cổng giữ CLOSED.
+
+
+Dữ liệu đo được lưu tại docs/\allowbreak{}graphics/\allowbreak{}Kiem\_\allowbreak{}thu\_\allowbreak{}Chuong\_\allowbreak{}4/\allowbreak{}20261130\_\allowbreak{}223625, gồm JPEG gốc, log COM9, các mẫu API, lịch sử, nhãn đối chiếu thủ công, log AI và kết quả lệnh. analysis\_\allowbreak{}results.json và các tệp CSV tổng hợp số liệu; công cụ thu trực tiếp nằm tại tools/\allowbreak{}check\_\allowbreak{}live\_\allowbreak{}parking.py. Các timestamp đầy đủ của lệnh được giữ trong commands\_\allowbreak{}close.json để đối chiếu.
+
+
+\FloatBarrier
+
+\subsection{Đánh giá}
+
+Trong phạm vi lượt đo, đường nhận ảnh và APP\_\allowbreak{}ACK hoạt động ổn định; chu kỳ capture trung bình xấp xỉ 5 giây. Trạng thái ô đỗ và biển số được đối chiếu đúng trên 14 ảnh FFF/\allowbreak{}FFE; các bản ghi lịch sử liên kết đúng ảnh và nhãn. Cảnh báo đầy được xóa tại quan sát FFE thứ hai, phù hợp cấu hình hệ thống. Ba lệnh CLOSE nhận đúng phản hồi ALREADY và giữ trạng thái đóng.
+
+
+Đợt kiểm thử sử dụng ba xe, ba biển nền xanh và camera cố định. Các tỷ lệ 42/\allowbreak{}42, 36/\allowbreak{}36 và 14/\allowbreak{}14 là số đếm trong lượt quan sát ngắn; cần thử nghiệm dài hơn và đa dạng hơn để đánh giá tổng quát. Đánh giá TinyML trên bộ test 480 ROI S2 và ma trận nhầm lẫn đã được trình bày riêng tại mục 3.5.2.
+
+
+KT04 đo phản hồi xử lý lệnh khi cổng đã đóng, chưa đánh giá chuyển động cơ khí, cảm biến chống kẹt hoặc toàn bộ chế độ AUTO/\allowbreak{}MANUAL. Kết nối MQTT/\allowbreak{}CoreIOT được quan sát đang hoạt động, nhưng lượt đo này không xác định độ trễ từ lúc chụp đến Cloud hoặc độ trễ RPC đầu cuối.

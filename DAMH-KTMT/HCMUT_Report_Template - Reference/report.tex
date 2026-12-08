@@ -1,0 +1,58 @@
+% Báo cáo bài tập lớn môn Hệ thống nhúng; build bằng ../build_report.ps1.
+\documentclass[oneside,final]{hcmut-report}
+\usepackage{array,longtable,multirow,tabularx}
+\usepackage{enumitem,float,pdflscape,placeins,needspace}
+\usepackage{fvextra,url}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\usepackage[export]{adjustbox}
+\setlist[itemize]{label=\textendash,leftmargin=1.5em,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\hypersetup{allcolors=black,pdftitle={Hệ thống giám sát bãi đỗ xe thông minh},pdfauthor={Nhóm sinh viên Hệ thống nhúng}}
+\setcitestyle{numbers,square,comma}
+\coursename{HỆ THỐNG NHÚNG}
+\reporttype{BÁO CÁO BÀI TẬP LỚN}
+\title{\Large HỆ THỐNG GIÁM SÁT\\BÃI ĐỖ XE THÔNG MINH}
+\advisor{& TS. Nguyễn Hòa Hưng &}
+\stuname{%
+  & Đoàn Duy Khanh & 2311488 \\
+  & Nguyễn Minh Khôi & 2311684 \\
+  & Đỗ Minh Sang & 2312930 \\
+  & Nguyễn Nhật Tiến & 2313437
+}
+\begin{document}
+\coverpage
+\input{chapters/Source/thong_tin_bao_cao.tex}
+\clearpage
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\listfigurename}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\listtablename}
+\listoftables
+\clearpage
+\input{chapters/Source/danh_muc_tu_viet_tat.tex}
+\clearpage
+\input{chapters/Source/1_gioi_thieu.tex}
+\clearpage
+\input{chapters/Source/2_phan_tich_he_thong.tex}
+\clearpage
+\input{chapters/Source/3_hien_thuc_he_thong.tex}
+\clearpage
+\input{chapters/Source/4_do_dac_va_thu_nghiem.tex}
+\clearpage
+\input{chapters/Source/5_ket_luan_va_huong_mo_rong.tex}
+\clearpage
+\input{chapters/Source/6_huong_dan_su_dung_ma_nguon.tex}
+\clearpage
+\input{chapters/Source/tai_lieu_tham_khao.tex}
+\clearpage
+\input{chapters/Source/phu_luc.tex}
+\end{document}
