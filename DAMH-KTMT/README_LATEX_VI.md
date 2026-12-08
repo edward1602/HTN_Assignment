@@ -24,7 +24,7 @@ Các bảng dùng nền trắng và đường kẻ đơn giản. Danh sách dùn
 
 ## Build local
 
-Từ thư mục gốc kho mã nguồn `HTN_Assignment` (workspace hiện tại vẫn có tên `IoT_Assignment`), chạy trong PowerShell:
+Từ thư mục gốc kho mã nguồn `HTN_Assignment`, chạy trong PowerShell:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\DAMH-KTMT\build_report.ps1
