@@ -8,21 +8,28 @@
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.18}
 
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.28000\linewidth-2.240pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.72000\linewidth-5.760pt\relax}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}X@{}}
 \toprule
-\textbf{\textbf{Hạng mục}} & \textbf{\textbf{Đường dẫn /\allowbreak{} Thông tin}} \\
+\textbf{Hạng mục} & \textbf{Liên kết} \\
 \midrule
-Kho mã nguồn GitHub & \url{https://github.com/edward1602/HTN_Assignment} \\ \addlinespace[2pt]
-Video demo & \url{https://drive.google.com/file/d/1RKiMfg7Bd3pKZOvaPaBYV4q-0tgNBTCj/view?usp=drive_link} \\ \addlinespace[2pt]
-Dashboard CoreIOT (public link, nếu có) & \url{https://app.coreiot.io/dashboard/18d337f0-e0a4-11f1-8cd8-29dc599bec29?publicId=ad5f0070-fc6b-11f0-b529-c7574d2602e9} \\ \addlinespace[2pt]
+Kho mã nguồn GitHub & \href{https://github.com/edward1602/HTN_Assignment}{HTN\_Assignment trên GitHub} \\ \addlinespace[3pt]
+Video demo & \href{https://drive.google.com/file/d/1RKiMfg7Bd3pKZOvaPaBYV4q-0tgNBTCj/view?usp=drive_link}{Xem video demo trên Google Drive} \\ \addlinespace[3pt]
+Dashboard CoreIOT & \href{https://app.coreiot.io/dashboard/18d337f0-e0a4-11f1-8cd8-29dc599bec29?publicId=ad5f0070-fc6b-11f0-b529-c7574d2602e9}{Truy cập Dashboard CoreIOT} \\ \addlinespace[3pt]
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \endgroup
 \end{center}
 \subsection*{Thành viên thực hiện}
-\begin{center}\begin{tabular}{clcc}\toprule STT & Họ và tên & MSSV & Đóng góp \\\midrule
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Đóng góp} \\
+\midrule
 1 & Đoàn Duy Khanh & 2311488 & 100\% \\
 2 & Nguyễn Minh Khôi & 2311684 & 100\% \\
 3 & Đỗ Minh Sang & 2312930 & 100\% \\
 4 & Nguyễn Nhật Tiến & 2313437 & 100\% \\
-\bottomrule\end{tabular}\end{center}
+\bottomrule
+\end{tabularx}
+\end{center}

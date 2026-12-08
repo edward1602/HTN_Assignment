@@ -1,0 +1,45 @@
+\section*{Phân công công việc}
+\addcontentsline{toc}{section}{Phân công công việc}
+
+\begin{center}
+\begingroup
+\small
+\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Module} & \textbf{Công việc chính} \\
+\midrule
+\textbf{Đoàn Duy Khanh}\par MSSV: 2311488 & Sensor Camera và TinyML &
+\begin{itemize}[nosep,leftmargin=1em]
+\item Kết nối ESP32-S3 với OV2640, cấu hình chụp ảnh và ba vùng ROI.
+\item Xây dựng công cụ thu mẫu, gán nhãn; chuẩn bị dữ liệu, huấn luyện và đánh giá mô hình Logistic Regression.
+\item Xuất mô hình INT8, nhúng và kiểm tra suy luận bằng TFLite Micro.
+\item Hiện thực firmware chụp định kỳ, gửi ảnh qua HTTPS và trạng thái qua ESP-NOW; kiểm tra log chụp, suy luận và APP\_ACK.
+\end{itemize} \\ \addlinespace[8pt]
+\textbf{Nguyễn Minh Khôi}\par MSSV: 2311684 & YoloUNO &
+\begin{itemize}[nosep,leftmargin=1em]
+\item Kết nối LED, OLED, cảm biến F\_IN/F\_OUT và servo barrier.
+\item Xây dựng firmware, các tác vụ FreeRTOS và máy trạng thái điều khiển cổng AUTO/MANUAL.
+\item Hiện thực nhận trạng thái ESP-NOW, xác nhận và xử lý dữ liệu quá hạn.
+\item Phát triển Webserver Wi-Fi AP, xử lý lệnh cục bộ và trao đổi JSON với PC qua USB CDC; kiểm tra hiển thị và phản hồi điều khiển.
+\end{itemize} \\ \addlinespace[8pt]
+\textbf{Đỗ Minh Sang}\par MSSV: 2312930 & PC Gateway &
+\begin{itemize}[nosep,leftmargin=1em]
+\item Xây dựng dịch vụ nhận ảnh HTTPS, ghép ảnh với trạng thái theo phiên khởi động và số khung hình.
+\item Tích hợp YOLOv8n, PaddleOCR và phân loại màu nền biển số.
+\item Lưu dữ liệu, lịch sử sự kiện bằng SQLite; phát triển Dashboard giám sát và điều khiển.
+\item Hiện thực liên kết USB CDC với YoloUNO và phối hợp kết nối MQTT/RPC với CoreIOT.
+\end{itemize} \\ \addlinespace[8pt]
+\textbf{Nguyễn Nhật Tiến}\par MSSV: 2313437 & CoreIOT &
+\begin{itemize}[nosep,leftmargin=1em]
+\item Cấu hình thiết bị, device profile và thông tin kết nối MQTT.
+\item Thiết kế Dashboard theo dõi ô đỗ, biển số, số chỗ trống và trạng thái cổng.
+\item Cấu hình các thao tác điều khiển qua RPC, kiểm tra luồng lệnh và phản hồi thông qua PC Gateway.
+\item Thiết lập cảnh báo bãi đầy, notification; đối chiếu dữ liệu và trạng thái giữa nền tảng với hệ thống cục bộ.
+\end{itemize} \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{center}

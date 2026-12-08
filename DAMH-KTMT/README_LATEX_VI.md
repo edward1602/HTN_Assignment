@@ -15,7 +15,7 @@ Giảng viên hướng dẫn: **TS. Nguyễn Hòa Hưng**.
 
 - `HCMUT_Report_Template - Reference/report.tex`: file chính, thông tin bìa và thứ tự các chương.
 - `HCMUT_Report_Template - Reference/hcmut-report.cls`: định dạng A4, bìa, header/footer và đánh số theo mẫu HCMUT.
-- `HCMUT_Report_Template - Reference/chapters/Source/`: sáu chương, thông tin báo cáo, danh mục từ viết tắt, tài liệu tham khảo và phụ lục.
+- `HCMUT_Report_Template - Reference/chapters/Source/`: sáu chương, thông tin báo cáo, phân công công việc, họp nhóm, danh mục từ viết tắt và tài liệu tham khảo.
 - `HCMUT_Report_Template - Reference/graphics/report/`: các hình được chuyển từ Word; `architecture.pdf` là sơ đồ kiến trúc dạng vector, có source `architecture.tex` đi kèm.
 - `latex-toolchain/`: TinyTeX portable và các thư viện cục bộ.
 - `build/report.pdf`: báo cáo đã biên dịch.
